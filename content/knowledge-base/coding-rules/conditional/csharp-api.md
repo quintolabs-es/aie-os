@@ -3,8 +3,6 @@ applies_to:
   languages: [csharp]
   application_types: [api]
 ---
-- For new C# APIs, prefer FastEndpoints with minimal API style rather than MVC controllers.
-- If a project is already established on a different API pattern, continue with the current project pattern instead of forcing a framework migration.
 - Keep API startup minimal and move configuration, service registration, and HTTP pipeline setup into explicit composition-root modules.
 - Validate required environment and app settings at startup and fail fast when they are missing.
 - Use one global boundary mechanism for translating unhandled exceptions into standardized API error responses.

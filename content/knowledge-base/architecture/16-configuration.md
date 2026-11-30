@@ -1,0 +1,2 @@
+- Required configuration MUST be validated at startup; the process MUST fail fast on missing/invalid config rather than failing later at first use.
+- Environment-specific values (URLs, credentials, feature flags) MUST NOT be hardcoded; they MUST come from environment-aware configuration.

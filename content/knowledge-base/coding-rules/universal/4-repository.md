@@ -1,0 +1,5 @@
+- A new application MUST start from its stack's template, when one exists.
+- Every repo MUST have a `DEVELOPMENT.md` at its root: how to set it up, run it, test and lint it, with links to the other files it relies on. Keep it current with the code.
+- Every repo MUST include its Solution Architecture in `/architecture/`, as the "Solution Architecture" architecture rules describe.
+- A repo that belongs to a larger platform, and is not its monorepo, MUST link to the platform's architecture repo from its `DEVELOPMENT.md`.
+- Before working in a repo, read its `DEVELOPMENT.md`.

@@ -1,5 +1,5 @@
 ---
-includes: [architecture-principles]
+includes: [architecture-principles, architecture]
 skills: [sdd-product-discovery-skill, sdd-feature-pack-definition-skill, sdd-architecture-definition-skill, sdd-implementation-plan-skill, sdd-implementation-execution-skill, create-drawio-diagrams-skill]
 ---
 

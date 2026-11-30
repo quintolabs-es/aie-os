@@ -57,11 +57,12 @@ node <aie-os>/build.js list-options --json
 ```json
 {
   "contract": 1,
-  "personas": ["reviewer", "software-developer", "solutions-architect", "solutions-engineer"],
-  "languages": ["csharp", "typescript"],
-  "application-types": ["api", "cli"],
-  "frameworks": ["react-native"],
-  "technologies": [],
+  "personas": ["product-manager", "reviewer", "software-developer", "solutions-architect", "solutions-engineer"],
+  "personas-with-coding-rules": ["reviewer", "software-developer"],
+  "languages": ["csharp", "python", "typescript"],
+  "application-types": ["api", "cli", "rest-api", "web-frontend"],
+  "frameworks": ["django", "react-native", "vue"],
+  "technologies": ["opentelemetry", "rabbitmq"],
   "agents": ["claude", "codex"]
 }
 ```
@@ -74,9 +75,11 @@ Ask explicitly and wait for every answer.
 
 1. **Persona:** exactly one of `personas`.
 2. **Agents:** one or more of `agents`. `claude` writes `CLAUDE.md`, rule files in `.claude/rules/aie/`, skills in `.claude/skills/` and `/aie:<skill>` commands; `codex` writes `AGENTS.md` and skills in `.agents/skills/`.
-3. **Languages, application types, frameworks and technologies:**
+3. **A persona not in `personas-with-coding-rules`:** ask nothing else. The persona alone decides its rules.
+4. **A persona in `personas-with-coding-rules`:** ask for languages, application types, frameworks and technologies.
     - Each question is multi-select, and `none` is a valid answer. Skip a question whose list is empty.
     - Ask for what the project uses, across every repo the context serves.
+    - `rest-api` adds to `api`: when the person picks `rest-api`, select `api` too.
     - Say once: one context holds the rules of every selected technology. Each rule file names its language, framework, application type or technology, so it applies only to matching code.
     - Technologies named in the project's README, manifests or lock files may be shown as a suggestion. The person decides.
 

@@ -1,0 +1,3 @@
+- Each persisted entity MUST have a single system of record, and that ownership MUST align with the owning bounded context. Other contexts SHOULD NOT keep a copy of it unless calling the owner cannot meet the need; a copy SHOULD be filled from the owner's events and MUST NOT be treated as authoritative or written to.
+- Asynchronous integration SHOULD be preferred when immediate consistency across contexts is not required. Events allow contexts to evolve and operate with less runtime coupling.
+- Consistency requirements across bounded contexts MUST be made explicit. Use synchronous coordination only when the business invariant genuinely requires it.

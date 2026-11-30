@@ -1,0 +1,4 @@
+- Distributed system boundaries MUST be defined around bounded contexts or other explicit domain boundaries. Each boundary should represent a cohesive area of the domain with clear responsibilities and language.
+- Ownership of domain behavior and data MUST be clearly assigned to a bounded context. The same business concept should not be independently owned and mutated by multiple contexts.
+- Systems MUST NOT be split primarily by technical responsibility such as API, persistence, or background processing. Technical components that implement the same domain capability should remain within the same domain boundary.
+- A bounded context SHOULD expose one API. Its background jobs, scheduled or long-running, and its message consumers belong to the same context.

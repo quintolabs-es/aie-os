@@ -1,0 +1,5 @@
+- Components SHOULD be distributed when a domain boundary benefits from independent ownership, evolution, scaling, reliability, or deployment. A bounded context does not need to become a separate process or service merely because the boundary exists.
+- Service size or a target number of services MUST NOT be used as an architectural goal. Distribution should follow domain needs, not an arbitrary definition of a microservice.
+- Deployment boundaries SHOULD be kept aligned with domain boundaries when components are distributed. Avoid deployments that combine unrelated contexts or split one cohesive context across multiple independently evolving services without a concrete reason.
+- A bounded context SHOULD live in one repository. It MAY be split across repositories when its complexity grows and the parts can evolve independently.
+- A bounded context SHOULD be packaged as one deployable unit; its API, background jobs and message consumers run from it with different start commands.

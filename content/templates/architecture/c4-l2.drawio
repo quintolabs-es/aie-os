@@ -1,0 +1,156 @@
+<mxfile host="drawio">
+    <diagram id="c4-l2-template" name="C4 L2">
+        <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="940" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="legend" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;Legend&lt;/font&gt;&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fillColor=none;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="40" width="400" height="600" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-interface" value="Interface" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="80" width="130" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-interface-text" value="Reachable from outside the context: API, public queue that receives commands, topic that publishes events." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="75" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-internal" value="Internal" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="140" width="130" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-internal-text" value="Used only inside the context: workers, listeners, schedulers, internal queues, caches." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="135" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-outside" value="Outside" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="200" width="130" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-outside-text" value="Outside the context: another context's interface, a platform service." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="195" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-channel" value="Queue or topic" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fontSize=12;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="260" width="130" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-channel-text" value="A message queue or topic. Its colour says interface, internal or outside." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="255" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-store" value="Data store" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="320" width="90" height="60" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-store-text" value="A data store owned by the context. Always internal." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="325" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-instances-0" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="395" width="114" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-instances-8" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="68" y="403" width="114" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-instances-16" value="Instances" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="76" y="411" width="114" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-instances-text" value="Several instances of the same element." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="400" width="210" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-remark" value="Remark" style="shape=note;strokeWidth=2;size=20;whiteSpace=wrap;html=1;fontSize=12;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#666600;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="455" width="130" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-remark-text" value="A remark or clarification, only where the diagram needs one." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="450" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-question" value="Open question" style="shape=note;strokeWidth=2;size=20;whiteSpace=wrap;html=1;fontSize=12;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="515" width="130" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-question-text" value="An open question or to-do, with its owner." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="510" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="legend-access" value="accesses" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="60" y="600" as="sourcePoint" />
+                        <mxPoint x="190" y="600" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend-access-text" value="The element at the tail accesses the element at the head. Not the direction of data flow." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="575" width="210" height="50" as="geometry" />
+                </mxCell>
+                <mxCell id="rules" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;Rules&lt;/font&gt;&lt;/b&gt;&lt;br&gt;1. Arrows point from the element that starts the access to the element it accesses: caller → API, publisher → topic, subscriber → queue or topic, component → data store. Never the direction of data flow.&lt;br&gt;2. Label each arrow with a verb and, where it matters, the protocol: calls [HTTPS], publishes, subscribes, reads/writes [SQL].&lt;br&gt;3. Element text: &lt;b&gt;name&lt;/b&gt;, [technology], what it does. Interface elements name their contract: the OpenAPI document, the event or command names.&lt;br&gt;4. Show the elements the context owns and the outside elements it accesses, never the contexts that call it.&lt;br&gt;5. A yellow note only where the diagram needs a remark; a red note for each open question, with its owner." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fillColor=none;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="670" width="400" height="230" as="geometry" />
+                </mxCell>
+                <mxCell id="boundary" value="&lt;b&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;{Context} bounded context&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Owner: {team}&lt;br&gt;Entities: {Entity}, {Entity}&lt;br&gt;Capabilities: {capability}, {capability}&lt;br&gt;Context map: {link to the bounded-context map}" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fillColor=none;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="480" y="40" width="1040" height="680" as="geometry" />
+                </mxCell>
+                <mxCell id="api" value="&lt;b&gt;{Context} API&lt;/b&gt;&lt;br&gt;[{technology}]&lt;br&gt;Public API, contract: {contract link}" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+                    <mxGeometry x="520" y="180" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="events" value="&lt;b&gt;{context}.events&lt;/b&gt;&lt;br&gt;[{technology} topic]&lt;br&gt;Publishes {context}.{entity}.created, …" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fontSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+                    <mxGeometry x="860" y="180" width="260" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="commands" value="&lt;b&gt;{context}.commands&lt;/b&gt;&lt;br&gt;[{technology} queue]&lt;br&gt;Receives {context}.{command}, …" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fontSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+                    <mxGeometry x="1220" y="180" width="260" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="db" value="&lt;b&gt;{Context} DB&lt;/b&gt;&lt;br&gt;[{technology}]" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="570" y="340" width="140" height="100" as="geometry" />
+                </mxCell>
+                <mxCell id="jobs" value="&lt;b&gt;{context}.jobs&lt;/b&gt;&lt;br&gt;[{technology} queue]&lt;br&gt;Internal work items" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="860" y="360" width="260" height="60" as="geometry" />
+                </mxCell>
+                <mxCell id="worker-2" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="1210" y="340" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="worker-1" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="1220" y="350" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="worker" value="&lt;b&gt;Background worker&lt;/b&gt;&lt;br&gt;[{technology}]&lt;br&gt;Runs commands and long jobs" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="1230" y="360" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="listener" value="&lt;b&gt;Event listener&lt;/b&gt;&lt;br&gt;[{technology}]&lt;br&gt;Reacts to the events of other contexts" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="520" y="540" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="question" value="&lt;b&gt;Open question&lt;/b&gt;&lt;br&gt;{Question}&lt;br&gt;Owner: {name}" style="shape=note;strokeWidth=2;size=20;whiteSpace=wrap;html=1;fontSize=12;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="1220" y="530" width="260" height="90" as="geometry" />
+                </mxCell>
+                <mxCell id="other-api" value="&lt;b&gt;{Other context} API&lt;/b&gt;&lt;br&gt;[{technology}]&lt;br&gt;Owned by {other context}" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+                    <mxGeometry x="1600" y="360" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="other-events" value="&lt;b&gt;{other}.events&lt;/b&gt;&lt;br&gt;[{technology} topic]&lt;br&gt;Owned by {other context}" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+                    <mxGeometry x="520" y="800" width="240" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="remark" value="The listener subscribes to the topic, so the arrow points to the topic, although the events flow the other way." style="shape=note;strokeWidth=2;size=20;whiteSpace=wrap;html=1;fontSize=12;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#666600;" vertex="1" parent="1">
+                    <mxGeometry x="820" y="790" width="320" height="90" as="geometry" />
+                </mxCell>
+                <mxCell id="how-to" value="&lt;b&gt;Template: delete this note after copying&lt;/b&gt;&lt;br&gt;1. Copy this file into the architecture/ folder of the context's repository.&lt;br&gt;2. Rename the page after the context and replace every {placeholder}.&lt;br&gt;3. Delete the sample elements the context does not have.&lt;br&gt;4. Keep the legend and the rules." style="shape=note;strokeWidth=2;size=20;whiteSpace=wrap;html=1;fontSize=12;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#666600;" vertex="1" parent="1">
+                    <mxGeometry x="1600" y="40" width="320" height="170" as="geometry" />
+                </mxCell>
+                <mxCell id="api-events" value="publishes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="api" target="events">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="api-jobs" value="publishes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="api" target="jobs">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="api-db" value="reads/writes [SQL]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api" target="db">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="worker-jobs" value="subscribes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=0;exitY=0.375;entryX=1;entryY=0.5;" edge="1" parent="1" source="worker" target="jobs">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="worker-commands" value="subscribes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="worker" target="commands">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="worker-db" value="reads/writes [SQL]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.85;entryY=1;entryPerimeter=0;" edge="1" parent="1" source="worker" target="db">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1350" y="480" />
+                            <mxPoint x="689" y="480" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="worker-other-api" value="calls [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="worker" target="other-api">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="listener-db" value="reads/writes [SQL]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;entryPerimeter=0;" edge="1" parent="1" source="listener" target="db">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="listener-other-events" value="subscribes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="listener" target="other-events">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -1,0 +1,5 @@
+- Instrument services with the OpenTelemetry SDK and its instrumentation libraries. Configure providers, exporters and processors once, at each process entry point, never in feature code.
+- Export logs, traces and metrics over OTLP to the route the platform provides. Feature code never names a telemetry backend, and a service uses no library of a backend for instrumentation or export.
+- Initialize exporter threads after a worker process forks, and flush after work drains, before the process exits.
+- Propagate trace context with the W3C `traceparent` header and, on messages, under the `traceparent` key of the envelope's `meta`. Never fabricate trace context outside a trace.
+- Apply the capture policy of the logging rules before export: never export the raw log record or exception object.

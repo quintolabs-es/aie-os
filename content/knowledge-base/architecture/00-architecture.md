@@ -1,0 +1,1 @@
+Turn principles into actionable architectural guidance through MUST, SHOULD, and MAY statements. Include a statement when it defines a concrete architectural expectation; not when it is only a general principle or preference.

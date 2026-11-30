@@ -1,0 +1,3 @@
+- Retryable state-changing operations MUST be idempotent.
+- Idempotency SHOULD be achieved via a client-supplied idempotency key, deduplicated by the server; other mechanisms (e.g. deterministic upserts, natural-key dedup) MAY be used instead where they already guarantee idempotency. A consumer of a message deduplicates by the natural key of its write first, and by the identifier of the message only where the write has no natural key.
+- A transactional outbox MAY be used where losing a message after commit is not acceptable; it is not required by default. An outbox MUST publish each message with the `message_id` it stored, so that its retries are redeliveries to the consumers.

@@ -22,7 +22,7 @@ Every command runs from the target project's root folder.
 node <aie-os>/build.js list-options [--json]
 ```
 
-Prints the personas, languages, application types, frameworks, technologies and agents the content offers. `--json` prints them as one JSON object with `contract: 1`.
+Prints the personas, the personas that take a technical selection (`personas-with-coding-rules`), the languages, application types, frameworks, technologies and agents the content offers. `--json` prints them as one JSON object with `contract: 1`.
 
 ### Build the agent context
 
@@ -39,7 +39,7 @@ node <aie-os>/build.js build \
 
 * `--persona <name>`: required. A markdown file name under `content/agent/persona/`, without `.md`.
 * `--agents <name1,name2>`: required. `claude`, `codex` or both.
-* `--languages`, `--application-types`, `--frameworks`, `--technologies`: optional. Values come from `content/knowledge-base/coding-rules/language/`, `application-type/`, `framework/` and `technology/`.
+* `--languages`, `--application-types`, `--frameworks`, `--technologies`: optional, and only for a persona in `personas-with-coding-rules`. Values come from `content/knowledge-base/coding-rules/language/`, `application-type/`, `framework/` and `technology/`.
 * `--overwrite`: optional. Replaces existing files that AIE OS did not generate, after you checked the list a refused build printed.
 
 `build` writes, for each selected agent:
@@ -47,7 +47,7 @@ node <aie-os>/build.js build \
 * `claude`: `CLAUDE.md`, `.claude/rules/aie/*.md`, the persona skills in `.claude/skills/` and a command per skill in `.claude/commands/aie/`;
 * `codex`: `AGENTS.md` and the persona skills in `.agents/skills/`.
 
-It also includes the project's own rules from `.aie-os/project-coding-rules/*.md` and records the selection and every generated file in `.aie-os/context.json`:
+For a persona with architecture rules it copies the C4 level 2 and ADR templates to `.aie-os/templates/architecture/`. It also includes the project's own rules from `.aie-os/project-coding-rules/*.md` and records the selection and every generated file in `.aie-os/context.json`:
 
 ```json
 {

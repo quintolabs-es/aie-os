@@ -1,0 +1,3 @@
+- Each bounded context MUST own one database, and all its components MUST use the same domain model in it.
+- Schema changes MUST be backward-compatible with the currently deployed consumers at the moment of rollout (expand/contract, not lockstep).
+- Destructive data operations (deletes, bulk updates) SHOULD be soft first, with hard deletion as a separate, deliberate step.

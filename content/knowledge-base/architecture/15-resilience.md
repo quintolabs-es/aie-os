@@ -1,0 +1,3 @@
+- Calls to external dependencies MUST have a timeout; unbounded waits are not allowed.
+- Non-idempotent external calls SHOULD NOT be retried automatically without an idempotency mechanism (see Integration section above).
+- A dependency failure MUST degrade the calling system gracefully (explicit fallback or fail-fast) rather than cascading silently.

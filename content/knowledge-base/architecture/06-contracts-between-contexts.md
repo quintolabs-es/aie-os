@@ -1,0 +1,4 @@
+- Bounded contexts MUST be integrated through explicit contracts. Use APIs, events, or messages rather than reaching into another context's internal implementation.
+- Domain models MUST NOT be shared across bounded contexts. Each context may represent the same real-world concept differently according to its own needs.
+- A context MUST NOT depend directly on another context's internal database schema or persistence model. Access another context's data through its published contract.
+- External contracts SHOULD be translated into the receiving context's own domain model at the boundary. Do not allow another context's terminology or model to leak through the application.

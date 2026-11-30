@@ -17,6 +17,8 @@ content/
         *.md
       architecture/
         *.md
+    architecture/
+      *.md
     coding-rules/
       universal/
         *.md
@@ -30,6 +32,9 @@ content/
         <name>.md or <name>/*.md
       conditional/
         **/*.md
+  templates/
+    architecture/
+      c4-l2.drawio, adr.md
   skills/
     <skill-name>/
       SKILL.md
@@ -59,7 +64,12 @@ Rules:
 - Add concise markdown files only. `README.md` is descriptive and ignored by `build`.
 - Project-specific coding rules may override shared ones.
 - Shared engineering principles do not have a project-specific override layer.
-- `agent/universal/` and `general-principles/universal/` always load. `general-principles/architecture/` loads with a technical selection or when the persona frontmatter has `includes: [architecture-principles]`. `coding-rules/` is skipped when a project selects no language, application type, framework or technology.
+- `agent/universal/` and `general-principles/universal/` always load. A persona adds the rest with `includes: [...]` in its frontmatter:
+    - `architecture-principles`: `general-principles/architecture/`, which also loads with a technical selection;
+    - `architecture`: the architecture rules in `knowledge-base/architecture/`, and the templates in `templates/architecture/`, copied to `.aie-os/templates/architecture/` of the project;
+    - `coding-rules`: `coding-rules/`, when the project selects at least one language, application type, framework or technology. A persona without it takes no technical selection.
+- Rules name a template by its place in the project, `.aie-os/templates/architecture/<file>`, never by its path in `content/`.
+- Architecture rules are concrete MUST, SHOULD and MAY statements about structure, boundaries, contracts and data, independent of any technology.
 - Architecture principles live in `general-principles/architecture/`; they are technology-agnostic design principles, not stack-specific coding rules.
 
 ### How context is built
@@ -69,7 +79,7 @@ Build uses a simple file-based contract:
 0. skip every `coding-rules/` layer when no language, application type, framework or technology is selected
 1. render the selected persona from `agent/persona/<persona>.md`
 2. collect every matched `critical-rules.md` file into one top `Critical Rules` section
-3. append every other matched markdown file in this order: agent rules, principles, universal coding rules, languages, application types, frameworks, technologies, conditional rules, project coding rules
+3. append every other matched markdown file in this order: agent rules, principles, architecture rules, universal coding rules, languages, application types, frameworks, technologies, conditional rules, project coding rules
 4. ignore every `README.md`
 
 Section labels in the final context are derived from the folder structure where the file is found.
@@ -93,6 +103,7 @@ Examples:
 - `coding-rules/language/typescript/*.md` -> `Language: typescript`
 - `coding-rules/application-type/api.md` -> `Application Type: api`
 - `coding-rules/technology/rabbitmq.md` -> `Technology: rabbitmq`
+- `architecture/*.md` -> `Architecture`
 - `agent/universal/*.md` -> `Agent Rules`
 - `.aie-os/project-coding-rules/*.md` -> `Project Coding Rules`
 
@@ -101,7 +112,7 @@ Examples:
 - Write normal markdown. No in-file schema is required.
 - `critical-rules.md` is the only special filename.
 - Use `critical-rules.md` only for rules that must always surface at the top of the final agent context.
-- Persona files may declare `includes: [architecture-principles]` in frontmatter to always load the architecture principles. Frontmatter is not rendered.
+- Persona files declare `includes: [...]` and `skills: [...]` in frontmatter. Frontmatter is not rendered.
 - Persona files should start with an identity line such as `You are a software developer...`.
 - Keep files short, explicit, and easy to scan.
 - Prefer bullets and direct wording over narrative explanation.

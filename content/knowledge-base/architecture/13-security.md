@@ -1,0 +1,3 @@
+- Secrets MUST NOT be committed to source control; they MUST be sourced from a secrets manager or environment configuration at runtime.
+- Authorization checks MUST be enforced server-side, regardless of any client-side checks.
+- Inbound data crossing a trust boundary (external API, user input, third-party webhook) MUST be validated before use.

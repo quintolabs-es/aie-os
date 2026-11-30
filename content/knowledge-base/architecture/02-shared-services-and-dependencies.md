@@ -1,0 +1,4 @@
+- Feature-agnostic capabilities SHOULD be placed in shared services, libraries, or dependencies when they are needed by multiple slices. Examples include logging, authentication, persistence infrastructure, messaging, or external service clients.
+- Feature-specific behavior MUST NOT be moved into shared components only to remove duplication. Keep behavior that belongs to one capability inside that slice, even when similar code exists elsewhere.
+- Shared components SHOULD be kept free of feature-specific semantics. Shared code should provide generic capabilities without knowing which feature is consuming them.
+- Authentication, authorization and observability MUST be implemented once, in the shared code of the service, never per feature, and MUST behave the same in every service, as the "Observability" architecture rules and the logging rules define them.

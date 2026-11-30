@@ -43,6 +43,7 @@ Below is a target project after `build` for both agents.
 xample-app/
   .aie-os/
     context.json            # the selection and every generated file; commit it
+    templates/architecture/ # the C4 level 2 and ADR templates, for personas with architecture rules
     project-coding-rules/   # the project's own rules, written by hand
   CLAUDE.md                 # claude
   .claude/rules/aie/        # claude
@@ -58,7 +59,8 @@ xample-app/
 
 ## Building context
 
-- Agent rules and engineering principles always load. Architecture principles load with a technical selection or when the persona has `includes: [architecture-principles]`. Coding rules load only when the project selects at least one language, application type, framework, or technology.
+- Agent rules and engineering principles always load. The persona's `includes` frontmatter adds the rest: `architecture-principles`, `architecture` (the architecture rules and their templates, copied to `.aie-os/templates/architecture/`) and `coding-rules`. Architecture principles also load with a technical selection.
+- Coding rules load only for a persona that includes `coding-rules`, and only when the project selects at least one language, application type, framework, or technology. Other personas take no technical selection.
 - Rendering order:
   - the selected persona;
   - every matched `critical-rules.md`, under "Critical Rules";

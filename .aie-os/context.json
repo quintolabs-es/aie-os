@@ -30,6 +30,8 @@
     ".agents/skills/sdd-implementation-plan-skill/agents/openai.yaml",
     ".agents/skills/sdd-implementation-execution-skill/SKILL.md",
     ".agents/skills/sdd-implementation-execution-skill/agents/openai.yaml",
-    ".agents/skills/create-drawio-diagrams-skill/SKILL.md"
+    ".agents/skills/create-drawio-diagrams-skill/SKILL.md",
+    ".aie-os/templates/architecture/adr.md",
+    ".aie-os/templates/architecture/c4-l2.drawio"
   ]
 }

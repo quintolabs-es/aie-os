@@ -1,7 +1,6 @@
 - Keep screens focused on orchestration and move reusable logic into hooks or services.
 - Isolate platform-specific branches behind small adapters or components.
 - Keep navigation contracts explicit and typed.
-- Use TypeScript strict mode.
 - Compose application-wide concerns through root providers for configuration, auth, logging, API client, query state, notifications, location, and similar cross-cutting concerns.
 - Keep server-state fetching and invalidation behind dedicated hooks or query abstractions.
 - Separate secure storage for secrets from cache storage for offline and local data.
@@ -13,7 +12,6 @@
 - Prefer thin UI components over typed state and domain actions.
 - Prefer explicit loading, empty, and error states for async views.
 - Prefer provider composition at the app root.
-- Prefer React Query or equivalent for server state and cache invalidation.
 - Prefer dedicated service modules for API access and platform integrations.
 - Prefer dedicated components for complex media behavior.
 - Prefer reusable theme modules for colors, typography, spacing, and shared styles.

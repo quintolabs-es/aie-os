@@ -1,0 +1,3 @@
+- Every API a bounded context exposes is public by default and MUST be versioned. Changes MUST be backward compatible; a new version MUST be introduced only when a breaking change cannot be avoided.
+- APIs SHOULD return structured error responses with a machine-readable code, a human-readable message, and enough context to act on without contacting support.
+- Pagination MUST be used for any list endpoint that can return an unbounded number of results.

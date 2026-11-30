@@ -1,0 +1,4 @@
+- Application code MUST be organized primarily by feature or capability folders. Each folder should contain the code needed to implement that capability end to end.
+- Feature-specific code MUST NOT be organized primarily by horizontal technical layers shared across the application. Avoid top-level structures such as `controllers/`, `services/`, and `repositories/` when they split one feature across the codebase.
+- Slices MUST NOT be required to follow the same internal structure or layering. A simple CRUD slice may only need a handler and repository, while a complex slice may require application services, domain services, aggregates, or other layers.
+- Each slice SHOULD use the simplest internal structure that satisfies its needs. Add layers only when they solve a concrete problem in that slice.

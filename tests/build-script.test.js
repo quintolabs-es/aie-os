@@ -39,7 +39,7 @@ function record(projectPath) {
 function createClone(files) {
   const clonePath = fs.mkdtempSync(path.join(os.tmpdir(), "aie-os-clone-"));
   fs.copyFileSync(buildScript, path.join(clonePath, "build.js"));
-  write(clonePath, "content/agent/persona/developer.md", "You build features.\n");
+  write(clonePath, "content/agent/persona/developer.md", "---\nincludes: [coding-rules]\n---\n\nYou build features.\n");
   write(clonePath, "content/knowledge-base/general-principles/universal/principles.md", "- Keep it simple.\n");
   write(clonePath, "content/knowledge-base/coding-rules/universal/coding-rules.md", "- Name modules after their responsibility.\n");
   for (const [relativePath, contents] of Object.entries(files)) {
@@ -70,7 +70,8 @@ test("list-options lists the content values and the agents", () => {
   assert.ok(options.languages.includes("typescript"));
   assert.ok(options["application-types"].includes("cli"));
   assert.ok(options.frameworks.includes("react-native"));
-  assert.deepEqual(options.technologies, []);
+  assert.ok(options.technologies.includes("rabbitmq"));
+  assert.deepEqual(options["personas-with-coding-rules"], ["reviewer", "software-developer"]);
   assert.deepEqual(options.agents, ["claude", "codex"]);
 });
 
@@ -232,7 +233,7 @@ test("show-context prints every instructions and rule file with an end line, get
   assert.match(shown.stdout, /^persona: software-developer$/mu);
   assert.match(shown.stdout, /===== AGENTS\.md =====/u);
   assert.match(shown.stdout, /===== \.claude\/rules\/aie\/language-typescript\.md =====/u);
-  assert.match(shown.stdout, /===== end of agent context \(6 files\) =====\n$/u);
+  assert.match(shown.stdout, /===== end of agent context \(7 files\) =====\n$/u);
   assert.equal(selection.code, 0);
   assert.deepEqual(JSON.parse(selection.stdout), {
     persona: "software-developer",
@@ -276,4 +277,46 @@ test("list-options fails and names the file when a content value has an invalid 
 
   assert.equal(result.code, 1);
   assert.match(result.stderr, /Invalid value name "Next JS"[\s\S]*Next JS\.md/u);
+});
+
+test("A persona that includes the architecture rules gets them and their templates", () => {
+  const projectPath = createProject();
+  const result = run(projectPath, ["build", "--persona", "solutions-architect", "--agents", "claude"]);
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(read(projectPath, ".claude/rules/aie/architecture.md"), /### Solution Architecture/u);
+  assert.match(read(projectPath, ".claude/rules/aie/architecture.md"), /`\.aie-os\/templates\/architecture\/c4-l2\.drawio`/u);
+  assert.ok(exists(projectPath, ".aie-os/templates/architecture/c4-l2.drawio"));
+  assert.ok(exists(projectPath, ".aie-os/templates/architecture/adr.md"));
+  assert.ok(!exists(projectPath, ".aie-os/templates/README.md"));
+  assert.ok(!exists(projectPath, ".claude/rules/aie/coding-rules.md"));
+  assert.ok(record(projectPath).files.includes(".aie-os/templates/architecture/adr.md"));
+  assert.match(run(projectPath, ["show-context"]).stdout, /^templates: \.aie-os\/templates\/architecture\/adr\.md, /mu);
+});
+
+test("A persona without architecture rules gets no templates, and losing them removes the copies", () => {
+  const projectPath = createProject();
+  run(projectPath, ["build", "--persona", "solutions-architect", "--agents", "codex"]);
+  const result = run(projectPath, ["build", "--persona", "product-manager", "--agents", "codex"]);
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.doesNotMatch(read(projectPath, "AGENTS.md"), /## Architecture\n/u);
+  assert.ok(!exists(projectPath, ".aie-os/templates"));
+});
+
+test("A persona without coding rules takes no technology selection", () => {
+  const projectPath = createProject();
+  const result = run(projectPath, ["build", "--persona", "solutions-architect", "--agents", "claude", "--languages", "python"]);
+
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /loads no coding rules/u);
+  assert.ok(!exists(projectPath, ".aie-os"));
+});
+
+test("list-options fails and names the persona when it includes an unknown value", () => {
+  const { script } = createClone({ "content/agent/persona/tester.md": "---\nincludes: [everything]\n---\n\nYou test.\n" });
+  const result = run(createProject(), ["list-options", "--json"], script);
+
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /Unknown includes value everything[\s\S]*tester\.md/u);
 });
