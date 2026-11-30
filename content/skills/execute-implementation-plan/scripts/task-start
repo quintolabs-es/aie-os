@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Begin one task of a plan execution in a single call: extract the task's
+# brief (via task-brief, so both methods share one workspace), record BASE,
+# the commit the task's review range is cut from, and write the task's
+# start into the ledger. One tool call instead of three, because every call
+# is a turn that re-reads the whole context.
+#
+# The ledger line, `Task <N>: started (base <full SHA>)`, is what lets a
+# fresh executor resume a task whose executor died: BASE lives only in the
+# first executor's memory otherwise. A task that already has a started line
+# keeps it: the script prints that BASE again and appends nothing, so the
+# review range of a resumed task still starts where the task started. The
+# state line tells the caller which case it is. A started line that the
+# task's complete line follows is spent: work on a complete task, such as
+# a fix a later task asks for, starts again from HEAD with a new line.
+#
+# -C DIR runs as if started in DIR, as in sdd-workspace.
+#
+# Usage: task-start [-C DIR] PLAN_FILE TASK_NUMBER
+# Prints:
+#   brief: <path to the task's brief file>
+#   base:  <full SHA the task started from>
+#   state: new | in flight   (in flight: the ledger already held the
+#          task's started line, so an earlier run began this task)
+set -euo pipefail
+
+sdd="$(cd "$(dirname "$0")" && pwd)"
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
+if [ $# -ne 2 ]; then
+  echo "usage: task-start [-C DIR] PLAN_FILE TASK_NUMBER" >&2
+  exit 2
+fi
+
+plan=$1
+n=$2
+
+# BASE comes from the same repository the brief is written into (sdd-repo
+# also refuses one with no commit yet), not from the bare cwd.
+repo=$("${BASH:-bash}" "$sdd/sdd-repo" --with-commit)
+out=$("${BASH:-bash}" "$sdd/task-brief" "$plan" "$n")
+brief=$(printf '%s\n' "$out" | sed -n 's/^wrote \(.*\): [0-9][0-9]* lines$/\1/p')
+[ -n "$brief" ] || { echo "task-brief did not report a path: $out" >&2; exit 1; }
+
+ledger="$(dirname "$brief")/progress.md"
+[ -f "$ledger" ] || printf '# SDD ledger — plan: %s\n' "$plan" > "$ledger"
+
+# The task ID is compared as a whole string, never as a pattern, so Task 1
+# does not match Task 1.1 or Task 10.
+prefix="Task $n: started (base "
+done_prefix="Task $n: complete"
+base=$(awk -v p="$prefix" -v d="$done_prefix" '
+  index($0, p) == 1 { live = substr($0, length(p) + 1); sub(/\).*$/, "", live) }
+  index($0, d) == 1 { live = "" }
+  END { print live }' "$ledger")
+if [ -n "$base" ]; then
+  git -C "$repo" rev-parse --verify --quiet "$base^{commit}" >/dev/null \
+    || { echo "the ledger's started line of Task $n names a commit this repository lacks: $base" >&2; exit 2; }
+  state="in flight"
+else
+  base=$(git -C "$repo" rev-parse --verify HEAD)
+  # A ledger line written by hand may lack its newline: without one, this
+  # line would be glued to it and the next run would not find it.
+  [ -z "$(tail -c 1 "$ledger")" ] || echo >> "$ledger"
+  printf '%s%s)\n' "$prefix" "$base" >> "$ledger"
+  state="new"
+fi
+
+echo "brief: $brief"
+echo "base: $base"
+echo "state: $state"

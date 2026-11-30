@@ -14,6 +14,7 @@ npm test
 
 - `build.js` is the whole tool: `list-options`, `build`, `show-context` and `get-context`. Keep it one file with no dependencies and no compile step.
 - `tests/build-script.test.js` runs the script as a user does, in temporary projects. A test that needs content this repo does not ship copies the script next to its own `content/` folder.
+- `tests/skills-content.test.js` checks the skills in `content/skills/`: every copy of a shared reference is the same, and every relative link resolves inside its skill.
 
 ## Build this repo's own agent context
 

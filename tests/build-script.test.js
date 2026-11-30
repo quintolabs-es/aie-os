@@ -89,10 +89,11 @@ test("Build writes the Claude and Codex context with the critical rules and reco
   }
   assert.match(read(projectPath, "AGENTS.md"), /## Language: typescript/u);
   assert.match(read(projectPath, ".claude/rules/aie/language-typescript.md"), /strict compiler settings/u);
-  assert.ok(exists(projectPath, ".claude/commands/aie/sdd-feature-pack-definition-skill.md"));
-  assert.ok(exists(projectPath, ".claude/skills/sdd-feature-pack-definition-skill/SKILL.md"));
-  assert.ok(!exists(projectPath, ".claude/skills/sdd-feature-pack-definition-skill/agents/openai.yaml"));
-  assert.ok(exists(projectPath, ".agents/skills/sdd-feature-pack-definition-skill/agents/openai.yaml"));
+  assert.ok(exists(projectPath, ".claude/commands/aie/create-implementation-plan.md"));
+  assert.ok(exists(projectPath, ".claude/skills/create-implementation-plan/SKILL.md"));
+  assert.ok(!exists(projectPath, ".claude/skills/create-implementation-plan/agents/openai.yaml"));
+  assert.ok(exists(projectPath, ".agents/skills/create-implementation-plan/agents/openai.yaml"));
+  assert.ok(fs.statSync(path.join(projectPath, ".claude/skills/execute-implementation-plan/scripts/task-start")).mode & 0o100);
 
   const built = record(projectPath);
   assert.deepEqual(built.agents, ["claude", "codex"]);
@@ -125,7 +126,9 @@ test("A new selection removes the files the previous build generated and no long
   assert.ok(exists(projectPath, "CLAUDE.md"));
   assert.ok(!exists(projectPath, "AGENTS.md"));
   assert.ok(!exists(projectPath, ".agents"));
-  assert.ok(!exists(projectPath, ".claude/skills"));
+  assert.ok(exists(projectPath, ".claude/skills/build-context-skill/SKILL.md"));
+  assert.ok(!exists(projectPath, ".claude/skills/create-implementation-plan"));
+  assert.ok(!exists(projectPath, ".claude/commands/aie/create-implementation-plan.md"));
   assert.ok(!exists(projectPath, ".claude/rules/aie/language-typescript.md"));
   assert.deepEqual(record(projectPath).agents, ["claude"]);
 });

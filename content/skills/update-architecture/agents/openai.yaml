@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update Architecture"
+  short_description: "Fit the architecture to a feature"
+  default_prompt: "Use $update-architecture to check and update the architecture for a feature."

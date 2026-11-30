@@ -1,0 +1,4 @@
+interface:
+  display_name: "Acceptance Test Scenarios"
+  short_description: "Write the scenarios that prove a feature pack"
+  default_prompt: "Use $create-acceptance-test-scenarios to write the acceptance test scenarios of a feature."

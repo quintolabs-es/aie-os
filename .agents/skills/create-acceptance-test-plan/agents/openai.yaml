@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Acceptance Test Plan"
+  short_description: "Design and plan the acceptance tests"
+  default_prompt: "Use $create-acceptance-test-plan to design and plan the acceptance tests of a feature."

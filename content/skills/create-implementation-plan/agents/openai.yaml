@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Implementation Plan"
+  short_description: "Design and plan a feature across repos"
+  default_prompt: "Use $create-implementation-plan to design and plan the implementation of a feature."

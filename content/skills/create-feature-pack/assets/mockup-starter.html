@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{feature-id}} — {{title}}: mockup</title>
+<!--
+  Mockup starter for a feature pack. What the mockup shows and marks: "The mockup" of the
+  feature pack standard.
+
+  - Replace the feature-id and title placeholders in <title>, in the mockup bar and in data-feature.
+  - One <section class="screen"> per screen: data-screen="<id>" data-title="<label>".
+  - One <div class="state"> per state inside a screen: data-state="<id>" data-title="<label>".
+  - A button with data-goto="<screen>/<state>" moves to that state, to click through a flow.
+  - Link a state directly with mockup.html#<screen>/<state>.
+  - Mark an element with data-feature="<feature-id>"; mark a text by wrapping it in
+    <span data-feature="<feature-id>">.
+  - The tour: TOUR in the script lists the steps. A step opens the screen and the state
+    (show('<screen>/<state>')) or does an action, then rings its target.
+  - The script builds the mockup bar, the highlight toggle and the tour from these attributes
+    and TOUR.
+  - Replace everything below the mockup bar. The example screens show the structure; the Totals
+    card and the Category field show a marked addition with its tour.
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1f2328; --muted: #656d76;
+    --border: #d0d7de; --accent: #3b5bdb; --danger: #c92a2a; --ok: #2b8a3e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .mockup-bar {
+    position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px 16px;
+    align-items: center; padding: 8px 16px; background: #24292f; color: #fff; font-size: 13px;
+  }
+  .mockup-bar nav { display: flex; flex-wrap: wrap; gap: 4px 12px; flex: 1; }
+  .mockup-bar .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .mockup-bar .group-title { color: #afb8c1; margin-right: 2px; }
+  .mockup-bar button {
+    border: 1px solid #57606a; background: transparent; color: #fff; border-radius: 4px;
+    padding: 2px 8px; font: inherit; cursor: pointer;
+  }
+  .mockup-bar button[aria-pressed="true"] { background: #fff; color: #24292f; }
+  .mockup-bar label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+  main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+  .screen, .state { display: none; }
+  .screen.active, .state.active { display: block; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px;
+  }
+  .card + .card { margin-top: 16px; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 4px;
+    padding: 6px 12px; font: inherit; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .empty, .loading { text-align: center; color: var(--muted); padding: 32px 0; }
+  .skeleton { height: 12px; margin: 10px 0; border-radius: 4px; background: #e6e8eb; }
+  .alert { border-radius: 4px; padding: 8px 12px; margin-bottom: 12px; }
+  .alert.error { background: #fff5f5; border: 1px solid var(--danger); color: var(--danger); }
+  .alert.success { background: #ebfbee; border: 1px solid var(--ok); color: var(--ok); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .field input { width: 100%; max-width: 320px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+  .field.invalid input { border-color: var(--danger); }
+  .field .message { color: var(--danger); font-size: 13px; margin-top: 4px; }
+
+  /* What the feature adds or changes ([data-feature]), while the highlight is on. */
+  body.show-delta [data-feature] { outline: 2px dashed var(--accent); outline-offset: 2px; }
+
+  /* The tour: the ring on the current target, the step badges, the bar at the bottom. */
+  .tour-current { outline: 3px solid var(--accent) !important; outline-offset: 3px; box-shadow: 0 0 0 8px rgba(59, 91, 219, 0.2); }
+  body.show-delta .tour-n { position: relative; }
+  body.show-delta .tour-n::after {
+    content: attr(data-tour-n); position: absolute; top: -10px; left: -10px; z-index: 5;
+    width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 600; line-height: 20px; text-align: center;
+  }
+  .tour-bar {
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 10; max-width: 480px; margin: 0 auto;
+    padding: 12px 16px; background: #24292f; color: #fff; border-radius: 6px; font-size: 13px;
+  }
+  .tour-bar p { margin: 0 0 4px; }
+  .tour-bar .tour-step { color: #afb8c1; }
+  .tour-bar .tour-title { font-weight: 600; }
+  .tour-bar .tour-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .tour-bar button {
+    border: 1px solid #57606a; background: transparent; color: #fff; border-radius: 4px;
+    padding: 2px 8px; font: inherit; cursor: pointer;
+  }
+  .tour-bar button:disabled { opacity: 0.5; cursor: default; }
+  .tour-bar .tour-next { background: #fff; color: #24292f; border-color: #fff; }
+  .tour-bar .tour-skip { margin-right: auto; }
+</style>
+</head>
+<body>
+<header class="mockup-bar">
+  <strong>{{feature-id}} — {{title}}</strong>
+  <nav id="mockup-nav" aria-label="This feature, screens and states"></nav>
+</header>
+
+<main>
+  <!-- Example screen 1: a list with its populated, empty, loading and error states.
+       The Totals card is an example of what the feature adds to a screen that exists before it. -->
+  <section class="screen" data-screen="list" data-title="Item list">
+    <div class="state" data-state="populated" data-title="Populated">
+      <div class="card">
+        <div class="toolbar">
+          <h1>Items</h1>
+          <button class="btn primary" data-goto="edit/default">New item</button>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Name</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody>
+              <tr><td>Example item A</td><td>Active</td><td>2026-10-01</td></tr>
+              <tr><td>Example item B</td><td>Inactive</td><td>2026-09-28</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" data-feature="{{feature-id}}">
+        <h2>Totals</h2>
+        <p>2 items: 1 active, 1 inactive.</p>
+      </div>
+    </div>
+    <div class="state" data-state="empty" data-title="Empty">
+      <div class="card">
+        <h1>Items</h1>
+        <p class="empty">No items yet. Select <strong>New item</strong> to add the first one.</p>
+      </div>
+    </div>
+    <div class="state" data-state="loading" data-title="Loading">
+      <div class="card">
+        <h1>Items</h1>
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </div>
+    <div class="state" data-state="error" data-title="Error">
+      <div class="card">
+        <h1>Items</h1>
+        <div class="alert error">Items could not be loaded. <button class="btn" data-goto="list/loading">Retry</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Example screen 2: a form with its default, validation and success states.
+       The Category field is an example of what the feature adds to the form. -->
+  <section class="screen" data-screen="edit" data-title="New item">
+    <div class="state" data-state="default" data-title="Default">
+      <div class="card">
+        <h1>New item</h1>
+        <div class="field"><label for="name-1">Name</label><input id="name-1" value=""></div>
+        <div class="field" data-feature="{{feature-id}}"><label for="category-1">Category</label><input id="category-1" value=""></div>
+        <button class="btn primary" data-goto="edit/validation">Save</button>
+        <button class="btn" data-goto="list/populated">Cancel</button>
+      </div>
+    </div>
+    <div class="state" data-state="validation" data-title="Validation error">
+      <div class="card">
+        <h1>New item</h1>
+        <div class="field invalid">
+          <label for="name-2">Name</label><input id="name-2" value="">
+          <div class="message">Enter a name.</div>
+        </div>
+        <div class="field" data-feature="{{feature-id}}"><label for="category-2">Category</label><input id="category-2" value=""></div>
+        <button class="btn primary" data-goto="edit/saved">Save</button>
+        <button class="btn" data-goto="list/populated">Cancel</button>
+      </div>
+    </div>
+    <div class="state" data-state="saved" data-title="Saved">
+      <div class="card">
+        <div class="alert success">Item saved.</div>
+        <button class="btn" data-goto="list/populated">Back to items</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="tour-bar" id="tour-bar" hidden></div>
+
+<script>
+(function () {
+  var nav = document.getElementById('mockup-nav');
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+  var openedWithoutHash = !currentHash();
+
+  // The tour: one step per element the feature adds or changes, in the order of the scenario.
+  // title and text go to the bar at the bottom; go opens the screen and the state or does an action;
+  // target is the selector of the element to ring; mark: false leaves out the step number when an
+  // earlier step already numbers the same element.
+  var TOUR = [
+    { title: 'The Totals card on the item list', text: 'Counts the items by status.',
+      go: function () { show('list/populated', false); }, target: '[data-screen="list"] .card[data-feature]' },
+    { title: 'The Category field on New item', text: 'Optional. A later feature filters the list by it.',
+      go: function () { show('edit/default', false); }, target: '[data-screen="edit"] [data-state="default"] [data-feature]' }
+  ];
+  var tourBar = document.getElementById('tour-bar');
+  var tourStep = -1;
+
+  // Show one state of one screen; unknown IDs fall back to the first screen or state.
+  // addToHistory: true for clicks, so the browser's back button steps through the flow.
+  function show(key, addToHistory) {
+    var parts = (key || '').split('/');
+    var screen = screens.filter(function (s) { return s.dataset.screen === parts[0]; })[0] || screens[0];
+    if (!screen) { return; }
+    var states = Array.prototype.slice.call(screen.querySelectorAll('.state'));
+    var state = states.filter(function (s) { return s.dataset.state === parts[1]; })[0] || states[0];
+    screens.forEach(function (s) { s.classList.toggle('active', s === screen); });
+    states.forEach(function (s) { s.classList.toggle('active', s === state); });
+    var shown = screen.dataset.screen + '/' + (state ? state.dataset.state : '');
+    nav.querySelectorAll('button[data-target]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.target === shown));
+    });
+    if (currentHash() !== shown) {
+      // Some viewers (data: URLs, sandboxed previews) block history changes; the mockup still works.
+      try { history[addToHistory ? 'pushState' : 'replaceState'](null, '', '#' + shown); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function currentHash() {
+    try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; }
+  }
+
+  function fromHash() { show(currentHash(), false); }
+
+  function setHighlight(on) {
+    document.body.classList.toggle('show-delta', on);
+    var box = document.getElementById('show-delta');
+    if (box) { box.checked = on; }
+  }
+
+  function tourGo(i) {
+    if (i < 0 || i >= TOUR.length) { tourExit(); return; }
+    tourStep = i;
+    setHighlight(true);
+    clearRing();
+    var step = TOUR[i];
+    step.go();
+    var el = document.querySelector(step.target);
+    if (el) { el.classList.add('tour-current'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    renderTourBar();
+  }
+
+  function tourExit() { tourStep = -1; clearRing(); tourBar.hidden = true; }
+
+  function clearRing() {
+    document.querySelectorAll('.tour-current').forEach(function (e) { e.classList.remove('tour-current'); });
+  }
+
+  function renderTourBar() {
+    var step = TOUR[tourStep];
+    var last = tourStep === TOUR.length - 1;
+    tourBar.innerHTML = '';
+    tourBar.appendChild(line('tour-step', 'Step ' + (tourStep + 1) + ' of ' + TOUR.length));
+    tourBar.appendChild(line('tour-title', step.title));
+    if (step.text) { tourBar.appendChild(line('tour-text', step.text)); }
+    var actions = document.createElement('div');
+    actions.className = 'tour-actions';
+    actions.appendChild(tourButton('tour-skip', 'exit', 'Skip tour', false));
+    actions.appendChild(tourButton('tour-back', 'back', 'Back', tourStep === 0));
+    actions.appendChild(tourButton('tour-next', 'next', last ? 'Finish' : 'Next', false));
+    tourBar.appendChild(actions);
+    tourBar.hidden = false;
+  }
+
+  function line(className, text) {
+    var p = document.createElement('p');
+    p.className = className;
+    p.textContent = text;
+    return p;
+  }
+
+  function tourButton(className, action, text, disabled) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = className;
+    b.dataset.tour = action;
+    b.textContent = text;
+    b.disabled = disabled;
+    return b;
+  }
+
+  // The step badges on block-level targets. Inline targets get none: a badge would break the line.
+  function tourNumber() {
+    TOUR.forEach(function (step, i) {
+      if (step.mark === false) { return; }
+      document.querySelectorAll(step.mark || step.target).forEach(function (e) {
+        if (getComputedStyle(e).display === 'inline') { return; }
+        e.classList.add('tour-n');
+        e.setAttribute('data-tour-n', i + 1);
+      });
+    });
+  }
+
+  function groupTitle(text) {
+    var title = document.createElement('span');
+    title.className = 'group-title';
+    title.textContent = text;
+    return title;
+  }
+
+  // The "This feature" group of the mockup bar: the steps, "Start the tour" and the highlight toggle.
+  var hasMarks = Boolean(document.querySelector('[data-feature]'));
+  if (TOUR.length || hasMarks) {
+    var featureGroup = document.createElement('span');
+    featureGroup.className = 'group';
+    featureGroup.appendChild(groupTitle('This feature:'));
+    TOUR.forEach(function (step, i) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = (i + 1) + '. ' + step.title;
+      button.dataset.tourGo = i;
+      featureGroup.appendChild(button);
+    });
+    if (TOUR.length) {
+      var start = document.createElement('button');
+      start.type = 'button';
+      start.textContent = 'Start the tour';
+      start.dataset.tourGo = 0;
+      featureGroup.appendChild(start);
+    }
+    if (hasMarks) {
+      var label = document.createElement('label');
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.id = 'show-delta';
+      box.checked = true;
+      box.addEventListener('change', function () { setHighlight(box.checked); });
+      label.appendChild(box);
+      label.appendChild(document.createTextNode('Highlight what this feature adds'));
+      featureGroup.appendChild(label);
+      setHighlight(true);
+    }
+    nav.appendChild(featureGroup);
+  }
+
+  screens.forEach(function (screen) {
+    var group = document.createElement('span');
+    group.className = 'group';
+    group.appendChild(groupTitle((screen.dataset.title || screen.dataset.screen) + ':'));
+    screen.querySelectorAll('.state').forEach(function (state) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = state.dataset.title || state.dataset.state;
+      button.dataset.target = screen.dataset.screen + '/' + state.dataset.state;
+      group.appendChild(button);
+    });
+    nav.appendChild(group);
+  });
+
+  document.addEventListener('click', function (event) {
+    var tour = event.target.closest('[data-tour-go], [data-tour]');
+    if (tour) {
+      event.preventDefault();
+      if (tour.dataset.tourGo !== undefined) { tourGo(Number(tour.dataset.tourGo)); }
+      else if (tour.dataset.tour === 'back') { tourGo(tourStep - 1); }
+      else if (tour.dataset.tour === 'next') { tourGo(tourStep + 1); }
+      else { tourExit(); }
+      return;
+    }
+    var target = event.target.closest('[data-target], [data-goto]');
+    if (!target) { return; }
+    event.preventDefault();
+    show(target.dataset.target || target.dataset.goto, true);
+  });
+
+  window.addEventListener('popstate', fromHash);
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+  tourNumber();
+  if (openedWithoutHash && TOUR.length) { tourGo(0); }
+}());
+</script>
+</body>
+</html>

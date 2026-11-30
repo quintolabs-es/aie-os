@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Bug Pack"
+  short_description: "Report one bug as observed"
+  default_prompt: "Use $create-bug-pack to write the bug pack of a bug with me."

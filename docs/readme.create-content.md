@@ -59,7 +59,9 @@ Rules:
 - Universal agent files should hold agent-wide operational rules that apply across all personas.
 - Persona files should define both the agent role and the communication style for that persona.
 - Skills should follow the Agent Skills packaging specification: https://agentskills.io/specification
-- AIE OS integrates skills by folder and does not validate skill internals beyond requiring `SKILL.md` and reading its `description`. A skill folder must be self-contained: it is copied as it is into each agent's skills folder.
+- AIE OS integrates skills by folder and does not validate skill internals beyond requiring `SKILL.md` and reading its `description`. A skill folder must be self-contained: it is copied as it is into each agent's skills folder. A skill links only files inside its own folder; `npm test` checks the links.
+- A reference several skills share (`conventions.md`, `collaboration.md`, `builder-check.md`, `plan-format.md` of the AI SDLC skills) is copied into the `references/` folder of each skill that uses it. Change every copy together; `npm test` fails when the copies differ.
+- A skill with files derived from third-party work keeps a `THIRD-PARTY-NOTICES.md` in its folder that names those files and holds their license.
 - A persona installs a skill only if it lists the skill folder name in frontmatter: `skills: [<skill-folder>, ...]`. Skills no persona lists are never installed.
 - Add concise markdown files only. `README.md` is descriptive and ignored by `build`.
 - Project-specific coding rules may override shared ones.

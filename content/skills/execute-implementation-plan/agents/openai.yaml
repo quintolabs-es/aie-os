@@ -1,0 +1,4 @@
+interface:
+  display_name: "Execute Implementation Plan"
+  short_description: "Run an approved plan task by task"
+  default_prompt: "Use $execute-implementation-plan to execute an approved plan."
