@@ -1,0 +1,35 @@
+{
+  "contract": 1,
+  "agents": [
+    "codex"
+  ],
+  "selection": {
+    "persona": "software-developer",
+    "languages": [
+      "typescript"
+    ],
+    "application-types": [
+      "cli"
+    ],
+    "frameworks": [],
+    "technologies": []
+  },
+  "files": [
+    "AGENTS.md",
+    ".agents/skills/sdd-product-discovery-skill/SKILL.md",
+    ".agents/skills/sdd-product-discovery-skill/agents/openai.yaml",
+    ".agents/skills/sdd-product-discovery-skill/assets/product-snapshot/PRODUCT_DETAILS_TEMPLATE.md",
+    ".agents/skills/sdd-product-discovery-skill/assets/product-snapshot/PRODUCT_OVERVIEW_TEMPLATE.md",
+    ".agents/skills/sdd-feature-pack-definition-skill/SKILL.md",
+    ".agents/skills/sdd-feature-pack-definition-skill/agents/openai.yaml",
+    ".agents/skills/sdd-feature-pack-definition-skill/assets/feature-pack/FEATURE_PACK_TEMPLATE.md",
+    ".agents/skills/sdd-architecture-definition-skill/SKILL.md",
+    ".agents/skills/sdd-architecture-definition-skill/agents/openai.yaml",
+    ".agents/skills/sdd-architecture-definition-skill/assets/solution-architecture/SOLUTION_ARCHITECTURE_TEMPLATE.md",
+    ".agents/skills/sdd-implementation-plan-skill/SKILL.md",
+    ".agents/skills/sdd-implementation-plan-skill/agents/openai.yaml",
+    ".agents/skills/sdd-implementation-execution-skill/SKILL.md",
+    ".agents/skills/sdd-implementation-execution-skill/agents/openai.yaml",
+    ".agents/skills/create-drawio-diagrams-skill/SKILL.md"
+  ]
+}

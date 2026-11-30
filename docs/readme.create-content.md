@@ -1,57 +1,41 @@
-
 ### Create content
 
-AIE OS builds context from three shared sources plus two project-local sources.
+AIE OS builds context from the shared content in [`content/`](../content) plus the rules of the target project. To change the shared content, fork the repo, edit `content/` and build from the fork's clone.
 
-#### Knowledge base root (`--kb-path`)
-
-Expected structure
+#### Content layout
 
 ```text
-[kb-path]/
-  general-principles/
-    universal/
-      1-engineering-principles.md
-    architecture/
-      2-architecture-principles.md
-  coding-rules/
+content/
+  agent/
     universal/
       *.md
-    language/
-      <name>/
+    persona/
+      <name>.md
+  knowledge-base/
+    general-principles/
+      universal/
         *.md
-    application-type/
-      <name>.md
-    framework/
-      <name>.md
-    conditional/
-      **/*.md
+      architecture/
+        *.md
+    coding-rules/
+      universal/
+        *.md
+      language/
+        <name>/*.md or <name>.md
+      application-type/
+        <name>.md or <name>/*.md
+      framework/
+        <name>.md or <name>/*.md
+      technology/
+        <name>.md or <name>/*.md
+      conditional/
+        **/*.md
+  skills/
+    <skill-name>/
+      SKILL.md
 ```
 
-#### Agent root (`--agent-path`)
-
-Expected structure
-
-```text
-[agent-path]/
-  universal/
-    *.md
-  persona/
-    *.md
-```
-
-#### Skills root (`--skills-path`)
-
-Expected structure
-
-```text
-[skills-path]/
-  <skill-name>/
-```
-
-#### Project-local sources in the target project
-
-Expected structure
+#### Project-local rules in the target project
 
 ```text
 .aie-os/
@@ -60,39 +44,39 @@ Expected structure
 ```
 
 Rules:
-- Folder names under `language/` and markdown file names (without `.md`) under `application-type/` and `framework/` are the option names discovered by `init`.
-- The available languages are exactly the folder names under `[kb-path]/coding-rules/language/`.
-- The available application types are exactly the markdown file names under `[kb-path]/coding-rules/application-type/`.
-- The available frameworks are exactly the markdown file names under `[kb-path]/coding-rules/framework/`.
-- Make discovered option names legible, e.g., `language/csharp/*.md`, `application-type/console.md`, etc.
+- The file or folder name under `persona/`, `language/`, `application-type/`, `framework/` and `technology/` is the value `list-options` offers and `build` accepts. A value may be one `<name>.md` file or a `<name>/` folder of markdown files.
+- Value names use lowercase letters and digits, separated by single `-`, `.`, `+` or `_`, e.g. `rest-api`, `next.js`. Any other name makes `list-options` and `build` fail and name the file.
+- A technology is anything with its own rules that is not a language, framework or application type, e.g. a message broker or a telemetry library.
+- Make value names legible, e.g., `language/csharp/*.md`, `application-type/console.md`, etc.
 - Shared content should stay reusable across many repositories. Put repo-specific commands and conventions in `.aie-os/project-coding-rules/`.
-- An application-type folder may exist only to expose a valid option name to `init`; use `conditional/` when the actual rules depend on a language + application-type combination.
+- A rule file tells how to use a technology once a project uses it. It never decides which technology to use.
+- An application-type file may exist only to expose a valid value; use `conditional/` when the actual rules depend on a combination of values.
 - Universal agent files should hold agent-wide operational rules that apply across all personas.
 - Persona files should define both the agent role and the communication style for that persona.
 - Skills should follow the Agent Skills packaging specification: https://agentskills.io/specification
-- AIE OS integrates skills by folder and does not validate skill internals beyond requiring `SKILL.md` and reading its `description`.
+- AIE OS integrates skills by folder and does not validate skill internals beyond requiring `SKILL.md` and reading its `description`. A skill folder must be self-contained: it is copied as it is into each agent's skills folder.
 - A persona installs a skill only if it lists the skill folder name in frontmatter: `skills: [<skill-folder>, ...]`. Skills no persona lists are never installed.
 - Add concise markdown files only. `README.md` is descriptive and ignored by `build`.
 - Project-specific coding rules may override shared ones.
 - Shared engineering principles do not have a project-specific override layer.
-- `general-principles/universal/` always loads. `general-principles/architecture/` loads with a technical selection or when the persona frontmatter has `includes: [architecture-principles]`. `coding-rules/` is skipped when a project selects no language, application type, or framework. A project with no technical selection gets the persona, agent rules, principles, project coding rules, and skills.
+- `agent/universal/` and `general-principles/universal/` always load. `general-principles/architecture/` loads with a technical selection or when the persona frontmatter has `includes: [architecture-principles]`. `coding-rules/` is skipped when a project selects no language, application type, framework or technology.
 - Architecture principles live in `general-principles/architecture/`; they are technology-agnostic design principles, not stack-specific coding rules.
 
 ### How context is built
 
 Build uses a simple file-based contract:
 
-0. skip every `[kb-path]/coding-rules` layer when `selection.languages`, `selection.applicationTypes`, and `selection.frameworks` are all empty
-1. render the selected persona from `[agent-path]/persona/<persona>.md`
+0. skip every `coding-rules/` layer when no language, application type, framework or technology is selected
+1. render the selected persona from `agent/persona/<persona>.md`
 2. collect every matched `critical-rules.md` file into one top `Critical Rules` section
-3. append every other matched markdown file in precedence order
+3. append every other matched markdown file in this order: agent rules, principles, universal coding rules, languages, application types, frameworks, technologies, conditional rules, project coding rules
 4. ignore every `README.md`
 
 Section labels in the final context are derived from the folder structure where the file is found.
 
 When one section label matches several files, the section renders as one `##` heading. The first file becomes the section body, and every file after it gets a `###` sub-heading derived from its filename, with any `N-` prefix removed and dashes turned into spaced words.
 
-Example, for `general-principles/universal/1-engineering-principles.md` and `2-architecture-principles.md`:
+Example, for `general-principles/universal/1-engineering-principles.md` and `general-principles/architecture/2-architecture-principles.md`:
 
 ```md
 ## Engineering Principles
@@ -105,10 +89,11 @@ Example, for `general-principles/universal/1-engineering-principles.md` and `2-a
 ```
 
 Examples:
-- `[kb-path]/general-principles/universal/*.md` and `architecture/*.md` -> `Engineering Principles`
-- `[kb-path]/coding-rules/language/typescript/*.md` -> `Language: typescript`
-- `[kb-path]/coding-rules/application-type/api.md` -> `Application Type: api`
-- `[agent-path]/universal/*.md` -> `Agent Rules`
+- `general-principles/universal/*.md` and `architecture/*.md` -> `Engineering Principles`
+- `coding-rules/language/typescript/*.md` -> `Language: typescript`
+- `coding-rules/application-type/api.md` -> `Application Type: api`
+- `coding-rules/technology/rabbitmq.md` -> `Technology: rabbitmq`
+- `agent/universal/*.md` -> `Agent Rules`
 - `.aie-os/project-coding-rules/*.md` -> `Project Coding Rules`
 
 ### Writing files
@@ -123,7 +108,7 @@ Examples:
 - If a rule could fit in several places, put it in the most specific valid layer.
 - Keep context small. Prefer several short files over one large file.
 - Do not depend on markdown headings for behavior. Folder location controls inclusion and final section labeling.
-- Do not use `#` or `##` headings inside content files. The build emits `##` for the section and `###` for each additional file in it. Start at `###` when a file needs internal structure.
+- A leading `#` title is dropped. Do not use `##` headings inside content files: the build emits `##` for the section and `###` for each additional file in it. Start at `###` when a file needs internal structure.
 - Files are ordered alphabetically within a folder. Use a numeric `N-` prefix when the order matters, as in `1-engineering-principles.md` and `2-architecture-principles.md`.
 
 ### Conditional coding rules
@@ -139,9 +124,10 @@ Each conditional file must use frontmatter:
 applies_to:
   languages: [csharp]
   application_types: [api]
-  frameworks: [fastendpoints]
 ---
 ```
+
+The dimensions are `languages`, `application_types`, `frameworks` and `technologies`.
 
 Matching rules:
 
@@ -153,14 +139,8 @@ Matching rules:
 Examples:
 
 - `languages: [csharp]` and `application_types: [api]`
-  - applies only when the selected language includes `csharp` and the selected application type includes `api`
+  - applies only when the selected languages include `csharp` and the selected application types include `api`
 - `frameworks: [react-native, expo]`
   - applies when the selected frameworks include `react-native` or `expo`
 
-Use this for true cross-dimension rules such as:
-
-- defaults for new C# APIs
-- rules for TypeScript CLI tools run through the package `bin`, for example with `npx`
-- rules that apply only to TypeScript mobile apps
-
-Do not use `conditional/` for normal language-only, application-type-only, or framework-only rules.
+Do not use `conditional/` for normal language-only, application-type-only, framework-only or technology-only rules.

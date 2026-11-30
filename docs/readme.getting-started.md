@@ -1,113 +1,84 @@
 ### Requirements
-AIE OS runs straight from GitHub. Nothing is cloned or installed in the target project. Pick one way to run it:
-- Run with npx (requires Node): Node.js 20 or later, which includes `npm` and `npx`, and `git`, used by `npx` to fetch AIE OS from GitHub.
-- Run with Docker (requires only Docker): a running Docker on macOS, Linux, or Windows with WSL. The command also uses `curl` and `bash`, which macOS and Linux include.
+- Node.js 20 or later. `build.js` uses the standard library only: no install, no compile step.
+- `git`, to clone AIE OS.
 
-Always pin a release tag. `init` records it as `aieOsVersion` in `.aie-os/aie-os.json`; use that tag for every later `init` and `build`, and commit the manifest when it changes.
-- Upgrade: pick the latest tag from https://github.com/quintolabs-es/aie-os/tags, change the tag in your command, run `build`, and commit `.aie-os/aie-os.json`.
-- An older tag is refused: `Refusing to build with AIE OS <tag>: .aie-os/aie-os.json requires <pinned-tag>`. To downgrade on purpose, edit `aieOsVersion` first.
-- Releases from before `aieOsVersion` existed do not check it, and their `init` removes it, so do not run them on a project that records `aieOsVersion`.
-- Projects set up before `aieOsVersion` existed get it on their next `build`.
+Coding agents: follow the [`build-context-skill`](../content/skills/build-context-skill/SKILL.md) skill. It runs the commands below and loads the result into the session.
 
-To run the recorded tag in a script or CI:
+### Get AIE OS
 
 ```bash
-tag="$(sed -n 's/.*"aieOsVersion": *"\(v[0-9.]*\)".*/\1/p' .aie-os/aie-os.json)"
-# with npx
-npx --yes "github:quintolabs-es/aie-os#${tag:?aieOsVersion is missing from .aie-os/aie-os.json}" build
-# OR with Docker
-set -o pipefail; curl -fsSL "https://raw.githubusercontent.com/quintolabs-es/aie-os/${tag:?aieOsVersion is missing from .aie-os/aie-os.json}/aie-os-docker.sh" | bash -s build
+git clone https://github.com/quintolabs-es/aie-os.git <aie-os>
 ```
 
-### Run with npx (requires Node)
+Clone it outside your projects. To take newer content, `git -C <aie-os> pull` and build again. To pin a release, `git -C <aie-os> checkout <tag>`; tags are listed at https://github.com/quintolabs-es/aie-os/tags.
+
+To use your own content, fork the repo, edit [`content/`](../content) and clone the fork. See [readme.create-content.md](./readme.create-content.md) for the content structure.
+
+Every command runs from the target project's root folder.
+
+### List the options
 
 ```bash
-npx --yes github:quintolabs-es/aie-os#v0.3.0 <init|build> [options]
+node <aie-os>/build.js list-options [--json]
 ```
 
-### Run with Docker (requires only Docker)
+Prints the personas, languages, application types, frameworks, technologies and agents the content offers. `--json` prints them as one JSON object with `contract: 1`.
+
+### Build the agent context
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/quintolabs-es/aie-os/v0.3.0/aie-os-docker.sh | bash -s <init|build> [options]
-```
-
-[`aie-os-docker.sh`](../aie-os-docker.sh) runs the same pinned `npx` command inside a `node:24` Docker container:
-- It mounts the current directory at the same path inside the container. Run it from the target project directory and do not pass `--project-path`.
-- It prompts in your terminal when one is attached. Without a terminal, for example in a coding agent or CI, use explicit `init` and `build`, and prefix the command with `set -o pipefail;` so a failed download fails the command.
-- On Linux, you own the generated files, including with rootless Docker or Podman.
-- It downloads and compiles AIE OS on every run, so a run takes about 20 to 60 seconds and needs access to GitHub and the npm registry. The first run also pulls the `node:24` image from Docker Hub.
-- Content folders outside the target project are not visible inside the container. Use `bundled` content or folders inside the project.
-- On macOS, Docker must be allowed to read the project folder. If the run fails with `Operation not permitted`, for example for a project under `~/Documents`, `~/Desktop`, or `~/Downloads`: with Docker Desktop, enable Docker in System Settings > Privacy & Security > Files and Folders; with Colima, move the project outside those folders.
-
-### Content
-AIE OS ships with ready-to-use content (personas, principles, coding rules, and skills). Content paths default to `bundled`, which means the content inside the pinned AIE OS version.
-
-To use your own content, either:
-- fork the repo, edit [`/content`](../content), and run `npx --yes github:<owner>/<fork>#<tag> <init|build>`. Keep the fork's version at or above the upstream version it is based on, because `aieOsVersion` compares version numbers only; or
-- keep the content folders in your project and pass `--kb-path`, `--agent-path`, and `--skills-path` to `init`.
-
-See [`docs/readme.create-content.md`](./readme.create-content.md) for the content structure and authoring rules.
-
-### Initialize AIE OS
-
-```bash
-cd xample-app
-
-# interactive
-npx --yes github:quintolabs-es/aie-os#v0.3.0 init
-
-# OR interactive with Docker
-curl -fsSL https://raw.githubusercontent.com/quintolabs-es/aie-os/v0.3.0/aie-os-docker.sh | bash -s init
-
-# OR explicit
-npx --yes github:quintolabs-es/aie-os#v0.3.0 init \
-  --agent-persona <value> \
-  --tool <claude,codex> \
+node <aie-os>/build.js build \
+  --persona <value> \
+  --agents <claude,codex> \
   [--languages <value1,value2>] \
-  [--application-type <value1,value2>] \
+  [--application-types <value1,value2>] \
   [--frameworks <value1,value2>] \
-  [--kb-path <value>] \
-  [--agent-path <value>] \
-  [--skills-path <value>]
-
-# OR explicit with Docker
-curl -fsSL https://raw.githubusercontent.com/quintolabs-es/aie-os/v0.3.0/aie-os-docker.sh | bash -s init \
-  --agent-persona <value> \
-  --tool <claude,codex> \
-  [--languages <value1,value2>] \
-  [--application-type <value1,value2>] \
-  [--frameworks <value1,value2>] \
-  [--kb-path <value>] \
-  [--agent-path <value>] \
-  [--skills-path <value>]
+  [--technologies <value1,value2>] \
+  [--overwrite]
 ```
 
-#### `init` command options:
-* `--project-path /path/to/app/project/dir`: optional, defaults to current directory;
-* `--agent-persona <name>`: required in explicit mode; prompted in interactive mode. Available values come from markdown file names under `[agent-path]/persona/`;
-* `--tool <name1,name2>`: required in explicit mode; prompted in interactive mode. Accepted values: `claude`, `codex`;
-* `--languages <name1,name2>`: optional. Available values come from folder names under `[kb-path]/coding-rules/language/`;
-* `--application-type <name1,name2>`: optional. Available values come from file names under `[kb-path]/coding-rules/application-type/`;
-* `--frameworks <name1,name2>`: optional. Available values come from file names under `[kb-path]/coding-rules/framework/`;
-* `--kb-path /path/to/knowledge-base/dir`: optional, defaults to `bundled`. Empty disables the knowledge base;
-* `--agent-path /path/to/agent/dir`: optional, defaults to `bundled`;
-* `--skills-path /path/to/skills/dir`: optional, defaults to `bundled`. Empty disables skills. Persona skills are resolved from this folder.
+* `--persona <name>`: required. A markdown file name under `content/agent/persona/`, without `.md`.
+* `--agents <name1,name2>`: required. `claude`, `codex` or both.
+* `--languages`, `--application-types`, `--frameworks`, `--technologies`: optional. Values come from `content/knowledge-base/coding-rules/language/`, `application-type/`, `framework/` and `technology/`.
+* `--overwrite`: optional. Replaces existing files that AIE OS did not generate, after you checked the list a refused build printed.
 
-`init` modes:
-- no init config arguments: interactive mode
-- any init config argument (`--kb-path`, `--agent-path`, `--skills-path`, `--agent-persona`, `--tool`, `--languages`, `--application-type`, `--frameworks`): explicit mode
-- `--project-path` alone does not switch `init` to explicit mode
-- in explicit mode, omitted content paths default to `bundled`, other omitted optional values become empty, and `init` does not prompt
+`build` writes, for each selected agent:
 
-### Build agent context
-Build context and generate the agent artifacts for each tool selected at `init`: the instructions file (`CLAUDE.md` for `claude`, `AGENTS.md` for `codex`), the rule files in `.claude/rules/aie/` for `claude`, and the persona skills and commands.
+* `claude`: `CLAUDE.md`, `.claude/rules/aie/*.md`, the persona skills in `.claude/skills/` and a command per skill in `.claude/commands/aie/`;
+* `codex`: `AGENTS.md` and the persona skills in `.agents/skills/`.
+
+It also includes the project's own rules from `.aie-os/project-coding-rules/*.md` and records the selection and every generated file in `.aie-os/context.json`:
+
+```json
+{
+  "contract": 1,
+  "agents": ["claude", "codex"],
+  "selection": {
+    "persona": "software-developer",
+    "languages": ["typescript"],
+    "application-types": ["api"],
+    "frameworks": [],
+    "technologies": []
+  },
+  "files": ["CLAUDE.md", ".claude/rules/aie/agent-rules.md", "..."]
+}
+```
+
+A later build replaces the files listed there without asking, and removes the ones the new selection no longer needs. Any other file in the way is listed with `(overwrite)` or `(remove)`: in a terminal `build` asks; otherwise it writes nothing and exits with 3, and the same command with `--overwrite` replaces them.
+
+### Load or check the built context
 
 ```bash
-npx --yes github:quintolabs-es/aie-os#v0.3.0 build [--project-path <value>] [--force-overwrite]
-
-# OR with Docker
-curl -fsSL https://raw.githubusercontent.com/quintolabs-es/aie-os/v0.3.0/aie-os-docker.sh | bash -s build [--force-overwrite]
+node <aie-os>/build.js show-context
+node <aie-os>/build.js get-context
 ```
 
-* `--force-overwrite`: optional. `build` replaces its own generated files freely, but refuses to overwrite an instructions file or rule file AIE OS did not generate and skips skills or commands it did not install. Pass this flag to replace them anyway.
-* `--project-path /path/to/project` optional, defaults to current directory.
+* `show-context` prints a summary, every instructions and rule file, and a last line `===== end of agent context (<n> files) =====`, so an agent loads the whole context in one call.
+* `get-context` prints the selection and the agents as JSON.
+
+### Exit codes
+
+* `0`: done.
+* `1`: refused or failed: a symlink where the build writes, a run in a subfolder of the clone, invalid content, or a missing or incomplete context for `show-context` and `get-context`.
+* `2`: invalid arguments or selection.
+* `3`: existing files need confirmation (`build` only).

@@ -1,29 +1,13 @@
 {
   "name": "aie-os",
   "version": "0.3.0",
-  "description": "CLI for building and delivering AIE OS agent context",
+  "description": "Builds the agent context of a project from shared engineering principles, coding rules and skills",
   "license": "UNLICENSED",
-  "packageManager": "pnpm@10.8.1",
-  "bin": {
-    "aie-os": "./dist/index.js"
-  },
-  "main": "./dist/index.js",
-  "files": [
-    "dist",
-    "content"
-  ],
+  "private": true,
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "compile": "tsc -p tsconfig.json",
-    "build": "pnpm install && pnpm compile",
-    "prepare": "tsc -p tsconfig.json",
-    "check": "tsc -p tsconfig.json --noEmit",
-    "test": "pnpm compile && node --test tests/*.test.js"
-  },
-  "devDependencies": {
-    "@types/node": "^22.13.10",
-    "typescript": "^5.8.2"
+    "test": "node --test tests/"
   }
 }
