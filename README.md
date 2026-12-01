@@ -74,3 +74,6 @@ xample-app/
 - `build` asks before it replaces or removes any other existing file, inside or outside the installed skill folders; without a terminal it lists them, writes nothing and exits with 3, and `--overwrite` replaces them.
 - `build` refuses symlinks where it writes, and refuses to run in a subfolder of the clone. At the clone's root it builds AIE OS's own context.
 - After `build`, AIE OS prints the bootstrap prompt to use when starting a new agent session. In the current session, `show-context` prints the whole context so an agent loads it in one call.
+
+## License
+MIT, see [LICENSE](LICENSE). Skills with files derived from third-party work name them in their own `THIRD-PARTY-NOTICES.md`.
