@@ -1,1 +1,1 @@
-- Read `DEVELOPER.md` before running, testing, building this repo's own context, or releasing AIE OS.
+- Read `DEVELOPMENT.md` before running, testing, building this repo's own context, or releasing AIE OS.

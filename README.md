@@ -37,7 +37,7 @@ The content structure is intentionally simple: add clear, direct, reusable files
 Check [docs/readme.create-content.md](docs/readme.create-content.md) for instructions to create content.
 
 ## Develop and release
-Check [DEVELOPER.md](DEVELOPER.md) for working on AIE OS itself, versioning, and the release steps.
+Check [DEVELOPMENT.md](DEVELOPMENT.md) for working on AIE OS itself, versioning, and the release steps.
 
 ## Target project structure
 Below is a target project after `build` for both agents.
