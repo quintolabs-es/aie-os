@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "aie-os",
+  "version": "1.0.1",
+  "description": "Build the agent context of a project from shared engineering rules and skills.",
+  "author": {
+    "name": "Luis Mesa"
+  },
+  "homepage": "https://github.com/quintolabs-es/aie-os",
+  "repository": "https://github.com/quintolabs-es/aie-os",
+  "license": "MIT",
+  "skills": [
+    "./content/skills/build-context-skill"
+  ]
+}

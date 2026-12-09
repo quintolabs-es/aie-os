@@ -1,11 +1,11 @@
 ---
 name: build-context-skill
-description: Use this skill when the user wants to set up, build, rebuild or check the AIE OS agent context of a project (CLAUDE.md, AGENTS.md, rule files, skills). It reads the options of an AIE OS clone, asks for the selection, runs build.js and loads the result into the session.
+description: Use this skill when the user wants to set up, build, rebuild or check the AIE OS agent context of a project (CLAUDE.md, AGENTS.md, rule files, skills). It finds AIE OS (the installed plugin or a clone), reads its options, asks for the selection, runs build.js and loads the result into the session.
 ---
 
 # Build the Agent Context
 
-Instructions for a coding agent asked to build the agent context of a project with AIE OS. `<aie-os>` below is the path of a clone of AIE OS. Every command runs from the target project's root folder.
+Instructions for a coding agent asked to build the agent context of a project with AIE OS. `<aie-os>` below is the folder that holds AIE OS: `build.js` and `content/`. Every command runs from the target project's root folder.
 
 ## Result
 
@@ -19,7 +19,7 @@ Instructions for a coding agent asked to build the agent context of a project wi
 
 - Build the context only through `build.js`. Never create, edit or patch the generated files by hand, and never work around a failed build.
 - Offer only values that `list-options` returns. Never guess, preselect or add a value.
-- Do not edit or commit in the AIE OS clone. Content changes go to the AIE OS repo, proposed by the person.
+- Do not edit or commit in `<aie-os>`. Content changes go to the AIE OS repo, proposed by the person.
 - Project-specific rules go in `.aie-os/project-coding-rules/*.md` of the target project, never in the generated files. A build includes them for every agent.
 
 ## Step 1: Check prerequisites
@@ -30,13 +30,22 @@ node --version
 
 Node 20 or later is needed. If it is missing or older, stop and tell the person what to install.
 
-Find the clone: the path the person gives, or one named in an earlier build. If there is none, ask the person where to clone it, outside the target project, and clone it there:
+Find `<aie-os>`, the first folder that holds both `build.js` and `content/`:
+
+1. **The plugin:** the folder three levels above this `SKILL.md`. It holds AIE OS when this skill runs from the installed AIE OS plugin.
+2. **A path the person gives.**
+3. **The installed plugin**, when this skill runs from a copy in a project: the highest version folder in `~/.claude/plugins/cache/aie-os/aie-os/` (Claude Code) or `~/.codex/plugins/cache/aie-os/aie-os/` (Codex).
+
+If none holds AIE OS, offer the two ways to get it, and continue once the person has done one:
+
+- **Install the plugin**, once per machine. Claude Code: `/plugin marketplace add quintolabs-es/aie-os`, then `/plugin install aie-os@aie-os`. Codex: `codex plugin marketplace add quintolabs-es/aie-os`, then `codex plugin add aie-os@aie-os`.
+- **Clone the repo**, outside the target project, where the person says:
 
 ```bash
 git clone https://github.com/quintolabs-es/aie-os.git <aie-os>
 ```
 
-To take newer content, pull the clone before building.
+To take newer content before building: update the plugin (Claude Code: `claude plugin marketplace update aie-os`, then `claude plugin update aie-os@aie-os`; Codex: `codex plugin marketplace upgrade aie-os`, then `codex plugin add aie-os@aie-os`), or pull the clone.
 
 ## Step 2: Show the current context
 
@@ -96,7 +105,7 @@ node <aie-os>/build.js build --persona software-developer --agents claude,codex 
 On a non-zero exit, stop and show the command, the exit code and the error:
 
 - **Exit 3, files already exist:** the error lists each file with `(overwrite)` or `(remove)`, and nothing was written. Show the list to the person and ask whether to replace them. On an explicit yes, run the same command again with `--overwrite`. On a no, stop.
-- **Exit 1, refused or failed:** a symlink sits where the build writes, the command runs inside the AIE OS clone, or a write failed. The person removes the named symlink, moves to the target project or fixes the cause, then the build runs again.
+- **Exit 1, refused or failed:** a symlink sits where the build writes, the command runs inside `<aie-os>`, or a write failed. The person removes the named symlink, moves to the target project or fixes the cause, then the build runs again.
 - **Exit 2, invalid selection or arguments:** check the values against `list-options`. If they match, report it to the AIE OS owner.
 
 ## Step 6: Load the context into the session
@@ -119,4 +128,4 @@ In a few lines:
 - persona, agents, languages, application types, frameworks and technologies;
 - the number of files built, and the skills installed;
 - that a new agent session picks up the installed skills and commands;
-- when to build again: after the project adopts a new technology, or to take newer AIE OS content after pulling the clone.
+- when to build again: after the project adopts a new technology, or to take newer AIE OS content after updating the plugin or pulling the clone.

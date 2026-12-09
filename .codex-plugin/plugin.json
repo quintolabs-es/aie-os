@@ -1,0 +1,23 @@
+{
+  "name": "aie-os",
+  "version": "1.0.1",
+  "description": "Build the agent context of a project from shared engineering rules and skills.",
+  "author": {
+    "name": "Luis Mesa",
+    "url": "https://github.com/quintolabs-es"
+  },
+  "homepage": "https://github.com/quintolabs-es/aie-os",
+  "repository": "https://github.com/quintolabs-es/aie-os",
+  "license": "MIT",
+  "keywords": ["agent-context", "engineering-rules", "skills"],
+  "skills": "./content/skills/build-context-skill",
+  "interface": {
+    "displayName": "AIE OS",
+    "shortDescription": "Build the agent context of a project",
+    "developerName": "Luis Mesa",
+    "category": "Coding",
+    "defaultPrompt": [
+      "Build the agent context of this project."
+    ]
+  }
+}

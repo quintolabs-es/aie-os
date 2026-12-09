@@ -1,16 +1,31 @@
 ### Requirements
 - Node.js 20 or later. `build.js` uses the standard library only: no install, no compile step.
-- `git`, to clone AIE OS.
+- `git`, to clone AIE OS when it is not installed as a plugin.
 
 Coding agents: follow the [`build-context-skill`](../content/skills/build-context-skill/SKILL.md) skill. It runs the commands below and loads the result into the session.
 
 ### Get AIE OS
 
+As a plugin, once per machine. `<aie-os>` is then the folder the agent installs it in, and `build-context-skill` finds it.
+
+```text
+# Claude Code
+/plugin marketplace add quintolabs-es/aie-os
+/plugin install aie-os@aie-os
+# Codex
+codex plugin marketplace add quintolabs-es/aie-os
+codex plugin add aie-os@aie-os
+```
+
+To take newer content, update the plugin and build again. Claude Code: `claude plugin marketplace update aie-os`, then `claude plugin update aie-os@aie-os`. Codex: `codex plugin marketplace upgrade aie-os`, then `codex plugin add aie-os@aie-os`. The plugin follows `main` of the repo.
+
+Or as a clone, outside your projects:
+
 ```bash
 git clone https://github.com/quintolabs-es/aie-os.git <aie-os>
 ```
 
-Clone it outside your projects. To take newer content, `git -C <aie-os> pull` and build again. To pin a release, `git -C <aie-os> checkout <tag>`; tags are listed at https://github.com/quintolabs-es/aie-os/tags.
+To take newer content, `git -C <aie-os> pull` and build again. To pin a release, `git -C <aie-os> checkout <tag>`; tags are listed at https://github.com/quintolabs-es/aie-os/tags.
 
 To use your own content, fork the repo, edit [`content/`](../content) and clone the fork. See [readme.create-content.md](./readme.create-content.md) for the content structure.
 

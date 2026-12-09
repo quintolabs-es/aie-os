@@ -1,0 +1,14 @@
+{
+  "name": "aie-os",
+  "description": "AIE OS: shared engineering rules and skills, built into each project's agent context.",
+  "owner": {
+    "name": "Luis Mesa"
+  },
+  "plugins": [
+    {
+      "name": "aie-os",
+      "source": "./",
+      "description": "Build the agent context of a project from shared engineering rules and skills."
+    }
+  ]
+}

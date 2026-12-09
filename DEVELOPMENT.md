@@ -26,7 +26,7 @@ At the repo root, `build.js` builds AIE OS's own context from the working-copy `
 
 ## Versioning
 
-Releases are git tags `vX.Y.Z` that equal the `package.json` version. People who pin AIE OS check out a tag in their clone; `main` reaches them only when they pull it.
+Releases are git tags `vX.Y.Z` that equal the `package.json` version. People who pin AIE OS check out a tag in their clone; `main` reaches them only when they pull it. The plugin installs `main`, and an installed plugin updates when the version in its manifests changes: keep `main` releasable.
 
 - Patch: fixes and documentation that keep the commands, `.aie-os/context.json` and the generated files compatible.
 - Minor: new content or features that existing projects can adopt by building again.
@@ -36,6 +36,7 @@ Releases are git tags `vX.Y.Z` that equal the `package.json` version. People who
 
 ```bash
 npm pkg set version=<X.Y.Z>
+node -e 'const fs = require("fs"); for (const f of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]) { const m = JSON.parse(fs.readFileSync(f)); m.version = require("./package.json").version; fs.writeFileSync(f, JSON.stringify(m, null, 2) + "\n"); }'
 node build.js build --persona software-developer --agents codex --languages typescript --application-types cli
 npm test
 git commit -am "Release v<X.Y.Z>"
@@ -43,6 +44,7 @@ git tag v<X.Y.Z>
 git push origin main v<X.Y.Z>
 ```
 
+- `npm test` fails when the plugin manifests and `package.json` hold different versions.
 - `git commit -am` skips new files. Commit new files before the release commit, or `git add` them.
 - Tag the release commit itself. Never move or reuse a pushed tag: projects pin to it.
 - If a pushed release is broken, fix it on `main` and release the next patch version.
