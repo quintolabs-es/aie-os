@@ -174,7 +174,7 @@ Dispatch one general-purpose subagent. Replace `<acceptance-repo>` and `<feature
 
 - the absolute path of the plan format, `references/plan-format.md` in this skill's folder;
 - the absolute path of `<acceptance-repo>`;
-- the feature ID, e.g. `E12-F03`, and the confirmed branch;
+- the feature ID, e.g. `E12-F03`, the confirmed branch, and the start of its commit messages, `<feature-ref>` (`conventions.md`, "Ticket key");
 - `<design>` and `<plan>`, the design path and the plan path;
 - the line "The plan is an acceptance test plan";
 - only on a revisit: k, the number of the last complete task.

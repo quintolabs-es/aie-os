@@ -4,9 +4,11 @@ The AI SDLC skills take a feature from its feature pack to local commits across 
 
 Each skill holds its own process and the conventions it follows, in its `references/` folder: IDs, branches, commits, plan format and when it asks for confirmation. Run a skill with `/aie:<skill>` in Claude Code, or `$<skill>` in Codex.
 
+A feature or a bug may carry the key of its ticket in your tracker. The first skill that creates its branch asks for it, or `none`; the branch names and commit messages then start with it, e.g. `feature/PROJ-123-E12-F03-customer-credit-limit` and `PROJ-123 E12-F03: add credit limit to customer API`. The skills make no call to the tracker.
+
 #### Set up a feature
 
-1. Create a feature workspace folder for the feature, outside any git repo, e.g. `customer-credit-limit-workspace/`. One folder per feature and per person.
+1. Create a feature workspace folder for the feature, e.g. `customer-credit-limit-workspace/`. One folder per feature and per person.
 2. Clone into it the repos the feature needs, by role:
     - **requirements repo:** the epics and the feature packs;
     - **architecture repo:** the context map and the ADRs that span bounded contexts;
@@ -58,7 +60,7 @@ A bug in a feature that is done takes its own path, in a feature workspace folde
 
 **2. Fix the bug: `fix-bug`, developer**
 - Reproduces the bug with a failing regression test, finds the root cause, and waits for the developer's yes before it changes the code. A fix beyond one repo, or one that touches a contract, the architecture or security, goes to its owner.
-- Commits on `bugfix/<bug-id>-<slug>`: the failing test, then the fix, with the fix record as its body.
+- Commits on the bug branch: the failing test, then the fix, with the fix record as its body.
 
 **3. Open the pull request**
 - Push the bug branch and open its pull request; the fix record is its description.

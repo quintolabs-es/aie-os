@@ -44,6 +44,7 @@ The agent context is the instructions, rules and skills that AIE OS builds in th
 | Epic ID | `E<nn>` | `E12` |
 | Feature ID | `<epic-id>-F<nn>`, two or more digits | `E12-F03` |
 | Bug ID | As the person gives it, e.g. the key of the bug in a tracker: letters, digits and `-` only, so it fits a branch name | `PROJ-1234` |
+| Ticket key | The key of the work item's ticket in the person's tracker, optional, as "Ticket key" says: letters, digits and `-` only, so it fits a branch name | `PROJ-123` |
 | Slug | The feature or bug title in kebab-case: lowercase, each run of characters other than `a-z` and `0-9` replaced by one `-`, none at either end | `customer-credit-limit` for "Customer credit limit" |
 | Requirement | `R-<n>` inside `feature.md` | `R-3` |
 
@@ -59,7 +60,7 @@ A requirement is defined by a top-level list item `- R-<n>: <requirement>` under
 | Bug pack | A folder with `bug.md` and `assets/`, wherever the person keeps it. Its path is given by the person. A skill that reads it assumes no structure: it asks for missing information, not for a format. |
 | Acceptance test scenarios | `scenarios/<feature-id>.md` in the acceptance tests repo, one file per feature. |
 | Acceptance tests | In the acceptance tests repo, where its `DEVELOPMENT.md` lays out the tests and the acceptance test plan puts them. A feature writes its acceptance test scenarios, its test design, its acceptance test plan and its acceptance tests in the acceptance tests repo. A feature that needs a change to the acceptance test harness or the local stack treats that repo as a code repo for that change, with an implementation plan of its own, as "Plans" says. For all other work it is reading material. |
-| Feature workspace folder | One per feature or bug, created by each person who starts work on it, e.g. `customer-credit-limit-workspace/`. It is the scope of the agent context: the agent starts from it, and the agent context built there applies to that feature only, so several features run in parallel, one folder each. It sits outside any git repo or folder with its own `CLAUDE.md` or `AGENTS.md`. It holds the repos the feature needs, cloned there by the person (more can be added later), and the agent context. A bug gets one too, e.g. `PROJ-1234-workspace/`. |
+| Feature workspace folder | One per feature or bug, created by each person who starts work on it, e.g. `customer-credit-limit-workspace/`. It is the scope of the agent context: the agent starts from it, and the agent context built there applies to that feature only, so several features run in parallel, one folder each. It holds the repos the feature needs, cloned there by the person (more can be added later), and the agent context. A bug gets one too, e.g. `PROJ-1234-workspace/`. |
 | Agent context | Built by AIE OS in the feature workspace folder, as "Agent context" says. |
 | Repo guide | `DEVELOPMENT.md` in `<repo>`, the repo's own guide, required by the Repository coding rules. The skills read it when present. |
 | Feature design | `<feature-id>-feature.md` in the feature workspace folder. A working document of implementation planning, never committed: the split between the repos, the contract and the decisions that hold in every repo. |
@@ -123,34 +124,42 @@ Designs record decisions this way:
 - Add the nested `Rejected:` line only when real alternatives were weighed or the person chose against the recommendation.
 - The decisions of an implementation live in the feature design and the BC designs. The decisions of the acceptance tests live in the test design. The plan cites them in `Applies:`.
 
+## Ticket key
+
+A feature or a bug may have a ticket in the person's tracker. Its key is optional and never replaces the feature ID or the bug ID. The skills make no call to the tracker.
+
+- **The ticket key:** once the branch of the work item exists, the part of its name between `feature/` and `-<feature-id>-`, or between `bugfix/` and `-<bug-id>-`; none when nothing is there. Before the branch exists anywhere, the skill that creates it asks the person for the key, as step 3 of "Feature branch" says; `none` means the work item has no ticket.
+- **`<feature-branch>`:** `feature/<ticket-key>-<feature-id>-<slug>`, or `feature/<feature-id>-<slug>` without a ticket. **`<bug-branch>`:** `bugfix/<ticket-key>-<bug-id>-<slug>`, or `bugfix/<bug-id>-<slug>` without a ticket or when the bug ID is the ticket key.
+- **`<feature-ref>`:** the start of every commit message and PR title of the feature: `<ticket-key> <feature-id>`, or `<feature-id>` without a ticket. **`<bug-ref>`:** the same for a bug: `<ticket-key> <bug-id>`, or `<bug-id>` without a ticket or when the bug ID is the ticket key.
+
 ## Branches, commits, pull requests
 
 | Item | Format | Example |
 |---|---|---|
-| Feature branch | `feature/<feature-id>-<slug>`, the same name in every repo of the feature, as "Feature branch" says | `feature/E12-F03-customer-credit-limit` |
-| Commit message | `<feature-id>: <summary>` | `E12-F03: add credit limit to customer API` |
-| Feature pack commit | `<feature-id>: feature pack for <title>` (the feature pack in the requirements repo) | `E12-F03: feature pack for Customer credit limit` |
-| Scenarios commit | `<feature-id>: acceptance test scenarios` (`scenarios/<feature-id>.md` in the acceptance tests repo) | |
-| Scenarios change commit | `<feature-id>: update acceptance test scenarios` (a revisit of the scenarios) | |
-| Contract commit | `<feature-id>: contract` (a provider's hand-written contract file, by `create-implementation-plan`) | |
-| Start commit | `<feature-id>: start` (an empty commit, by execution of a plan, before task 1, only in a repo whose default branch has no commits: the base of the whole-branch review) | |
-| Task commit | `<feature-id>: <task outcome>` (by execution of an implementation plan) | `E12-F03: add credit limit to customer API` |
-| Fix after the final review | `<feature-id>: <fix summary>` (by execution of an implementation plan) | |
-| Acceptance tests commit | `<feature-id>: acceptance tests, <scenario name>` (the acceptance test of one scenario, a task of the acceptance test plan); `<feature-id>: acceptance tests, fix <scenario name>` (a fix to a test that an earlier task committed) | `E12-F03: acceptance tests, A new credit limit is saved` |
-| Work in progress | `<feature-id>: WIP task <n>, <reason>` (by execution of a plan, at a stop) | |
-| Bug branch | `bugfix/<bug-id>-<slug>`, in the repo where the bug shows, as "Bug branch" says | `bugfix/PROJ-1234-credit-limit-of-0-cannot-be-saved` |
-| Bug commit message | `<bug-id>: <summary>` | `PROJ-1234: accept a credit limit of 0` |
-| Bug failing test commit | `<bug-id>: failing test for <title>` (the regression test, or a unit test that pins the cause, seen failing, before the fix) | `PROJ-1234: failing test for A credit limit of 0 cannot be saved` |
-| Bug fix commit | `<bug-id>: <summary>`, with the fix record as its body (the fix and nothing else). A trailer, when the session adds one, comes after the fix record | |
+| Feature branch | `<feature-branch>`, the same name in every repo of the feature, as "Feature branch" says | `feature/E12-F03-customer-credit-limit`, or `feature/PROJ-123-E12-F03-customer-credit-limit` with a ticket |
+| Commit message | `<feature-ref>: <summary>` | `E12-F03: add credit limit to customer API`, or `PROJ-123 E12-F03: add credit limit to customer API` with a ticket |
+| Feature pack commit | `<feature-ref>: feature pack for <title>` (the feature pack in the requirements repo) | `E12-F03: feature pack for Customer credit limit` |
+| Scenarios commit | `<feature-ref>: acceptance test scenarios` (`scenarios/<feature-id>.md` in the acceptance tests repo) | |
+| Scenarios change commit | `<feature-ref>: update acceptance test scenarios` (a revisit of the scenarios) | |
+| Contract commit | `<feature-ref>: contract` (a provider's hand-written contract file, by `create-implementation-plan`) | |
+| Start commit | `<feature-ref>: start` (an empty commit, by execution of a plan, before task 1, only in a repo whose default branch has no commits: the base of the whole-branch review) | |
+| Task commit | `<feature-ref>: <task outcome>` (by execution of an implementation plan) | `E12-F03: add credit limit to customer API` |
+| Fix after the final review | `<feature-ref>: <fix summary>` (by execution of an implementation plan) | |
+| Acceptance tests commit | `<feature-ref>: acceptance tests, <scenario name>` (the acceptance test of one scenario, a task of the acceptance test plan); `<feature-ref>: acceptance tests, fix <scenario name>` (a fix to a test that an earlier task committed) | `E12-F03: acceptance tests, A new credit limit is saved` |
+| Work in progress | `<feature-ref>: WIP task <n>, <reason>` (by execution of a plan, at a stop) | |
+| Bug branch | `<bug-branch>`, in the repo where the bug shows, as "Bug branch" says | `bugfix/PROJ-1234-credit-limit-of-0-cannot-be-saved` |
+| Bug commit message | `<bug-ref>: <summary>` | `PROJ-1234: accept a credit limit of 0` |
+| Bug failing test commit | `<bug-ref>: failing test for <title>` (the regression test, or a unit test that pins the cause, seen failing, before the fix) | `PROJ-1234: failing test for A credit limit of 0 cannot be saved` |
+| Bug fix commit | `<bug-ref>: <summary>`, with the fix record as its body (the fix and nothing else). A trailer, when the session adds one, comes after the fix record | |
 | PRs | Pushed and opened on the Git hosting service by the person, never by a skill, each from the feature branch or the bug branch of its repo. | |
-| PR title | `<feature-id> <feature title>: <repo change>` | `E12-F03 Customer credit limit: credit limit API` |
-| Bug PR title | `<bug-id> <bug title>: fix` | `PROJ-1234 A credit limit of 0 cannot be saved: fix` |
+| PR title | `<feature-ref> <feature title>: <repo change>` | `E12-F03 Customer credit limit: credit limit API` |
+| Bug PR title | `<bug-ref> <bug title>: fix` | `PROJ-1234 A credit limit of 0 cannot be saved: fix` |
 | Bug PR description | The fix record, from the body of the fix commit, without any trailer | |
 | PR description | Links the feature pack (on the default branch of the requirements repo) and the other PRs of the same feature under `## Related PRs`. A PR of a repo with a plan lists the decisions of its design, one line each with its reason, under `## Decisions`, and the rulings of the execution under `## Rulings`, as the hand-over of `execute-implementation-plan` prints them: the design and the plan are never committed. A PR with architecture changes names every ADR it adds or changes, as "ADRs" of the architecture rules of the agent context says. | |
 
 ## Feature branch
 
-A feature is one unit of work, so it has one branch name, `feature/<feature-id>-<slug>`, in every repo it changes:
+A feature is one unit of work, so it has one branch name, `<feature-branch>`, in every repo it changes:
 
 - the requirements repo: the feature pack;
 - the acceptance tests repo: the acceptance test scenarios and the acceptance tests, and a change to the harness or the local stack, when the feature needs one;
@@ -161,20 +170,20 @@ When one repo holds several roles, the feature has one branch there for all of t
 
 Rules:
 
-- **The branch is a required input.** Every skill that writes in a repo suggests the branch at its start and works on it only after the person confirms it, or names another. Nothing is written before that. Two skills follow their own branch steps instead: `create-implementation-plan` writes the BC design and the plan in the working tree and creates `feature/<feature-id>-<slug>` in its last step, after the developer's explicit yes on both; `execute-implementation-plan` works on the branch the plan names.
+- **The branch is a required input.** Every skill that writes in a repo suggests the branch at its start and works on it only after the person confirms it, or names another. Nothing is written before that. Two skills follow their own branch steps instead: `create-implementation-plan` writes the BC design and the plan in the working tree and creates `<feature-branch>` in its last step, after the developer's explicit yes on both; `execute-implementation-plan` works on the branch the plan names.
 - **The branch continues until the feature is done.** Every fix of the feature, a bug found in a deployed environment included, goes on the same branch.
 - **A branch deleted on merge is created again with the same name.**
-- **The name never changes.** A later title change keeps it. Skills find the branch by the feature ID, `feature/<feature-id>-*`.
+- **The name never changes.** A later title change keeps it. Skills find the branch by the feature ID, with a ticket key or without: `feature/*<feature-id>-*`.
 - **A change after the feature is done** is a new feature, with its own ID, feature pack and branch. A bug found after it is done is fixed on a bug branch ("Bug branch").
 - **Never rebase the branch, and never delete it** without the person's explicit yes for that branch.
 
 To suggest and prepare the branch in `<repo>`: `<default>` is its default branch, `git -C <repo> symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`. When that is unset, e.g. in a repo with no remote, ask the person which branch is the default; never assume one. Following this procedure, a skill never writes on `<default>`: it always works on the branch it creates or continues.
 
 1. Fetch, when the repo has a remote: `git -C <repo> fetch --prune origin`.
-2. Find the branch: `git -C <repo> branch -a --list '*feature/<feature-id>-*'`.
+2. Find the branch, with a ticket key or without: `git -C <repo> branch -a --list '*feature/*<feature-id>-*'`.
 3. Suggest it, with the current branch and any uncommitted changes:
     - **one found:** continue it; a local branch and its `origin/` copy count as one;
-    - **none found:** suggest the name the feature already has: its branch in another repo of the feature, e.g. the feature pack's repo (`git -C <pack> branch -a --list '*feature/<feature-id>-*'`), or, after a delete on merge, the name in its merge commit on the default branch of `<repo>` or of the feature pack's repo, when that `origin/<default>` exists (`git -C <r> log origin/<default> --format=%s --grep='feature/<feature-id>-'`; the merge commit names the branch on most hosting services). Only when the feature has no branch anywhere yet, create `feature/<feature-id>-<slug>`, the slug being the feature title in kebab-case;
+    - **none found:** suggest the name the feature already has: its branch in another repo of the feature, e.g. the feature pack's repo (`git -C <pack> branch -a --list '*feature/*<feature-id>-*'`), or, after a delete on merge, the name in its merge commit on the default branch of `<repo>` or of the feature pack's repo, when that `origin/<default>` exists (`git -C <r> log origin/<default> --format=%s --grep='feature/.*<feature-id>-'`; the merge commit names the branch on most hosting services). Only when the feature has no branch anywhere yet, ask for the ticket key of the feature, or `none` ("Ticket key"), and create `<feature-branch>`, the slug being the feature title in kebab-case;
     - **more than one found:** list them and ask which one.
 4. Wait for the person to confirm the branch or name another.
 5. **Continue:** `git -C <repo> switch <branch>`. When `origin/<branch>` exists, take its new commits with `git -C <repo> merge --ff-only origin/<branch>`. When that fails, the local branch and `origin/<branch>` have diverged, e.g. someone created the branch again after a merge: show both, and the person decides how to continue. Recommend `git -C <repo> merge --no-edit origin/<branch>`, which keeps both sides; never rebase. Then, when `origin/<default>` exists (`git -C <repo> rev-parse --verify -q origin/<default>` prints it), bring the branch up to date with `git -C <repo> merge --no-edit origin/<default>`. When it does not exist, e.g. in a repo that was empty before the feature or one with no remote, skip that merge and every comparison with `origin/<default>` (listings, `merge-base`).
@@ -194,18 +203,18 @@ In any repo, when the current branch is neither `<default>` nor the confirmed br
 
 ## Bug branch
 
-A bug in a feature that is done has its own branch, `bugfix/<bug-id>-<slug>`, in the repo where the bug shows. A bug in a feature still in progress is fixed on that feature's branch, as "Feature branch" says.
+A bug in a feature that is done has its own branch, `<bug-branch>`, in the repo where the bug shows. A bug in a feature still in progress is fixed on that feature's branch, as "Feature branch" says.
 
 Rules:
 
 - **The branch is a required input.** A skill that writes the fix suggests the branch at its start and works on it only after the person confirms it, or names another. Nothing is written before that.
-- **The name never changes.** Skills find the branch by the bug ID, `bugfix/<bug-id>-*`.
+- **The name never changes.** Skills find the branch by the bug ID, with a ticket key or without: `bugfix/*<bug-id>-*`.
 - **Never rebase the branch, and never delete it** without the person's explicit yes for that branch.
 
 To suggest and prepare the branch in `<repo>`, follow the procedure of "Feature branch", with these changes:
 
-- Step 2 finds the branch with `git -C <repo> branch -a --list '*bugfix/<bug-id>-*'`.
-- Step 3, **none found:** suggest `bugfix/<bug-id>-<slug>`, the slug being the bug title in kebab-case.
+- Step 2 finds the branch with `git -C <repo> branch -a --list '*bugfix/*<bug-id>-*'`.
+- Step 3, **none found:** ask for the ticket key of the bug, or `none`, unless the bug ID is the ticket key, and suggest `<bug-branch>`, the slug being the bug title in kebab-case.
 
 ## Confirmation
 

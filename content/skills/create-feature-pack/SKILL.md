@@ -100,7 +100,7 @@ Show the pack to the Product Manager for review: its files, the outcome and who 
 
 ```bash
 git -C <pack> add -- .
-git -C <pack> commit -m "<feature-id>: feature pack for <title>" -- .
+git -C <pack> commit -m "<feature-ref>: feature pack for <title>" -- .
 ```
 
 ### 9. Hand over

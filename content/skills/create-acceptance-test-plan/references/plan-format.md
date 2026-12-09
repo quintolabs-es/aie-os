@@ -1,6 +1,6 @@
 # Plan Format
 
-How the plan of one repo is written: the implementation plan of a code repo, or the acceptance test plan of the acceptance tests repo. The `create-implementation-plan` and `create-acceptance-test-plan` skills hand this file by path to the writer of one plan, a subagent per plan or, in an agent that cannot start subagents, the session itself, with the absolute path of `<repo>`, the feature ID, the branch and, on a revisit, the number of the last complete task. Follow it as written.
+How the plan of one repo is written: the implementation plan of a code repo, or the acceptance test plan of the acceptance tests repo. The `create-implementation-plan` and `create-acceptance-test-plan` skills hand this file by path to the writer of one plan, a subagent per plan or, in an agent that cannot start subagents, the session itself, with the absolute path of `<repo>`, the feature ID, the branch, the start of its commit messages and, on a revisit, the number of the last complete task. Follow it as written.
 
 When the dispatch says the plan is an acceptance test plan, the section "Acceptance test plan" changes what it names. Read that section before writing.
 
@@ -50,13 +50,13 @@ independently testable deliverable.
 
 ## Plan Document Header
 
-**Every plan MUST start with this frontmatter and this header.** Replace `<feature-id>`, `<repo name>` and `<slug>` with their values:
+**Every plan MUST start with this frontmatter and this header.** Replace `<feature-id>`, `<repo name>`, `<feature-branch>` and `<feature-ref>` with their values: the branch and the start of its commit messages, as the dispatch gives them, e.g. `feature/PROJ-123-E12-F03-customer-credit-limit` and `PROJ-123 E12-F03` with a ticket, `feature/E12-F03-customer-credit-limit` and `E12-F03` without:
 
 ```markdown
 ---
 feature: <feature-id>
 repo: <repo name>
-branch: feature/<feature-id>-<slug>
+branch: <feature-branch>
 design: docs/plans/<feature-id>-design.md
 status: draft
 ---
@@ -81,7 +81,7 @@ version floors, dependency limits, naming and copy rules, platform
 requirements — one line each, with exact values copied verbatim from the
 design. Every task's requirements implicitly include this section.]
 
-Commit messages: `<feature-id>: <outcome>`. Stage files by path.
+Commit messages: `<feature-ref>: <outcome>`. Stage files by path.
 
 Contract: [the Contract block, see below]
 
@@ -110,7 +110,7 @@ owns the code, in that task's own step style.]
 
 Global Constraints hold one Contract block, with this wording:
 
-`Contract: <what this repo provides, as the Contract section of the BC design lists it>. A change beyond what the Contract section agrees is a side effect outside this repo: no ruling; commit <feature-id>: WIP task <n>, contract change; write Stop: contract — <what> — <why> to the ledger and to ## Rulings; report.`
+`Contract: <what this repo provides, as the Contract section of the BC design lists it>. A change beyond what the Contract section agrees is a side effect outside this repo: no ruling; commit <feature-ref>: WIP task <n>, contract change; write Stop: contract — <what> — <why> to the ledger and to ## Rulings; report.`
 
 The block reads `Contract: None.` when the repo provides nothing.
 
@@ -163,7 +163,7 @@ Expected: PASS
 
 ```bash
 git add tests/path/test.py src/path/file.py
-git commit -m "<feature-id>: <outcome>"
+git commit -m "<feature-ref>: <outcome>"
 ```
 ````
 
@@ -272,7 +272,7 @@ Expected: PASS. A failure is judged as the Failure judgement block says.
 
 ```bash
 git add exact/path/to/test_file.py
-git commit -m "<feature-id>: acceptance tests, [scenario name]"
+git commit -m "<feature-ref>: acceptance tests, [scenario name]"
 ```
 ````
 

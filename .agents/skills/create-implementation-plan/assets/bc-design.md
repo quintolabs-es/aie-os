@@ -1,7 +1,7 @@
 ---
 feature: {{feature-id}}
 repo: {{repo}}
-branch: feature/{{feature-id}}-{{slug}}
+branch: {{feature-branch}}
 feature-pack: {{feature-pack-path}}
 architecture:
     - {{architecture-path}}

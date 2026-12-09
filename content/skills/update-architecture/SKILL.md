@@ -105,7 +105,7 @@ After the developer's explicit yes on the result shown, commit in each changed r
 
 ```bash
 git -C <repo> add <files>
-git -C <repo> commit -m "<feature-id>: <summary>" -- <files>
+git -C <repo> commit -m "<feature-ref>: <summary>" -- <files>
 ```
 
 When the commit adds or changes an ADR, its summary names the ADR as "ADRs" of the "Solution Architecture" rules says.

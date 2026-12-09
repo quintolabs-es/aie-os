@@ -111,7 +111,7 @@ After the explicit yes, commit only the scenarios file:
 
 ```bash
 git -C <acceptance-repo> add scenarios/<feature-id>.md
-git -C <acceptance-repo> commit -m "<feature-id>: acceptance test scenarios" -- scenarios/<feature-id>.md
+git -C <acceptance-repo> commit -m "<feature-ref>: acceptance test scenarios" -- scenarios/<feature-id>.md
 ```
 
 A change after the yes is shown and approved again.
@@ -130,7 +130,7 @@ Running the skill again when `scenarios/<feature-id>.md` exists in `<acceptance-
 
 - Ask what triggered the revisit, and play back the scenarios and the not-automated items it touches.
 - Work through steps 3 to 6 for what changes. A scenario whose case stays the same keeps its name.
-- Commit after an explicit yes with `<feature-id>: update acceptance test scenarios`, staging only the scenarios file as step 7 says.
+- Commit after an explicit yes with `<feature-ref>: update acceptance test scenarios`, staging only the scenarios file as step 7 says.
 - In the hand-over, name the scenarios added, changed and removed.
 
 ## Coverage table

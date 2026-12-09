@@ -47,13 +47,15 @@ Then play back what you found and ask in one message for confirmation and for ea
 
 The slug is the `title` of `feature.md` in the feature pack, in kebab-case (`conventions.md`, "IDs"). Never derive it from a folder name.
 
+`<feature-branch>` and `<feature-ref>` are the feature branch and the start of its commit messages (`conventions.md`, "Ticket key"). The branch has the name the feature already has in another repo of the feature, found as step 3 of "Feature branch" in `conventions.md` says. When the feature has no branch anywhere yet, ask the developer for its ticket key, or `none`, before step 6.
+
 ### 2. Current code
 
 Per repo:
 
 - A repo with no commits is empty. It gets its branch in step 6.
 - When `<design>` or `<plan>` exists in `<repo>`, check them as "Existing design and plan" below says.
-- When `feature/<feature-id>-<slug>` exists, offer to continue on it. It carries other work of the feature, e.g. the repo's own architecture changes, or the code of a plan whose design and plan are gone; step 5 writes the design and the plan in its working tree. Code of the feature that the branch already holds is treated as a revisit treats completed tasks. The rule for a dirty tree below applies. On a yes, switch to it: `git -C <repo> switch feature/<feature-id>-<slug>`.
+- When `<feature-branch>` exists in `<repo>` (`git -C <repo> branch -a --list '*feature/*<feature-id>-*'`), offer to continue on it. It carries other work of the feature, e.g. the repo's own architecture changes, or the code of a plan whose design and plan are gone; step 5 writes the design and the plan in its working tree. Code of the feature that the branch already holds is treated as a revisit treats completed tasks. The rule for a dirty tree below applies. On a yes, switch to it: `git -C <repo> switch <feature-branch>`.
 - Otherwise fetch, switch to the default branch and pull. The default branch is the one `origin/HEAD` names. When `origin/HEAD` is unset, ask the developer which branch is the default; never assume one.
 
 ```bash
@@ -68,7 +70,7 @@ git -C <repo> pull --ff-only
 Existing design and plan. They are never committed, so they sit in the working tree of the clone whatever its branch:
 
 - `<plan>` is tracked in git (`git -C <repo> ls-files --error-unmatch <plan>` succeeds), or has no line starting with `### Task`: it was not written by this skill. Say so and stop. The developer decides what to do with it.
-- Otherwise play back the design and the plan. When the design is `approved`, this run is a revisit (section "Revisit"); when it is `draft`, continue the dialogue from it. When `feature/<feature-id>-<slug>` exists, offer to continue on it, as above. When it is gone because its PR merged, step 6 creates it again with the same name.
+- Otherwise play back the design and the plan. When the design is `approved`, this run is a revisit (section "Revisit"); when it is `draft`, continue the dialogue from it. When `<feature-branch>` exists, offer to continue on it, as above. When it is gone because its PR merged, step 6 creates it again with the same name.
 
 ### 3. Explore and play back
 
@@ -105,7 +107,7 @@ The plans do not fill the context of this session.
 Create the feature branch, unless step 2 switched to it:
 
 ```bash
-git -C <repo> switch -c feature/<feature-id>-<slug>
+git -C <repo> switch -c <feature-branch>
 ```
 
 Show the BC design, the plan, the decisions with their source and the questions passed to other owners. After the explicit yes, set `status: approved` in the BC design and in the plan. Never commit them: they stay in this clone, hidden by the clone setup.
@@ -114,7 +116,7 @@ When the provider keeps a hand-written contract file, write the change of the co
 
 ```bash
 git -C <repo> add <contract-file>
-git -C <repo> commit -m "<feature-id>: contract"
+git -C <repo> commit -m "<feature-ref>: contract"
 ```
 
 When the provider generates its contract from code, the BC design describes the change and a task of the plan produces it.
@@ -135,11 +137,11 @@ Then print the next step, in a session started in the feature workspace folder: 
 
 ## Plan subagent
 
-Dispatch one general-purpose subagent per repo. Replace `<repo>`, `<feature-id>` and `<slug>` with their values before the dispatch. Hand it:
+Dispatch one general-purpose subagent per repo. Replace `<repo>`, `<feature-id>`, `<feature-branch>` and `<feature-ref>` with their values before the dispatch. Hand it:
 
 - the absolute path of the plan format, `references/plan-format.md` in this skill's folder;
 - the absolute path of `<repo>`;
-- the feature ID, e.g. `E12-F03`, and the branch, `feature/<feature-id>-<slug>`;
+- the feature ID, e.g. `E12-F03`, the branch, `<feature-branch>`, and the start of its commit messages, `<feature-ref>`;
 - `<design>` and `<plan>`, the design path and the plan path;
 - only on a revisit: k, the number of the last complete task.
 
@@ -170,7 +172,7 @@ Running the skill again on a feature with approved designs updates them in place
 - Ask the developer to have the session that executes the plans stop the executors of the repos that change.
 - Play back what the trigger touches: the feature design, the BC designs and the plans, completed tasks included. The plan's `## Rulings` holds the rulings made so far. Completed tasks keep their number and their evidence. New or changed work goes into tasks that are not complete. A task stopped with a WIP commit gets, as its first step, what to do with the WIP code: keep it, change it or revert it.
 - **A product bug found by an acceptance test:** ask for its `Failing test <k>:` line, with its latest `still fails` line if it has one, from `## Evidence` of the acceptance test plan, and read the code it touches in the repos of the feature. Play back the cause with its evidence, the file and the line, and the repo whose plan takes the fix. A cause outside the code, e.g. the scenario or the local stack, goes back to the developer, and no plan changes.
-- Set `status: draft` and work through steps 4 to 6 for what changes. The plan subagent also gets k, the number of the last complete task (`plan-format.md`, "A revisit"). After an explicit yes, set `status: approved` again. A changed hand-written contract file is committed as `<feature-id>: contract`.
+- Set `status: draft` and work through steps 4 to 6 for what changes. The plan subagent also gets k, the number of the last complete task (`plan-format.md`, "A revisit"). After an explicit yes, set `status: approved` again. A changed hand-written contract file is committed as `<feature-ref>: contract`.
 
 ## Scope of the skill
 

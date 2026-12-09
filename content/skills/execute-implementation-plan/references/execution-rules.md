@@ -43,7 +43,7 @@ Before task 1:
 
 1. Run the full test and lint commands of the repo, from `DEVELOPMENT.md`, each as `cd <repo> && <command>`. When the plan's Global Constraints hold a Baseline commands block, run only the commands it names.
 2. Write one line per command into the plan's `## Evidence`: `Baseline: <command> -> <result>`. A repo with no tests records `Baseline: none`, which counts as green. A command that `DEVELOPMENT.md` gives as none gets no line. A line is green when its command exited 0.
-3. In a repo whose default branch has no commits, make the start commit unless the branch already holds one: `git -C <repo> commit --allow-empty -m "<feature-id>: start"`. It is the base of the whole-branch review (section "Resume").
+3. In a repo whose default branch has no commits, make the start commit unless the branch already holds one: `git -C <repo> commit --allow-empty -m "<feature-ref>: start"`. It is the base of the whole-branch review (section "Resume").
 
 A red baseline stops before task 1 until the developer decides. Write `Baseline: Stop: red baseline — <the failing tests> — <the command>` to the plan's `## Rulings` and end with the hand-over of a stop (section "Hand-over"), with the failing tests. The developer makes the suite green outside the plan, or chooses to continue: the session writes that decision under the stop line, as `Baseline: Decision: <the developer's words>` (section "Stops", "After a stop"). When it says to continue, put the Baseline block into the plan's Global Constraints:
 
@@ -66,13 +66,13 @@ A block of the plan's Global Constraints can name further stops (section "Blocks
 
 A change to the contract beyond what the Contract section of the design agrees is a side effect outside the repo, because another repo consumes it. The plan's Global Constraints hold the Contract block with this wording:
 
-`Contract: <what this repo provides, as the Contract section of the BC design lists it>. A change beyond what the Contract section agrees is a side effect outside this repo: no ruling; commit <feature-id>: WIP task <n>, contract change; write Stop: contract — <what> — <why> to the ledger and to ## Rulings; report.`
+`Contract: <what this repo provides, as the Contract section of the BC design lists it>. A change beyond what the Contract section agrees is a side effect outside this repo: no ruling; commit <feature-ref>: WIP task <n>, contract change; write Stop: contract — <what> — <why> to the ledger and to ## Rulings; report.`
 
 The controller and the reviewer read this block from the plan. An implementer reports such a change as BLOCKED, with this reason. The provider's own planned contract tasks match the agreed contract. They run as tasks, not as stops. `Contract: None.` means the repo provides nothing to another repo: an interface that another repo would consume is a change beyond the agreed contract.
 
 At a stop:
 
-1. Commit the task in progress as `<feature-id>: WIP task <n>, <reason>`. Stage the files by path. When the task changed no file, there is no WIP commit.
+1. Commit the task in progress as `<feature-ref>: WIP task <n>, <reason>`. Stage the files by path. When the task changed no file, there is no WIP commit.
 2. Write `Stop: <kind> — <what> — <why>` to the ledger and to the plan's `## Rulings`, in the same message, with the prefix of its task: `Task <n>: Stop: ...`.
 3. Do the evidence step (section "Evidence").
 4. End with the hand-over of a stop as your final message (section "Hand-over"): the task, what needs a decision, the evidence, and where the decision is settled. The session shows the developer the `Stop:` line as the plan holds it.
@@ -103,12 +103,14 @@ A block in the plan's Global Constraints that names the baseline commands, the t
 
 ## Commits
 
+`<feature-ref>` is how the commit messages of the feature start (`conventions.md`, "Ticket key"): `<ticket-key> <feature-id>` when the `branch` of the plan starts with a ticket key, `feature/<ticket-key>-<feature-id>-…`, e.g. `PROJ-123 E12-F03`; `<feature-id>` when it does not.
+
 | Commit | Message |
 |---|---|
-| Start, only in a repo whose default branch has no commits | `<feature-id>: start` |
-| Task | `<feature-id>: <task outcome>` |
-| Work in progress at a stop | `<feature-id>: WIP task <n>, <reason>` |
-| Fix after the final review | `<feature-id>: <fix summary>` |
+| Start, only in a repo whose default branch has no commits | `<feature-ref>: start` |
+| Task | `<feature-ref>: <task outcome>` |
+| Work in progress at a stop | `<feature-ref>: WIP task <n>, <reason>` |
+| Fix after the final review | `<feature-ref>: <fix summary>` |
 
 Stage files by path. Never stage the design or the plan: they are never committed (`conventions.md`, "Plans").
 
@@ -138,9 +140,9 @@ When the skill runs again on a plan, one of these cases applies:
     `# SDD ledger — plan: docs/plans/<feature-id>.md`
 
     The method then resumes after these lines.
-- **A task in flight.** The ledger holds `Task <n>: started (base <sha>)` and no complete line for the task: its executor ended before the task did. `task-start` writes that line when a task begins, and for a task that has one it prints the same base again, with `state: in flight`. BASE is that commit. The commits since BASE and the changes of the working tree are the work of the task so far: the task continues from them and is not started over. A commit that a revisit added to the branch since BASE, e.g. a merge of the default branch or `<feature-id>: contract`, is not the work of the task: name it in the dispatch of the implementer and of the task reviewer. The same holds for a task that resumes from a WIP commit. In the subagent method, the dispatch of the implementer names BASE and says so. A `started` line is stale when a revisit gave the number of the task to other work and the task has no WIP commit. Nothing records a revisit of a plan whose executor the session stopped, so check before `task-start` runs, which writes the brief again: compare the heading of the task in the plan, `### Task <n>: <outcome>`, with the first line of `<workspace>/task-<n>-brief.md`, the brief of the earlier run. When the outcome differs, delete the `started` line from the ledger, so that the task starts at HEAD. What the earlier task left, its commits and the changes of the working tree, is then not the work of this task: it stays as it is, and in the subagent method the dispatch of the implementer says so.
+- **A task in flight.** The ledger holds `Task <n>: started (base <sha>)` and no complete line for the task: its executor ended before the task did. `task-start` writes that line when a task begins, and for a task that has one it prints the same base again, with `state: in flight`. BASE is that commit. The commits since BASE and the changes of the working tree are the work of the task so far: the task continues from them and is not started over. A commit that a revisit added to the branch since BASE, e.g. a merge of the default branch or `<feature-ref>: contract`, is not the work of the task: name it in the dispatch of the implementer and of the task reviewer. The same holds for a task that resumes from a WIP commit. In the subagent method, the dispatch of the implementer names BASE and says so. A `started` line is stale when a revisit gave the number of the task to other work and the task has no WIP commit. Nothing records a revisit of a plan whose executor the session stopped, so check before `task-start` runs, which writes the brief again: compare the heading of the task in the plan, `### Task <n>: <outcome>`, with the first line of `<workspace>/task-<n>-brief.md`, the brief of the earlier run. When the outcome differs, delete the `started` line from the ledger, so that the task starts at HEAD. What the earlier task left, its commits and the changes of the working tree, is then not the work of this task: it stays as it is, and in the subagent method the dispatch of the implementer says so.
 - **A WIP commit.** A task that stopped with a WIP commit resumes from it. The commit stays in the history. BASE is the base of the task's `started` line, which `task-start` prints, not HEAD. The reason: after a WIP commit, HEAD is not the start of the task, so a BASE of HEAD leaves the WIP code out of the review range. When the ledger holds no `started` line for the task, e.g. after the workspace was lost, write one before you run `task-start`, with the parent of the WIP commit, `git -C <repo> rev-parse <wip-commit>^`. The dispatch names the `Stop:` line, the `Decision:` line and the WIP commit. After a revisit, the first step of the task, written by the revisit, says what to do with the WIP code.
-- **The base of the whole-branch review.** In a repo whose default branch has no commits, the base is the start commit, `<feature-id>: start`, which the baseline makes. In all other repos, it is the merge base with the default branch: `git -C <repo> merge-base <default-branch> HEAD`. The default branch is the one `origin/HEAD` names, `git -C <repo> symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`. When that is unset, e.g. in a repo with no remote, take the branch the feature branch was created from and record the choice as a ruling. A re-run uses the ruling that the plan's `## Rulings` already holds and does not record it again.
+- **The base of the whole-branch review.** In a repo whose default branch has no commits, the base is the start commit, `<feature-ref>: start`, which the baseline makes. In all other repos, it is the merge base with the default branch: `git -C <repo> merge-base <default-branch> HEAD`. The default branch is the one `origin/HEAD` names, `git -C <repo> symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`. When that is unset, e.g. in a repo with no remote, take the branch the feature branch was created from and record the choice as a ruling. A re-run uses the ruling that the plan's `## Rulings` already holds and does not record it again.
 
 ## Hand-over
 
