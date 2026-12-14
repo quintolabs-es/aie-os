@@ -16,7 +16,7 @@ A feature or a bug may carry the key of its ticket in your tracker. The first sk
     - **code repos:** the repos the feature changes, and those the local stack runs.
 
     One repo may hold several roles, e.g. a product kept in one repo.
-3. Build the agent context in the folder with AIE OS, as [readme.getting-started.md](./readme.getting-started.md) says: the `product-manager` persona for the feature pack, the `software-developer` persona with the technologies of the code repos for every other step.
+3. Build the agent context in the folder with AIE OS, as [readme.getting-started.md](./readme.getting-started.md) says: the `product-manager` persona for the feature pack, the `software-developer` persona with the technologies of the code repos and the acceptance tests repo for every other step. An unattended run takes the `software-developer` persona for every step, the feature pack included.
 4. Start the agent from the folder.
 
 #### Build a feature
@@ -50,6 +50,17 @@ A feature or a bug may carry the key of its ticket in your tracker. The first sk
 
 **8. Open the pull requests**
 - Push each feature branch and open its pull request: one per code repo, and the acceptance tests once every automated scenario passes. Merge the providers before the consumers, with a merge commit: the branch continues after a merge.
+
+#### Run the flow unattended
+
+`build-feature-autonomously` runs steps 1 to 7 of "Build a feature" for one feature, in order, with no person in the dialogue, e.g. `/aie:build-feature-autonomously E12-F03 ticket PROJ-123`. Add `from <skill>` or `to <skill>` to run a range.
+
+- **Before the run:** the folder is set up as "Set up a feature" says, with one agent context for the whole run: the `software-developer` persona with the technologies of the code repos and the acceptance tests repo.
+- **At the start** it asks how far it goes by itself: fully autonomous, or with a stop after the feature pack, after an architectural change, or both, for the person to validate. It also asks for the ticket key when it was not given. It asks nothing after that.
+- **During the run** each skill runs as it is written, in a subagent, and the run answers in the person's place: a product question from the feature pack, a technical question from the agent context, the architecture and the code, and a best call where neither answers. It clones a repo a step needs, creates the repo of a new component empty and local, and starts the local stack before the acceptance tests.
+- **After the run** `FEATURE-DECISIONS.md` in the feature workspace folder lists every decision it took, with its owner and why, most critical first: conflicting instructions, rules broken on purpose, possible errors in the sources, decisions worth reviewing, the rest. The person reviews it, then pushes and opens the pull requests as step 8 says. The run never decides a stop of an execution, pushes, opens a pull request, merges or creates a repo on a remote.
+
+The skill holds the list of steps; a change to the steps of "Build a feature" changes it too.
 
 #### Fix a bug
 

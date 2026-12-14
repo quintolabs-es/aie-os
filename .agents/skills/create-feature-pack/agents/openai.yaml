@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Feature Pack"
+  short_description: "Define one feature with the Product Manager"
+  default_prompt: "Use $create-feature-pack to write the feature pack of a feature with me."
