@@ -1,6 +1,6 @@
 {
   "name": "aie-os",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "description": "Builds the agent context of a project from shared engineering principles, coding rules and skills",
   "license": "MIT",
   "private": true,
