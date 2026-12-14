@@ -27,6 +27,7 @@
 #### Writing tests
 
 - Name each test after the behavior it proves.
+- A behavior that depends on the current time MUST be tested with a fixed clock injected at the instants that matter (a deadline, the turn of a day in the rule's zone). Never use the real clock, a sleep, or a tool that patches the system clock (`freezegun`, `time-machine`, `vi.setSystemTime()`, `jest.setSystemTime()`).
 - Test observable behavior instead of private implementation details.
 - Keep test setup small and readable.
 - Do not rely on snapshot-heavy tests without focused assertions.

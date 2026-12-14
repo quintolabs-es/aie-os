@@ -72,7 +72,8 @@ Order.objects.annotate(
 
 ### Dates and time
 
-- `USE_TZ = True` and `TIME_ZONE = 'UTC'` in the common settings. Every `datetime` is aware (`timezone.now()`), never naive.
+- `USE_TZ = True` and `TIME_ZONE = 'UTC'` in the common settings. Every `datetime` is aware, never naive.
+- The current instant comes from the service's clock, which returns `timezone.now()`. Nothing else calls `timezone.now()`. A service takes the clock as a parameter; views, consumers and tests pass it in.
 - An instant is a `DateTimeField` (on PostgreSQL, `timestamp with time zone`): it keeps no zone and stores the instant normalized to UTC. Never a column without a time zone (`timestamp without time zone`), which relies on an unenforced "everything is UTC". A calendar date is a `DateField` (`date`), never a `DateTimeField` at midnight. A time zone is a `CharField` holding the IANA name, validated by constructing `ZoneInfo(name)`. A future local time is a `DateField`, a `TimeField` and the zone; the service computes its instant when it is due.
 - A business date never comes from `date.today()`, `timezone.localdate()` or `now().date()`, which read the server's zone silently, but from `instant.astimezone(ZoneInfo(zone)).date()` with the zone of the derivation rule.
 - No `__date`, `__year`, `__month`, `__day` or any other calendar lookup on an instant field: they read the instant in the current time zone, UTC unless a zone was activated, a day nobody chose. A filter by day is `__gte` and `__lt` with the instant bounds the caller sent.

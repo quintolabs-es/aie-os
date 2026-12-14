@@ -63,6 +63,9 @@ a pull request with a proposal, not worked around.
     the objects of the same type in the account; `null` MUST clear it. A duplicate MUST answer
     `409 CONFLICT_001` with the `id` of the existing object in `params`. A collection that carries
     it MUST filter by it with an exact match.
+4. **An entry of a catalog the system defines** (an event type, for example) is the same for every
+    account and changes only with a release. It MUST be identified by a stable `name` and MUST NOT
+    have an `id`. A reference to it is its `name`, a string.
 
 #### Verbs
 

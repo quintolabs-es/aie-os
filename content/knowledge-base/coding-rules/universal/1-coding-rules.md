@@ -8,6 +8,7 @@ Cross-cutting rules for all code. They are the default: a language, framework, a
 - Do not use broad technical-layer separation that scatters one feature across too many unrelated folders.
 - Keep public interfaces small and stable. Widening is cheap; narrowing breaks consumers.
 - Prefer explicit dependencies passed in over hidden global state or static service locators. Prefer constructor or parameter injection for infrastructure dependencies.
+- Code MUST read the current date and time only from a clock provider passed in as a dependency, never from the system clock (`datetime.now()`, `timezone.now()`, `date.today()`, `DateTime.Now`, `new Date()`, `Date.now()`). Tests pass a clock set to the instant they need.
 - Prefer small adapters around external services.
 - Do not create utility modules that accumulate unrelated behavior.
 - Do not couple domain code implicitly through deep environment access.

@@ -28,9 +28,14 @@ other service reads its messages the same way. One rule per point, no reasoning.
     reads on HTTP. `meta` MUST NOT carry a token or personal data. The envelope carries no kind:
     the queue a message arrives on says whether it is an event or a command.
 5. **The payload** MUST hold what a consumer needs to act without calling back: the identifiers
-    and the state of the entity, as the fields of the publishing service. It MUST NOT embed an
-    object of another service. The payload of a command is the handling context's contract,
-    documented by it.
+    and the state of the entity, as the fields of the publishing service. The payload of a
+    message about an object of a tenant MUST carry the tenant ID, so that a consumer never looks
+    the tenant up. It MUST NOT embed an object of another service. A reference to another object
+    MUST be a sub-object `{ "id" }`, as in an API request (`"customer": { "id": "CUS-123-456-789" }`),
+    never a bare `customer_id`. The payload of an event MUST carry `occurred_at`, the instant of
+    the change, set in the transaction that made it: a consumer that needs the time of the fact
+    reads it there, never the `timestamp` property, which is the time of the publish. The payload
+    of a command is the handling context's contract, documented by it.
 6. **The properties** of a message MUST be the standard AMQP ones that identify the instance:
     `message_id` (unique per publish), `timestamp` (seconds since the Unix epoch, as the
     specification defines it), `app_id` (the publishing service, as its telemetry names it)

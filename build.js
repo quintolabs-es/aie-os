@@ -8,6 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline");
+const { spawnSync } = require("node:child_process");
 
 const contract = 1;
 const aieOsRoot = __dirname;
@@ -61,6 +62,18 @@ const dimensions = [
   { flag: "frameworks", folder: "framework", label: "Framework" },
   { flag: "technologies", folder: "technology", label: "Technology" },
 ];
+
+// Settings the build sets in agent files it does not own: it keeps every other setting there.
+// Codex reads AGENTS.md only up to project_doc_max_bytes, 32 KiB unless the trusted folder's
+// .codex/config.toml raises it. Claude Code keys its auto memory by git root, so a folder inside
+// another repo gets its own memory folder through autoMemoryDirectory.
+const codexConfigFile = path.posix.join(".codex", "config.toml");
+const codexDocLimitKey = "project_doc_max_bytes";
+const codexDefaultDocLimit = 32 * 1024;
+const codexNestedStart = "codex -c 'project_root_markers=[]'";
+const claudeSettingsFile = path.posix.join(".claude", "settings.json");
+const autoMemoryKey = "autoMemoryDirectory";
+const autoMemoryDirectory = path.posix.join(".claude", "autoMemory");
 
 const exitCodes = { done: 0, refused: 1, usage: 2, confirmation: 3 };
 
@@ -716,8 +729,12 @@ async function buildCommand(options) {
   const outputPaths = new Set(outputFiles.map((file) => file.path));
   const previous = readPreviousRecord(projectPath);
 
-  for (const relativePath of [...outputPaths, contextFile]) {
+  for (const relativePath of [...outputPaths, contextFile, codexConfigFile, claudeSettingsFile]) {
     ensureNoSymlink(projectPath, relativePath);
+  }
+  const enclosingRepo = findEnclosingRepo(projectPath);
+  if (enclosingRepo !== null && selection.agents.includes("claude")) {
+    readJsonObject(projectPath, claudeSettingsFile);
   }
 
   const conflicts = [];
@@ -789,12 +806,15 @@ async function buildCommand(options) {
     }
   }
 
+  const notes = applySettings(projectPath, rendered, enclosingRepo);
+
   writeFile(projectPath, contextFile, `${JSON.stringify(record, null, 2)}\n`);
 
   const warnings = context.skills.map((skill) => skill.warning).filter((warning) => warning !== null);
   process.stdout.write(
     [
       `Built the agent context of ${projectPath} for ${selection.agents.join(" and ")}: ${record.files.length} files, recorded in ${contextFile}.`,
+      ...notes,
       ...warnings.map((warning) => `Warning: ${warning}`),
       "",
       "Bootstrap prompt: use it as the first prompt of the next agent session.",
@@ -803,6 +823,96 @@ async function buildCommand(options) {
     ].join("\n"),
   );
   return exitCodes.done;
+}
+
+// Settings
+
+function applySettings(projectPath, rendered, enclosingRepo) {
+  const notes = [];
+
+  for (const agentOutput of rendered) {
+    if (agentOutput.agentName === "codex") {
+      const instructions = agentOutput.files.find((file) => file.path === agents.codex.instructionsFile);
+      const size = Buffer.byteLength(instructions.contents, "utf8");
+      const limit = Math.ceil((size + codexDefaultDocLimit) / 1024) * 1024;
+      const kept = setTomlTopLevelInteger(projectPath, codexConfigFile, codexDocLimitKey, limit);
+      notes.push(
+        `Codex: ${codexDocLimitKey} = ${kept} in ${codexConfigFile}, for ${agents.codex.instructionsFile} of ${size} bytes. Trust this folder when Codex asks: Codex reads ${codexConfigFile} only in a trusted folder, and otherwise cuts ${agents.codex.instructionsFile} at ${codexDefaultDocLimit / 1024} KiB.`,
+      );
+      if (enclosingRepo !== null) {
+        notes.push(
+          `Codex: this folder sits inside the git repo ${enclosingRepo}. Start Codex here with ${codexNestedStart}, so that it takes this folder as the project and not the repo.`,
+        );
+      }
+    }
+    if (agentOutput.agentName === "claude" && enclosingRepo !== null) {
+      const value = path.join(projectPath, ...autoMemoryDirectory.split("/"));
+      const kept = setJsonKeyIfMissing(projectPath, claudeSettingsFile, autoMemoryKey, value);
+      notes.push(
+        kept === value
+          ? `Claude Code: ${autoMemoryKey} = ${value} in ${claudeSettingsFile}: this folder sits inside the git repo ${enclosingRepo}, and keeps its own auto memory.`
+          : `Claude Code: ${claudeSettingsFile} already sets ${autoMemoryKey} to ${kept}; left as it is.`,
+      );
+    }
+  }
+
+  return notes;
+}
+
+// The root of the git repo this folder sits in, when that root is another folder; otherwise null.
+function findEnclosingRepo(projectPath) {
+  const result = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: projectPath, encoding: "utf8" });
+  if (result.status !== 0 || typeof result.stdout !== "string" || result.stdout.trim() === "") {
+    return null;
+  }
+  const root = fs.realpathSync(result.stdout.trim());
+  return root === projectPath ? null : root;
+}
+
+// Sets an integer key at the top level of a TOML file, before its first table, and keeps every
+// other line. A larger value already there stays. Returns the value the file holds.
+function setTomlTopLevelInteger(projectPath, relativePath, key, value) {
+  const filePath = path.join(projectPath, relativePath);
+  const lines = pathExists(filePath) ? readText(filePath).split("\n") : [];
+  if (lines.length > 0 && lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+  const firstTable = lines.findIndex((line) => /^\s*\[/u.test(line));
+  const topLevelEnd = firstTable === -1 ? lines.length : firstTable;
+  const keyPattern = new RegExp(`^\\s*${key}\\s*=\\s*(\\S+)`, "u");
+  const index = lines.slice(0, topLevelEnd).findIndex((line) => keyPattern.test(line));
+  let kept = value;
+
+  if (index === -1) {
+    lines.unshift(`${key} = ${value}`);
+  } else {
+    const existing = Number(lines[index].match(keyPattern)[1].replaceAll("_", ""));
+    kept = Number.isSafeInteger(existing) && existing > value ? existing : value;
+    lines[index] = `${key} = ${kept}`;
+  }
+
+  writeFile(projectPath, relativePath, `${lines.join("\n")}\n`);
+  return kept;
+}
+
+// Sets a key of a JSON object file when the file does not have it, and keeps every other key.
+// Returns the value the file holds.
+function setJsonKeyIfMissing(projectPath, relativePath, key, value) {
+  const settings = readJsonObject(projectPath, relativePath);
+  if (settings[key] !== undefined) {
+    return settings[key];
+  }
+  writeFile(projectPath, relativePath, `${JSON.stringify({ ...settings, [key]: value }, null, 2)}\n`);
+  return value;
+}
+
+function readJsonObject(projectPath, relativePath) {
+  const filePath = path.join(projectPath, relativePath);
+  const value = pathExists(filePath) ? parseJson(filePath) : {};
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw refused(`Expected a JSON object in ${relativePath}. Fix it and build again.`);
+  }
+  return value;
 }
 
 function showContextCommand(options) {

@@ -18,6 +18,7 @@ Rules for browser-delivered applications, independent of the framework implement
 - `Date` is the type of an instant and of nothing else. An instant arrives as RFC 3339 in UTC and is displayed in the viewer's zone with `Intl.DateTimeFormat`.
 - A calendar date never passes through `Date`: `new Date('2026-10-08')` is midnight UTC and shows the previous day west of Greenwich, and `toISOString()` gives the UTC day. It is kept, compared and shown as its `YYYY-MM-DD` string, and a date picker gives and takes that string unchanged.
 - The instant bounds of a day in the viewer's zone (a "today" filter on an instant field) come from the date library or from `new Date(year, monthIndex, day)`, which the runtime resolves when midnight does not exist; the end of the day is the start of the next one, never `` `${day}T00:00:00` `` with an offset written by hand, never 24 hours added.
+- The current instant comes from the injected clock, never from `new Date()` or `Date.now()`. Fake timers MAY advance `setTimeout` and `setInterval` only, with `Date` left unfaked.
 - Tests that render dates run in a non-UTC zone at least once (the `TZ` variable of the test process).
 
 ### Decimal numbers

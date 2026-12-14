@@ -67,10 +67,13 @@ xample-app/
   .claude/commands/aie/     # claude
   AGENTS.md                 # codex
   .agents/skills/           # codex
+  .codex/config.toml        # codex: project_doc_max_bytes, so that Codex reads the whole AGENTS.md
+  .claude/settings.json     # claude, in a folder inside another git repo: autoMemoryDirectory
 ```
 
 - The instructions file is generated at the target project root: `CLAUDE.md` for `claude`, `AGENTS.md` for `codex`.
 - For `claude`, `CLAUDE.md` holds the persona and the critical rules; every other section is written to its own rule file in `.claude/rules/aie/`, which Claude Code loads automatically. For `codex`, `AGENTS.md` holds everything.
+- `build` sets `project_doc_max_bytes` in `.codex/config.toml` above the size of `AGENTS.md`, since Codex otherwise reads only its first 32 KiB; Codex reads that file only in a trusted folder. In a folder inside another git repo it also sets `autoMemoryDirectory` in `.claude/settings.json`, so that Claude Code keeps the folder's memory apart from the repo's. Both keep every other setting, and neither file is recorded as generated.
 - Nothing in the project depends on the plugin or the clone once it is built. Commit the generated files with the project.
 
 ## Building context

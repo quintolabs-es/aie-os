@@ -323,3 +323,55 @@ test("list-options fails and names the persona when it includes an unknown value
   assert.equal(result.code, 1);
   assert.match(result.stderr, /Unknown includes value everything[\s\S]*tester\.md/u);
 });
+
+test("A Codex build raises project_doc_max_bytes above AGENTS.md and keeps the rest of the Codex config", () => {
+  const projectPath = createProject();
+  write(projectPath, ".codex/config.toml", 'model = "x"\n\n[features]\nweb = true\n');
+  const result = run(projectPath, developerBuild);
+  const config = read(projectPath, ".codex/config.toml");
+  const limit = Number(config.match(/^project_doc_max_bytes = (\d+)$/mu)[1]);
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.ok(limit >= Buffer.byteLength(read(projectPath, "AGENTS.md")) + 32 * 1024);
+  assert.ok(config.indexOf("project_doc_max_bytes") < config.indexOf("[features]"));
+  assert.match(config, /^model = "x"$/mu);
+  assert.match(config, /^\[features\]\nweb = true$/mu);
+  assert.match(result.stdout, /Trust this folder when Codex asks/u);
+  assert.ok(!record(projectPath).files.includes(".codex/config.toml"));
+
+  write(projectPath, ".codex/config.toml", "project_doc_max_bytes = 900000\n");
+  assert.equal(run(projectPath, developerBuild).code, 0);
+  assert.equal(read(projectPath, ".codex/config.toml"), "project_doc_max_bytes = 900000\n");
+});
+
+test("A folder inside another git repo gets its own Claude memory folder; a folder outside one does not", () => {
+  const outside = createProject();
+  assert.equal(run(outside, developerBuild).code, 0);
+  assert.ok(!exists(outside, ".claude/settings.json"));
+  assert.doesNotMatch(run(outside, developerBuild).stdout, /project_root_markers/u);
+
+  const repoPath = createProject();
+  assert.equal(spawnSync("git", ["init", "-q"], { cwd: repoPath }).status, 0);
+  assert.equal(run(repoPath, developerBuild).code, 0);
+  assert.ok(!exists(repoPath, ".claude/settings.json"));
+
+  const nested = path.join(repoPath, "workspace");
+  fs.mkdirSync(nested);
+  write(nested, ".claude/settings.json", '{ "model": "x" }\n');
+  const result = run(nested, developerBuild);
+  const settings = JSON.parse(read(nested, ".claude/settings.json"));
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(settings.model, "x");
+  assert.equal(settings.autoMemoryDirectory, path.join(fs.realpathSync(nested), ".claude", "autoMemory"));
+  assert.match(result.stdout, /codex -c 'project_root_markers=\[\]'/u);
+
+  write(nested, ".claude/settings.json", '{ "autoMemoryDirectory": "/elsewhere" }\n');
+  assert.equal(run(nested, developerBuild).code, 0);
+  assert.equal(JSON.parse(read(nested, ".claude/settings.json")).autoMemoryDirectory, "/elsewhere");
+
+  write(nested, ".claude/settings.json", "[]\n");
+  const refusedRun = run(nested, developerBuild);
+  assert.equal(refusedRun.code, 1);
+  assert.match(refusedRun.stderr, /Expected a JSON object in \.claude\/settings\.json/u);
+});

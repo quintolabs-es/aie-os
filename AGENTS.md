@@ -228,6 +228,7 @@ Start a new ADR as a copy of the ADR template, `.aie-os/templates/architecture/a
 - Retryable state-changing operations MUST be idempotent.
 - Idempotency SHOULD be achieved via a client-supplied idempotency key, deduplicated by the server; other mechanisms (e.g. deterministic upserts, natural-key dedup) MAY be used instead where they already guarantee idempotency. A consumer of a message deduplicates by the natural key of its write first, and by the identifier of the message only where the write has no natural key.
 - A transactional outbox MAY be used where losing a message after commit is not acceptable; it is not required by default. An outbox MUST publish each message with the `message_id` it stored, so that its retries are redeliveries to the consumers.
+- An event type, the kind of event a webhook announces to a system outside the system that sends it, MUST be named `<object>.<fact_in_past>` in `snake_case`, the fact in the past tense (`credit_limit.reached`, `customer.created`). The webhook body carries that name, and a reference `{ "id" }` to each object the event is about (`"customer": { "id": "CUS-123-456-789" }`), as a message payload does.
 
 ### Api Design
 
@@ -353,6 +354,7 @@ Cross-cutting rules for all code. They are the default: a language, framework, a
 - Do not use broad technical-layer separation that scatters one feature across too many unrelated folders.
 - Keep public interfaces small and stable. Widening is cheap; narrowing breaks consumers.
 - Prefer explicit dependencies passed in over hidden global state or static service locators. Prefer constructor or parameter injection for infrastructure dependencies.
+- Code MUST read the current date and time only from a clock provider passed in as a dependency, never from the system clock (`datetime.now()`, `timezone.now()`, `date.today()`, `DateTime.Now`, `new Date()`, `Date.now()`). Tests pass a clock set to the instant they need.
 - Prefer small adapters around external services.
 - Do not create utility modules that accumulate unrelated behavior.
 - Do not couple domain code implicitly through deep environment access.
@@ -423,6 +425,7 @@ Cross-cutting rules for all code. They are the default: a language, framework, a
 #### Writing tests
 
 - Name each test after the behavior it proves.
+- A behavior that depends on the current time MUST be tested with a fixed clock injected at the instants that matter (a deadline, the turn of a day in the rule's zone). Never use the real clock, a sleep, or a tool that patches the system clock (`freezegun`, `time-machine`, `vi.setSystemTime()`, `jest.setSystemTime()`).
 - Test observable behavior instead of private implementation details.
 - Keep test setup small and readable.
 - Do not rely on snapshot-heavy tests without focused assertions.
