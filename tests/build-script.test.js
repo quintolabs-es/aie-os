@@ -104,6 +104,7 @@ test("Build writes the Claude and Codex context with the critical rules and reco
     frameworks: [],
     technologies: [],
   });
+  assert.deepEqual(built.rules, { "architecture-principles": true, architecture: true, "coding-rules": true });
   for (const relativePath of built.files) {
     assert.ok(exists(projectPath, relativePath), relativePath);
   }
@@ -234,6 +235,7 @@ test("show-context prints every instructions and rule file with an end line, get
 
   assert.equal(shown.code, 0, shown.stderr);
   assert.match(shown.stdout, /^persona: software-developer$/mu);
+  assert.match(shown.stdout, /^rules: architecture-principles, architecture, coding-rules$/mu);
   assert.match(shown.stdout, /===== AGENTS\.md =====/u);
   assert.match(shown.stdout, /===== \.claude\/rules\/aie\/language-typescript\.md =====/u);
   assert.match(shown.stdout, /===== end of agent context \(7 files\) =====\n$/u);
@@ -305,6 +307,7 @@ test("A persona without architecture rules gets no templates, and losing them re
   assert.equal(result.code, 0, result.stderr);
   assert.doesNotMatch(read(projectPath, "AGENTS.md"), /## Architecture\n/u);
   assert.ok(!exists(projectPath, ".aie-os/templates"));
+  assert.deepEqual(record(projectPath).rules, { "architecture-principles": true, architecture: false, "coding-rules": false });
 });
 
 test("A persona without coding rules takes no technology selection", () => {

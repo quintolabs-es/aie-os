@@ -13,7 +13,7 @@ Instructions for a coding agent asked to build the agent context of a project wi
     - `claude`: `CLAUDE.md`, `.claude/rules/aie/*.md`, `.claude/skills/` and `.claude/commands/aie/`;
     - `codex`: `AGENTS.md`, `.agents/skills/`, and `project_doc_max_bytes` in `.codex/config.toml`, so that Codex reads the whole `AGENTS.md`;
     - `claude`, when the project folder sits inside another git repo: `autoMemoryDirectory` in `.claude/settings.json`, so that the folder keeps its own auto memory;
-    - both: `.aie-os/templates/` when the persona has templates, and `.aie-os/context.json`, the selection and every generated file.
+    - both: `.aie-os/templates/` when the persona has templates, and `.aie-os/context.json`, the selection, the rules it gives the agent and every generated file.
 - The generated context loaded into the current session.
 
 ## Rules

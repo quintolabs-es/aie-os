@@ -51,7 +51,7 @@ Ask in one message for what is missing:
 
 Check that the epic path and the folder that will hold `<pack>` exist. When a clone is missing, name the requirements repo as the repo to clone (conventions.md, "Repositories"), and ask for the path once it is cloned.
 
-Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder, its `selection.persona`. When there is no agent context, or its persona is not `product-manager`, recommend building it with the persona `product-manager`, with the `build-context-skill` skill of AIE OS. Continue as the person prefers: the feature pack standard and its templates are in this skill and do not depend on the agent context.
+**Persona:** `product-manager`, and any agent context serves. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder. When there is no agent context, recommend building it with the persona `product-manager`, with the `build-context-skill` skill of AIE OS. Continue as the person prefers: the feature pack standard and its templates are in this skill and do not depend on the agent context.
 
 ### 2. Start or resume
 

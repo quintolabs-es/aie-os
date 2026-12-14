@@ -340,11 +340,18 @@ function resolveContext(selection, projectPath) {
   };
   const technicalSelection = dimensions.some((dimension) => selection[dimension.flag].length > 0);
   const codingRules = technicalSelection && persona.includes.includes(personaIncludes.codingRules);
+  const architecturePrinciples = technicalSelection || persona.includes.includes(personaIncludes.architecturePrinciples);
+  // What this build gives the agent. Skills check these, never the persona name.
+  context.rules = {
+    [personaIncludes.architecturePrinciples]: architecturePrinciples,
+    [personaIncludes.architecture]: includesArchitecture,
+    [personaIncludes.codingRules]: codingRules,
+  };
 
   addDirectory(context, path.join(agentRoot, "universal"), "Agent Rules", { optional: true });
   addDirectory(context, path.join(knowledgeBaseRoot, "general-principles", "universal"), "Engineering Principles");
 
-  if (technicalSelection || persona.includes.includes(personaIncludes.architecturePrinciples)) {
+  if (architecturePrinciples) {
     addDirectory(context, path.join(knowledgeBaseRoot, "general-principles", "architecture"), "Engineering Principles", {
       optional: true,
     });
@@ -785,6 +792,7 @@ async function buildCommand(options) {
     contract,
     agents: selection.agents,
     selection: selectionRecord(selection),
+    rules: context.rules,
     files: [...outputFiles.map((file) => file.path)],
   };
 
@@ -942,6 +950,7 @@ function showContextCommand(options) {
     "===== agent context =====",
     ...selectionLines(record),
     `agents: ${record.agents.join(", ")}`,
+    `rules: ${rulesLine(record)}`,
     `skills: ${skills.length === 0 ? "none" : skills.join(", ")}`,
     `templates: ${templates.length === 0 ? "none" : templates.join(", ")}`,
     "files:",
@@ -1021,6 +1030,14 @@ function selectionLines(record) {
       return `${dimension.flag}: ${values.length === 0 ? "none" : values.join(", ")}`;
     }),
   ];
+}
+
+function rulesLine(record) {
+  if (record.rules === undefined) {
+    return "not recorded, built before AIE OS 1.3.0";
+  }
+  const included = Object.keys(record.rules).filter((name) => record.rules[name] === true);
+  return included.length === 0 ? "none" : included.join(", ");
 }
 
 function readPreviousRecord(projectPath) {

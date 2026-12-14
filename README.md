@@ -58,7 +58,7 @@ Below is a target project after `build` for both agents.
 ```text
 xample-app/
   .aie-os/
-    context.json            # the selection and every generated file; commit it
+    context.json            # the selection, its rules and every generated file; commit it
     templates/architecture/ # the C4 level 2 and ADR templates, for personas with architecture rules
     project-coding-rules/   # the project's own rules, written by hand
   CLAUDE.md                 # claude

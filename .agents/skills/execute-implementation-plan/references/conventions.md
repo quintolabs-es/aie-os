@@ -32,10 +32,10 @@ Rules:
 
 The agent context is the instructions, rules and skills that AIE OS builds in the feature workspace folder: the persona, the engineering principles, the architecture rules and, for a persona with coding rules, the coding rules of the technologies the feature touches. The person builds it with the `build-context-skill` skill of AIE OS, before the first skill of the feature runs, and again when the technologies change.
 
-- Its record is `.aie-os/context.json` in the feature workspace folder: `selection.persona`, the technologies in `selection.languages`, `selection.application-types`, `selection.frameworks` and `selection.technologies`, and `files`, the files of the build. A skill that checks the agent context reads that record. A missing or unreadable record, or a listed file that does not exist, counts as no agent context.
+- Its record is `.aie-os/context.json` in the feature workspace folder: `selection.persona`, the technologies in `selection.languages`, `selection.application-types`, `selection.frameworks` and `selection.technologies`, `rules`, what the build gives the agent (`architecture-principles`, `architecture` and `coding-rules`, each `true` or `false`), and `files`, the files of the build. A skill that checks the agent context reads that record. A missing or unreadable record, or a listed file that does not exist, counts as no agent context.
 - Its rules are `CLAUDE.md` and the files in `.claude/rules/aie/` for Claude, and `AGENTS.md` for Codex. A skill names a rule by its section, e.g. "ADRs" of the architecture rules of the agent context.
 - Its architecture templates are in `.aie-os/templates/architecture/`: the C4 level 2 template `c4-l2.drawio` and the ADR template `adr.md`.
-- A skill that finds no agent context, or one built for another persona than the one it needs, recommends building it, names the persona, and continues as the person prefers: a choice a rule would settle becomes a question.
+- Each skill names the persona it is written for and checks `rules`, never the name in `selection.persona`: a persona added to AIE OS needs no change to the skills. A skill that finds no agent context, or one without the rules it needs, recommends building it, names the persona, and continues as the person prefers: a choice a rule would settle becomes a question. A record without `rules` comes from a build before AIE OS 1.3.0: the skill recommends building it again with that persona.
 
 ## IDs
 

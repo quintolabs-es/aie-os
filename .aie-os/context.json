@@ -14,6 +14,11 @@
     "frameworks": [],
     "technologies": []
   },
+  "rules": {
+    "architecture-principles": true,
+    "architecture": true,
+    "coding-rules": true
+  },
   "files": [
     "AGENTS.md",
     ".agents/skills/build-context-skill/SKILL.md",

@@ -66,7 +66,7 @@ Read the feature ID and the feature title in the title of the scenarios, e.g. `#
 
 Read `DEVELOPMENT.md` in `<acceptance-repo>`. It gives the run command, how a test reaches the running feature, and how a test gets its data. When the repo has no harness yet, say so and stop: every task of the plan runs through it. A harness is built first by an implementation plan of the acceptance tests repo, with the `create-implementation-plan` skill. When `DEVELOPMENT.md` leaves one of the three out, it is a question for the developer, and the answer becomes a decision of the design.
 
-Check the agent context, as `conventions.md`, "Agent context", says. The agent context gives the testing rules the acceptance tests follow. When there is no agent context, or its persona has no coding rules, recommend building it with the `build-context-skill` skill of AIE OS, with the persona `software-developer` and the technologies of the harness. Continue as the developer prefers: a choice the testing rules would settle becomes a question.
+**Persona:** `software-developer`. Check the agent context, as `conventions.md`, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder, its `rules`. The agent context gives the testing rules the acceptance tests follow. When there is no agent context, or its `rules.coding-rules` is not true, recommend building it with the `build-context-skill` skill of AIE OS, with the persona `software-developer` and the technologies of the harness. Continue as the developer prefers: a choice the testing rules would settle becomes a question.
 
 ### 2. Confirm the feature branch
 

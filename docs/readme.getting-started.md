@@ -67,7 +67,7 @@ It also sets two settings in files it does not own, and keeps every other settin
 * `codex`: `project_doc_max_bytes` in `.codex/config.toml`, above the size of `AGENTS.md`. Codex reads only the first 32 KiB of `AGENTS.md` otherwise, and reads `.codex/config.toml` only in a trusted folder: trust the folder when Codex asks. When the folder sits inside another git repo, start Codex with `codex -c 'project_root_markers=[]'`, so that it takes the folder as the project and not the repo.
 * `claude`, only when the folder sits inside another git repo: `autoMemoryDirectory` in `.claude/settings.json`, set to `<folder>/.claude/autoMemory`. Claude Code keys its auto memory by git root, so the folder would share it with the repo otherwise. An existing value stays.
 
-For a persona with architecture rules it copies the C4 level 2 and ADR templates to `.aie-os/templates/architecture/`. It also includes the project's own rules from `.aie-os/project-coding-rules/*.md` and records the selection and every generated file in `.aie-os/context.json`:
+For a persona with architecture rules it copies the C4 level 2 and ADR templates to `.aie-os/templates/architecture/`. It also includes the project's own rules from `.aie-os/project-coding-rules/*.md` and records the selection, the rules it gives the agent and every generated file in `.aie-os/context.json`:
 
 ```json
 {
@@ -80,9 +80,12 @@ For a persona with architecture rules it copies the C4 level 2 and ADR templates
     "frameworks": [],
     "technologies": []
   },
+  "rules": { "architecture-principles": true, "architecture": true, "coding-rules": true },
   "files": ["CLAUDE.md", ".claude/rules/aie/agent-rules.md", "..."]
 }
 ```
+
+Skills check `rules`, not the persona name, so a new persona works with them unchanged.
 
 A later build replaces the files listed there without asking, and removes the ones the new selection no longer needs. Any other file in the way is listed with `(overwrite)` or `(remove)`: in a terminal `build` asks; otherwise it writes nothing and exits with 3, and the same command with `--overwrite` replaces them.
 
