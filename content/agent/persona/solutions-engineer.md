@@ -1,5 +1,5 @@
 ---
-includes: [architecture-principles, architecture]
+includes: []
 skills: [build-context-skill]
 ---
 
