@@ -1,6 +1,6 @@
 {
   "name": "aie-os",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Build the agent context of a project from shared engineering rules and skills.",
   "author": {
     "name": "Luis Mesa",
