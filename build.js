@@ -210,23 +210,43 @@ function readList(options, name) {
 // Content
 
 function listContentOptions() {
-  const personas = listMarkdownValues(path.join(agentRoot, "persona"), { files: true, folders: false });
-  const options = {
-    personas,
-    "personas-with-coding-rules": personas.filter((name) =>
-      loadPersona(name).includes.includes(personaIncludes.codingRules),
-    ),
-  };
-
+  const personas = listMarkdownValues(path.join(agentRoot, "persona"), { files: true, folders: false }).map(loadPersona);
+  const values = {};
   for (const dimension of dimensions) {
-    options[dimension.flag] = listMarkdownValues(path.join(codingRulesRoot, dimension.folder), {
+    values[dimension.flag] = listMarkdownValues(path.join(codingRulesRoot, dimension.folder), {
       files: true,
       folders: true,
     });
   }
 
-  options.agents = Object.keys(agents);
+  const options = {
+    personas: personas.map((persona) => persona.name),
+    "personas-with-coding-rules": personas
+      .filter((persona) => persona.includes.includes(personaIncludes.codingRules))
+      .map((persona) => persona.name),
+    "persona-stacks": Object.fromEntries(
+      personas.filter((persona) => Object.keys(persona.stack).length > 0).map((persona) => [persona.name, checkedStack(persona, values)]),
+    ),
+    ...values,
+    agents: Object.keys(agents),
+  };
   return options;
+}
+
+// A persona may fix its own technologies: the build takes them from it, not from the flags.
+function checkedStack(persona, values) {
+  if (!persona.includes.includes(personaIncludes.codingRules)) {
+    throw refused(
+      `${persona.filePath} sets ${Object.keys(persona.stack).join(", ")}, which only a persona that includes ${personaIncludes.codingRules} may set.`,
+    );
+  }
+  for (const [flag, fixed] of Object.entries(persona.stack)) {
+    const unknown = fixed.filter((value) => !values[flag].includes(value));
+    if (unknown.length > 0) {
+      throw refused(`Unknown ${flag} ${unknown.join(", ")} in ${persona.filePath}. Valid ${flag}: ${values[flag].join(", ") || "none"}.`);
+    }
+  }
+  return persona.stack;
 }
 
 function listMarkdownValues(directoryPath, accept) {
@@ -291,11 +311,21 @@ function loadPersona(name) {
     );
   }
 
+  const stack = {};
+  for (const dimension of dimensions) {
+    const fixed = readFrontmatterList(contents, dimension.flag, filePath);
+    if (fixed.length > 0) {
+      stack[dimension.flag] = fixed;
+    }
+  }
+
   return {
     content: normalizeMarkdown(contents),
+    filePath,
     includes,
     name,
     skills: readFrontmatterList(contents, "skills", filePath),
+    stack,
   };
 }
 
@@ -721,7 +751,12 @@ function listOptionsCommand(options) {
   }
 
   for (const [name, values] of Object.entries(contentOptions)) {
-    process.stdout.write(`${name}: ${values.length === 0 ? "(none)" : values.join(", ")}\n`);
+    const listed = Array.isArray(values)
+      ? values
+      : Object.entries(values).map(
+          ([persona, stack]) => `${persona} (${Object.entries(stack).map(([flag, fixed]) => `${flag}: ${fixed.join(", ")}`).join("; ")})`,
+        );
+    process.stdout.write(`${name}: ${listed.length === 0 ? "(none)" : listed.join(", ")}\n`);
   }
   return exitCodes.done;
 }
@@ -1001,6 +1036,17 @@ function readSelection(options) {
       throw usageError(`Unknown ${name}: ${unknown.join(", ")}. Valid ${name}: ${valid}.`);
     }
     selection[name] = values;
+  }
+
+  // A dimension the persona fixes takes the persona's values. The same values as flags are accepted,
+  // so a selection read back with get-context builds again; other values are refused.
+  const stack = contentOptions["persona-stacks"][selection.persona] ?? {};
+  for (const [flag, fixed] of Object.entries(stack)) {
+    const given = selection[flag];
+    if (given.length > 0 && (given.length !== fixed.length || given.some((value) => !fixed.includes(value)))) {
+      throw usageError(`Persona "${selection.persona}" sets its own ${flag}, ${fixed.join(", ")}; omit --${flag}.`);
+    }
+    selection[flag] = fixed;
   }
 
   const technologies = dimensions.filter((dimension) => selection[dimension.flag].length > 0);

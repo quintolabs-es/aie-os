@@ -67,8 +67,12 @@ node <aie-os>/build.js list-options --json
 ```json
 {
   "contract": 1,
-  "personas": ["product-manager", "reviewer", "software-developer", "solutions-architect", "solutions-engineer"],
-  "personas-with-coding-rules": ["reviewer", "software-developer"],
+  "personas": ["django-backend-developer", "product-manager", "reviewer", "software-developer", "solutions-architect", "solutions-engineer", "vue-frontend-developer"],
+  "personas-with-coding-rules": ["django-backend-developer", "reviewer", "software-developer", "vue-frontend-developer"],
+  "persona-stacks": {
+    "django-backend-developer": { "languages": ["python"], "application-types": ["api", "rest-api"], "frameworks": ["django"] },
+    "vue-frontend-developer": { "languages": ["typescript"], "application-types": ["web-frontend"], "frameworks": ["vue"] }
+  },
   "languages": ["csharp", "python", "typescript"],
   "application-types": ["api", "cli", "rest-api", "web-frontend"],
   "frameworks": ["django", "react-native", "vue"],
@@ -86,7 +90,7 @@ Ask explicitly and wait for every answer.
 1. **Persona:** exactly one of `personas`.
 2. **Agents:** one or more of `agents`. `claude` writes `CLAUDE.md`, rule files in `.claude/rules/aie/`, skills in `.claude/skills/` and `/aie:<skill>` commands; `codex` writes `AGENTS.md` and skills in `.agents/skills/`.
 3. **A persona not in `personas-with-coding-rules`:** ask nothing else. The persona alone decides its rules.
-4. **A persona in `personas-with-coding-rules`:** ask for languages, application types, frameworks and technologies.
+4. **A persona in `personas-with-coding-rules`:** ask for languages, application types, frameworks and technologies, except those the persona fixes in `persona-stacks`: say which it fixes and do not ask for them.
     - Each question is multi-select, and `none` is a valid answer. Skip a question whose list is empty.
     - Ask for what the project uses, across every repo the context serves.
     - `rest-api` adds to `api`: when the person picks `rest-api`, select `api` too.
@@ -97,7 +101,7 @@ Use the agent's question tool when it has one and the question has 2 to 4 choice
 
 ## Step 5: Build
 
-Compose the command from the answers. Omit a flag whose answer is `none`. Show the command, then run it.
+Compose the command from the answers. Omit a flag whose answer is `none`, and a flag the persona fixes. Show the command, then run it.
 
 ```bash
 node <aie-os>/build.js build --persona software-developer --agents claude,codex --languages typescript --application-types api

@@ -71,7 +71,17 @@ test("list-options lists the content values and the agents", () => {
   assert.ok(options["application-types"].includes("cli"));
   assert.ok(options.frameworks.includes("react-native"));
   assert.ok(options.technologies.includes("rabbitmq"));
-  assert.deepEqual(options["personas-with-coding-rules"], ["reviewer", "software-developer"]);
+  assert.deepEqual(options["personas-with-coding-rules"], [
+    "django-backend-developer",
+    "reviewer",
+    "software-developer",
+    "vue-frontend-developer",
+  ]);
+  assert.deepEqual(options["persona-stacks"]["django-backend-developer"], {
+    languages: ["python"],
+    "application-types": ["api", "rest-api"],
+    frameworks: ["django"],
+  });
   assert.deepEqual(options.agents, ["claude", "codex"]);
 });
 
@@ -325,6 +335,45 @@ test("list-options fails and names the persona when it includes an unknown value
 
   assert.equal(result.code, 1);
   assert.match(result.stderr, /Unknown includes value everything[\s\S]*tester\.md/u);
+});
+
+test("A persona with a fixed stack builds its own technologies and keeps the others selectable", () => {
+  const projectPath = createProject();
+  const result = run(projectPath, ["build", "--persona", "django-backend-developer", "--agents", "codex", "--technologies", "rabbitmq"]);
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.deepEqual(record(projectPath).selection, {
+    persona: "django-backend-developer",
+    languages: ["python"],
+    "application-types": ["api", "rest-api"],
+    frameworks: ["django"],
+    technologies: ["rabbitmq"],
+  });
+  assert.match(read(projectPath, "AGENTS.md"), /## Framework: django/u);
+
+  const again = run(projectPath, ["build", "--persona", "django-backend-developer", "--agents", "codex", "--languages", "python", "--frameworks", "django"]);
+  assert.equal(again.code, 0, again.stderr);
+});
+
+test("A persona with a fixed stack refuses other values for it", () => {
+  const projectPath = createProject();
+  const result = run(projectPath, ["build", "--persona", "vue-frontend-developer", "--agents", "codex", "--frameworks", "react-native"]);
+
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /sets its own frameworks, vue; omit --frameworks/u);
+  assert.ok(!exists(projectPath, ".aie-os"));
+});
+
+test("list-options fails and names the persona when its fixed stack is invalid", () => {
+  const unknown = createClone({ "content/agent/persona/tester.md": "---\nincludes: [coding-rules]\nlanguages: [cobol]\n---\n\nYou test.\n" });
+  const unknownResult = run(createProject(), ["list-options", "--json"], unknown.script);
+  assert.equal(unknownResult.code, 1);
+  assert.match(unknownResult.stderr, /Unknown languages cobol in [^\n]*tester\.md/u);
+
+  const noCoding = createClone({ "content/agent/persona/tester.md": "---\nincludes: [architecture]\nlanguages: [python]\n---\n\nYou test.\n" });
+  const noCodingResult = run(createProject(), ["list-options", "--json"], noCoding.script);
+  assert.equal(noCodingResult.code, 1);
+  assert.match(noCodingResult.stderr, /tester\.md sets languages, which only a persona that includes coding-rules may set/u);
 });
 
 test("A Codex build raises project_doc_max_bytes above AGENTS.md and keeps the rest of the Codex config", () => {

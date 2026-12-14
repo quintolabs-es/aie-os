@@ -37,7 +37,7 @@ Every command runs from the target project's root folder.
 node <aie-os>/build.js list-options [--json]
 ```
 
-Prints the personas, the personas that take a technical selection (`personas-with-coding-rules`), the languages, application types, frameworks, technologies and agents the content offers. `--json` prints them as one JSON object with `contract: 1`.
+Prints the personas, the personas that take a technical selection (`personas-with-coding-rules`), the personas that fix their own technologies (`persona-stacks`), the languages, application types, frameworks, technologies and agents the content offers. `--json` prints them as one JSON object with `contract: 1`.
 
 ### Build the agent context
 
@@ -54,7 +54,7 @@ node <aie-os>/build.js build \
 
 * `--persona <name>`: required. A markdown file name under `content/agent/persona/`, without `.md`.
 * `--agents <name1,name2>`: required. `claude`, `codex` or both.
-* `--languages`, `--application-types`, `--frameworks`, `--technologies`: optional, and only for a persona in `personas-with-coding-rules`. Values come from `content/knowledge-base/coding-rules/language/`, `application-type/`, `framework/` and `technology/`.
+* `--languages`, `--application-types`, `--frameworks`, `--technologies`: optional, and only for a persona in `personas-with-coding-rules`. Values come from `content/knowledge-base/coding-rules/language/`, `application-type/`, `framework/` and `technology/`. A persona in `persona-stacks` fixes some of them, e.g. `django-backend-developer` fixes python, api, rest-api and django: those come from the persona, a flag for them with other values exits with 2, and the rest stay selectable.
 * `--overwrite`: optional. Replaces existing files that AIE OS did not generate, after you checked the list a refused build printed.
 
 `build` writes, for each selected agent:

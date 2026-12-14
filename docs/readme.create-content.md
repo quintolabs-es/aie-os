@@ -70,6 +70,7 @@ Rules:
     - `architecture-principles`: `general-principles/architecture/`, which also loads with a technical selection;
     - `architecture`: the architecture rules in `knowledge-base/architecture/`, and the templates in `templates/architecture/`, copied to `.aie-os/templates/architecture/` of the project;
     - `coding-rules`: `coding-rules/`, when the project selects at least one language, application type, framework or technology. A persona without it takes no technical selection.
+- A persona with `coding-rules` may fix its own technologies in frontmatter, e.g. `languages: [python]`, `application-types: [api, rest-api]`, `frameworks: [django]`, with `technologies: [...]` too. The build takes those from the persona; the others stay selectable. Each value must exist under `coding-rules/`, as `list-options` checks.
 - Rules name a template by its place in the project, `.aie-os/templates/architecture/<file>`, never by its path in `content/`.
 - Architecture rules are concrete MUST, SHOULD and MAY statements about structure, boundaries, contracts and data, independent of any technology.
 - Architecture principles live in `general-principles/architecture/`; they are technology-agnostic design principles, not stack-specific coding rules.
@@ -114,7 +115,7 @@ Examples:
 - Write normal markdown. No in-file schema is required.
 - `critical-rules.md` is the only special filename.
 - Use `critical-rules.md` only for rules that must always surface at the top of the final agent context.
-- Persona files declare `includes: [...]` and `skills: [...]` in frontmatter. Frontmatter is not rendered.
+- Persona files declare `includes: [...]` and `skills: [...]` in frontmatter, and may fix `languages`, `application-types`, `frameworks` and `technologies`. Frontmatter is not rendered.
 - Persona files should start with an identity line such as `You are a software developer...`.
 - Keep files short, explicit, and easy to scan.
 - Prefer bullets and direct wording over narrative explanation.
