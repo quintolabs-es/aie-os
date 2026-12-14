@@ -45,7 +45,7 @@ Ask in one message for what is missing:
 
 Check that each path exists. When a clone is missing, name the repo to clone by its role (conventions.md, "Repositories"), and ask for the path once it is cloned.
 
-**Persona:** `software-developer`. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder, its `rules`. The agent context gives the testing rules the scenarios serve. When there is no agent context, or its `rules.coding-rules` is not true, recommend building it with the persona `software-developer` and the technologies of the acceptance tests repo, with the `build-context-skill` skill of AIE OS. Continue as the person prefers: a choice the testing rules would settle becomes a question.
+**Persona:** `software-developer`. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder, its `rules`. The agent context gives the testing rules the scenarios serve. When there is no agent context, or its `rules.coding-rules` is not true, recommend building it with the persona `software-developer` and the technologies of the acceptance tests repo, with the `build-workspace-agent` skill of AIE OS. Continue as the person prefers: a choice the testing rules would settle becomes a question.
 
 ### 2. Start from the current feature pack
 

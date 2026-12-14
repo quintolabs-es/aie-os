@@ -50,7 +50,7 @@ Ask in one message for what is missing:
 
 Check that the folder that will hold `<pack>` and each material path exist. A bug ID with other characters: propose one with only letters, digits and `-`, and wait for the person to confirm it.
 
-**Persona:** `product-manager` or `software-developer`, and any agent context serves. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder. When there is no agent context, recommend building it with the persona `product-manager` or `software-developer`, whichever fits the person, with the `build-context-skill` skill of AIE OS. Continue as the person prefers: the bug pack standard and its template are in this skill and do not depend on the agent context.
+**Persona:** `product-manager` or `software-developer`, and any agent context serves. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder. When there is no agent context, recommend building it with the persona `product-manager` or `software-developer`, whichever fits the person, with the `build-workspace-agent` skill of AIE OS. Continue as the person prefers: the bug pack standard and its template are in this skill and do not depend on the agent context.
 
 ### 2. Start or resume
 

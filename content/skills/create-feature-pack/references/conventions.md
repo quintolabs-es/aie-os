@@ -30,7 +30,7 @@ Rules:
 
 ## Agent context
 
-The agent context is the instructions, rules and skills that AIE OS builds in the feature workspace folder: the persona, the engineering principles, the architecture rules and, for a persona with coding rules, the coding rules of the technologies the feature touches. The person builds it with the `build-context-skill` skill of AIE OS, before the first skill of the feature runs, and again when the technologies change.
+The agent context is the instructions, rules and skills that AIE OS builds in the feature workspace folder: the persona, the engineering principles, the architecture rules and, for a persona with coding rules, the coding rules of the technologies the feature touches. The person builds it with the `build-workspace-agent` skill of AIE OS, before the first skill of the feature runs, and again when the technologies change.
 
 - Its record is `.aie-os/context.json` in the feature workspace folder: `selection.persona`, the technologies in `selection.languages`, `selection.application-types`, `selection.frameworks` and `selection.technologies`, `rules`, what the build gives the agent (`architecture-principles`, `architecture` and `coding-rules`, each `true` or `false`), and `files`, the files of the build. A skill that checks the agent context reads that record. A missing or unreadable record, or a listed file that does not exist, counts as no agent context.
 - Its rules are `CLAUDE.md` and the files in `.claude/rules/aie/` for Claude, and `AGENTS.md` for Codex. A skill names a rule by its section, e.g. "ADRs" of the architecture rules of the agent context.

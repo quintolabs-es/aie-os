@@ -1,5 +1,5 @@
 ---
-name: build-context-skill
+name: build-workspace-agent
 description: Use this skill when the user wants to set up, build, rebuild or check the AIE OS agent context of a project (CLAUDE.md, AGENTS.md, rule files, skills). It finds AIE OS (the installed plugin or a clone), reads its options, asks for the selection, runs build.js and loads the result into the session.
 ---
 

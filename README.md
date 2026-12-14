@@ -14,7 +14,7 @@ I want to build this knowledge base of rules and be able to use them to create a
 ## How AIE OS works in a nutshell
 AIE OS is this repo: the content in [`content/`](content) and one script, [`build.js`](build.js). It needs Node 20 or later and nothing else.
 
-Install it once as a plugin, then ask the agent in any project to build its context, or run `/aie-os:build-context-skill` in Claude Code:
+Install it once as a plugin, then ask the agent in any project to build its context, or run `/aie-os:build-workspace-agent` in Claude Code:
 
 ```text
 # Claude Code
@@ -36,7 +36,7 @@ node <aie-os>/build.js build --persona <persona> --agents <claude,codex> [--lang
 
 `build` picks the persona, the principles and the rules of the selected technologies from `content/`, adds the project's own rules, and writes the context each agent expects. Each persona declares the skills it needs; `build` installs them too. Skills follow the Agent Skills packaging specification at https://agentskills.io/specification. To take newer content, update the plugin or pull the clone, and build again.
 
-**Coding agent instructions:** if you are a coding agent asked to set up, build, or check the AIE OS context of a project, follow the [`build-context-skill`](content/skills/build-context-skill/SKILL.md) skill instead of improvising commands.
+**Coding agent instructions:** if you are a coding agent asked to set up, build, or check the AIE OS context of a project, follow the [`build-workspace-agent`](content/skills/build-workspace-agent/SKILL.md) skill instead of improvising commands.
 
 ## Getting started
 Check [docs/readme.getting-started.md](docs/readme.getting-started.md) for every command, option and exit code.

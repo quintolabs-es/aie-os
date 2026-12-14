@@ -2,11 +2,11 @@
 - Node.js 20 or later. `build.js` uses the standard library only: no install, no compile step.
 - `git`, to clone AIE OS when it is not installed as a plugin.
 
-Coding agents: follow the [`build-context-skill`](../content/skills/build-context-skill/SKILL.md) skill. It runs the commands below and loads the result into the session.
+Coding agents: follow the [`build-workspace-agent`](../content/skills/build-workspace-agent/SKILL.md) skill. It runs the commands below and loads the result into the session.
 
 ### Get AIE OS
 
-As a plugin, once per machine. `<aie-os>` is then the folder the agent installs it in, and `build-context-skill` finds it.
+As a plugin, once per machine. `<aie-os>` is then the folder the agent installs it in, and `build-workspace-agent` finds it.
 
 ```text
 # Claude Code

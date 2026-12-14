@@ -14,7 +14,7 @@
     "engineering-rules",
     "skills"
   ],
-  "skills": "./content/skills/build-context-skill",
+  "skills": "./content/skills/build-workspace-agent",
   "interface": {
     "displayName": "AIE OS",
     "shortDescription": "Build the agent context of a project",

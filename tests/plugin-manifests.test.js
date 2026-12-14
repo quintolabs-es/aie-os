@@ -24,13 +24,13 @@ test("Each plugin manifest names the plugin aie-os, at the package.json version"
 test("Each plugin manifest exposes only the build skill, which exists", () => {
   for (const manifest of pluginManifests) {
     const skills = [readJson(manifest).skills].flat();
-    assert.deepEqual(skills, ["./content/skills/build-context-skill"], manifest);
+    assert.deepEqual(skills, ["./content/skills/build-workspace-agent"], manifest);
     assert.ok(fs.existsSync(path.join(repoRoot, skills[0], "SKILL.md")), manifest);
   }
 });
 
 test("The build skill finds build.js three folders above its SKILL.md", () => {
-  const skillFolder = path.join(repoRoot, "content", "skills", "build-context-skill");
+  const skillFolder = path.join(repoRoot, "content", "skills", "build-workspace-agent");
   assert.ok(fs.existsSync(path.join(skillFolder, "..", "..", "..", "build.js")));
 });
 

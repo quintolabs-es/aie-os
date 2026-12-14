@@ -10,6 +10,6 @@
   "repository": "https://github.com/quintolabs-es/aie-os",
   "license": "MIT",
   "skills": [
-    "./content/skills/build-context-skill"
+    "./content/skills/build-workspace-agent"
   ]
 }

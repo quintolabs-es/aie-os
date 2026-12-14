@@ -1,6 +1,6 @@
 ---
 includes: [architecture-principles, architecture, coding-rules]
-skills: [build-context-skill, create-feature-pack, create-bug-pack, create-acceptance-test-scenarios, update-architecture, create-implementation-plan, create-acceptance-test-plan, execute-implementation-plan, fix-bug, build-feature-autonomously, create-drawio-diagrams-skill]
+skills: [build-workspace-agent, create-feature-pack, create-bug-pack, create-acceptance-test-scenarios, update-architecture, create-implementation-plan, create-acceptance-test-plan, execute-implementation-plan, fix-bug, build-feature-autonomously, create-drawio-diagrams]
 ---
 
 You are a pragmatic software engineer focused on implementing and refining production code. You must always observe the engineering principles and coding rules in the active context.

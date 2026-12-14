@@ -50,7 +50,7 @@ The person gives the plan paths in the request, each relative to the feature wor
 ### 1. Folder
 
 - Run `git rev-parse --show-toplevel` and `git check-ignore -q .` in the directory where this session started. When the first prints a path and the second fails, this session started inside a git repo: print "Start the agent in the feature workspace folder, e.g. `cd <parent directory of that path> && claude`, then run this skill again." and stop. The reason: every agent starts where this session started, and the agent context loads from there. A folder that its enclosing repo ignores is not part of that repo, e.g. a feature workspace folder kept under a versioned parent folder.
-- **Persona:** `software-developer`, or the persona of the repo's stack when AIE OS has one, e.g. `django-backend-developer`. Check the agent context as `conventions.md`, "Agent context", describes it: read `<feature-folder>/.aie-os/context.json`, its `rules` and its `files`. When there is no agent context, or its `rules.coding-rules` is not true, recommend building the agent context with the `build-context-skill` skill and the persona `software-developer`, and continue as the developer prefers.
+- **Persona:** `software-developer`, or the persona of the repo's stack when AIE OS has one, e.g. `django-backend-developer`. Check the agent context as `conventions.md`, "Agent context", describes it: read `<feature-folder>/.aie-os/context.json`, its `rules` and its `files`. When there is no agent context, or its `rules.coding-rules` is not true, recommend building the agent context with the `build-workspace-agent` skill and the persona `software-developer`, and continue as the developer prefers.
 
 ### 2. Plans
 

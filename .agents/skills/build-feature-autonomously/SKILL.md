@@ -76,7 +76,7 @@ Right after the answer of step 1. It asks nothing: a stop here ends the run befo
 
 - Read `.aie-os/context.json` in `<feature-folder>`, as the "Agent context" section of the conventions of any skill of the run describes it, e.g. `<skills>/create-implementation-plan/references/conventions.md`. The run holds one agent context from start to end: a build replaces the skills of the folder, so the run never builds one.
 - It needs `rules.coding-rules` and `rules.architecture`, and a technology selection that covers the code repos and the acceptance tests repo of the feature, as their `DEVELOPMENT.md` or their code shows. The persona `software-developer` with those technologies gives them.
-- When the record is missing, lacks either rule, or lacks a technology of a repo, say that the agent context has to be built first, with the `build-context-skill` skill of AIE OS, the persona `software-developer` and the missing technologies, and stop.
+- When the record is missing, lacks either rule, or lacks a technology of a repo, say that the agent context has to be built first, with the `build-workspace-agent` skill of AIE OS, the persona `software-developer` and the missing technologies, and stop.
 - Check that `<skills>` holds the skill of each step of the range. When one is missing, name it, say that the persona `software-developer` installs it, and stop.
 
 ## Step 3: Take the range

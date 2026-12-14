@@ -21,7 +21,7 @@
   },
   "files": [
     "AGENTS.md",
-    ".agents/skills/build-context-skill/SKILL.md",
+    ".agents/skills/build-workspace-agent/SKILL.md",
     ".agents/skills/create-feature-pack/SKILL.md",
     ".agents/skills/create-feature-pack/agents/openai.yaml",
     ".agents/skills/create-feature-pack/assets/feature.md",
@@ -105,7 +105,7 @@
     ".agents/skills/build-feature-autonomously/agents/openai.yaml",
     ".agents/skills/build-feature-autonomously/references/answering-rule.md",
     ".agents/skills/build-feature-autonomously/references/plan-execution.md",
-    ".agents/skills/create-drawio-diagrams-skill/SKILL.md",
+    ".agents/skills/create-drawio-diagrams/SKILL.md",
     ".aie-os/templates/architecture/adr.md",
     ".aie-os/templates/architecture/c4-l2.drawio"
   ]
