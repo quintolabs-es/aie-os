@@ -133,7 +133,7 @@ Print per repo:
 
 Then print the questions passed to the Product Manager or the architect.
 
-Then print the next step, in a session started in the feature workspace folder: the `execute-implementation-plan` skill, with the path of each plan from the feature workspace folder. The plans of the repos run at the same time, each against the agreed contract.
+Then print the next step, in a session started in the feature workspace folder: the `execute-implementation-plan` skill, with the path of each plan from the feature workspace folder. The plans run one at a time, providers before consumers, each against the agreed contract.
 
 ## Plan subagent
 
@@ -169,7 +169,7 @@ Running the skill again on a feature with approved designs updates them in place
 
 - A revisit needs the feature design, and the BC designs and plans in the clones of this feature workspace folder. When they are gone, say so: planning starts again, and treats the committed code of the feature as completed work.
 - Ask what triggered the revisit: a contract stop, a gap found in execution, a changed feature pack, or a product bug found by an acceptance test.
-- Ask the developer to have the session that executes the plans stop the executors of the repos that change.
+- Ask the developer to have the session that executes the plans stop the executor of a repo that changes, when it runs.
 - Play back what the trigger touches: the feature design, the BC designs and the plans, completed tasks included. The plan's `## Rulings` holds the rulings made so far. Completed tasks keep their number and their evidence. New or changed work goes into tasks that are not complete. A task stopped with a WIP commit gets, as its first step, what to do with the WIP code: keep it, change it or revert it.
 - **A product bug found by an acceptance test:** ask for its `Failing test <k>:` line, with its latest `still fails` line if it has one, from `## Evidence` of the acceptance test plan, and read the code it touches in the repos of the feature. Play back the cause with its evidence, the file and the line, and the repo whose plan takes the fix. A cause outside the code, e.g. the scenario or the local stack, goes back to the developer, and no plan changes.
 - Set `status: draft` and work through steps 4 to 6 for what changes. The plan subagent also gets k, the number of the last complete task (`plan-format.md`, "A revisit"). After an explicit yes, set `status: approved` again. A changed hand-written contract file is committed as `<feature-ref>: contract`.

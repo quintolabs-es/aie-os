@@ -161,7 +161,7 @@ The BC design is ready when every task of the plan can be written without a deci
 | Which new library or dependency? | A `Decisions` line, or the `Constraints` section |
 | Which test proves it, and which command runs it? | A `Run:` and `Expected:` step of the task; the command comes from the `Constraints` section |
 | Which part of the feature pack does it implement, and which decisions does it apply? | The `Implements:` and `Applies:` lines under the task heading |
-| Can the plan run on its own, in parallel with the other repos? | A task of the plan: each task works against the agreed `Contract` section |
+| Can the plan run on its own, without the code of the other repos? | A task of the plan: each task works against the agreed `Contract` section |
 | Is a consumer checked end to end against the real provider? | A task of the plan; when it applies, the last task of the consumer's plan, with a `Decisions` line that says so |
 
 Then check the BC design as a whole, and the plan after it is written:

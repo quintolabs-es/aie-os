@@ -6,7 +6,7 @@ In an agent that cannot start subagents, the developer's session is the executor
 
 ## Session, executor and working directory
 
-- The session is the developer's session, started in the feature workspace folder. It starts one executor per plan, as a subagent, and it alone talks to the developer.
+- The session is the developer's session, started in the feature workspace folder. It starts one executor per plan, as a subagent, one at a time, and it alone talks to the developer.
 - You are the executor of one plan. The dispatch gives you `<repo>`, the repo of the plan, as an absolute path, the plan path relative to `<repo>`, the feature workspace folder, the method and `<scripts>`.
 - You never ask the developer. What needs the developer is your final message to the session: a stop (section "Stops"), a red baseline (section "Baseline") or the hand-over (section "Hand-over").
 - Every agent starts in the feature workspace folder, not in `<repo>`, and the harness resets the shell working directory to it after every command. Reach the repo in each command:
@@ -27,7 +27,7 @@ In an agent that cannot start subagents, the developer's session is the executor
 3. Seed the ledger on a re-run (section "Resume", "No ledger, evidence in the plan").
 4. Record the baseline (section "Baseline").
 5. Read the file of your method, next to this file, `subagent-method.md` or `inline-method.md`, and follow it to its end. When nothing ranks the models the harness offers, the most capable model is the one you run on.
-6. Do the evidence step (section "Evidence") and end with the hand-over (section "Hand-over") as your final message.
+6. Do the evidence step (section "Evidence"), clean up (section "Clean up") and end with the hand-over (section "Hand-over") as your final message.
 
 ## Branch and workspace
 
@@ -62,7 +62,7 @@ Four stops hold, and only these:
 
 Deleting the plan's own workspace at Finish is part of the method, not a stop.
 
-A block of the plan's Global Constraints can name further stops (section "Blocks of the plan"), and the end-to-end check of a consumer stops while its provider's change does not run (section "Parallel plans"). They follow the same procedure.
+A block of the plan's Global Constraints can name further stops (section "Blocks of the plan"), and the end-to-end check of a consumer stops while its provider's change does not run (section "Plans in sequence"). They follow the same procedure.
 
 A change to the contract beyond what the Contract section of the design agrees is a side effect outside the repo, because another repo consumes it. The plan's Global Constraints hold the Contract block with this wording:
 
@@ -84,7 +84,7 @@ The developer decides, in the session. The session writes the decision into the 
 - A `Decision:` line in the plan is the developer's decision, whoever passes it on: read it in the plan and act on it as written. Never write one yourself.
 - A stopped task resumes only on the `Decision:` line under its `Stop:` line. Without one, the stop still holds: end with the hand-over of the stop again.
 - Resume the task as "Resume" says, with a dispatch that names the `Stop:` line, the `Decision:` line and the WIP commit. In the subagent method, resume the implementer that reported the stop when it can still be reached; otherwise dispatch a fresh one.
-- A decision that changes a design or a plan is settled by planning, not in a `Decision:` line. The developer settles a contract stop with the `create-implementation-plan` skill, for the feature ID. That skill updates the feature design, and the designs and plans of the repos that consume the contract. The developer has the session stop the executors of those repos meanwhile. When this skill runs again, the session records that the plan was revisited as the decision, and a new executor resumes at the first task without a complete line.
+- A decision that changes a design or a plan is settled by planning, not in a `Decision:` line. The developer settles a contract stop with the `create-implementation-plan` skill, for the feature ID. That skill updates the feature design, and the designs and plans of the repos that consume the contract. The session does not start the plans of those repos meanwhile. When this skill runs again, the session records that the plan was revisited as the decision, and a new executor resumes at the first task without a complete line.
 
 ## Rulings
 
@@ -144,6 +144,12 @@ When the skill runs again on a plan, one of these cases applies:
 - **A WIP commit.** A task that stopped with a WIP commit resumes from it. The commit stays in the history. BASE is the base of the task's `started` line, which `task-start` prints, not HEAD. The reason: after a WIP commit, HEAD is not the start of the task, so a BASE of HEAD leaves the WIP code out of the review range. When the ledger holds no `started` line for the task, e.g. after the workspace was lost, write one before you run `task-start`, with the parent of the WIP commit, `git -C <repo> rev-parse <wip-commit>^`. The dispatch names the `Stop:` line, the `Decision:` line and the WIP commit. After a revisit, the first step of the task, written by the revisit, says what to do with the WIP code.
 - **The base of the whole-branch review.** In a repo whose default branch has no commits, the base is the start commit, `<feature-ref>: start`, which the baseline makes. In all other repos, it is the merge base with the default branch: `git -C <repo> merge-base <default-branch> HEAD`. The default branch is the one `origin/HEAD` names, `git -C <repo> symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`. When that is unset, e.g. in a repo with no remote, take the branch the feature branch was created from and record the choice as a ruling. A re-run uses the ruling that the plan's `## Rulings` already holds and does not record it again.
 
+## Clean up
+
+Before your final message, a hand-over or a stop, stop what you and your subagents started and is still running: the containers and services that the tests or the local steps of the plan started, with the commands `DEVELOPMENT.md` gives for them, and every background process, e.g. a test watcher or a dev server. Their data stays. The next plan starts on a machine that holds nothing of yours, with its ports free.
+
+Never stop what you did not start, e.g. a local stack that was running before your run. Write what you stopped, and what you could not stop with the command and its result, in one line of the hand-over: `Cleanup: <what was stopped>`, or `Cleanup: nothing left running`.
+
 ## Hand-over
 
 A run ends with the hand-over: your final message. The session prints it for the developer as you wrote it, so write it for the developer. Merge, push and pull request belong to the person: never push, open a pull request or merge, and offer no menu for them.
@@ -160,6 +166,7 @@ Evidence:
 - Task 3: complete (commits c3d4e5f..e5f6a7b, review clean)
 - Task 4: complete (commits e5f6a7b..f00ba47, 1 parked)
 Final review: clean after one fix pass (2 Important fixed)
+Cleanup: stopped the database and message broker containers the tests started
 Rulings I made:
 - Ruling: reject a negative credit limit with 422 — the pack states no rule; the error format of D4 applies — if wrong: one validator and two tests change. Open point for the Product Manager.
 - Task 4: parked — log line on every limit check — Ruling: the log level follows the logging rule of the agent context — if wrong: noise in the logs.
@@ -180,9 +187,9 @@ After a stop, the first line starts with `Stopped at Task <n>:` instead of `Done
 
 What a block of the plan asks the hand-over to list gets a line of its own after `Deferred minors:`, named as the block names it.
 
-## Parallel plans
+## Plans in sequence
 
-- The session runs the plans of several repos at the same time, one executor per plan.
+- The session runs the plans of several repos one at a time, one executor per plan, providers before consumers. While you run, no other executor runs: the machine, its ports and its local services are yours, and a consumer's plan runs on the provider's change already built.
 - Each executor writes in its own repo only.
 - The feature workspace folder, the files of the agent context and the other repos are reading material.
 - The agent context does not change while executors run: it is built again before or after a run, never during one.

@@ -1,6 +1,6 @@
 ---
 name: execute-implementation-plan
-description: Executes the approved plans of a feature from the feature workspace folder, the implementation plans of its code repos in parallel, or the acceptance test plan of the acceptance tests repo. Starts one executor subagent per plan, which runs the plan with a fresh subagent and a fresh reviewer per task, or inline with one final reviewer, under the execution rules; an agent that cannot start subagents runs each plan inline in the session. An executor rules on gaps and records each ruling in the ledger and the plan; it stops only at the four stops, an irreversible action, a security-sensitive action, a side effect outside the repo, or a broken plan, and at a stop the plan itself names. A contract change counts as a side effect outside the repo. The session shows each stop to the developer and sends the decision back to the same executor. Use when a developer takes approved plans into execution, or resumes them.
+description: Executes the approved plans of a feature from the feature workspace folder, the implementation plans of its code repos one at a time, providers before consumers, or the acceptance test plan of the acceptance tests repo. Starts one executor subagent per plan, the next once the one before has ended, which runs the plan with a fresh subagent and a fresh reviewer per task, or inline with one final reviewer, under the execution rules; an agent that cannot start subagents runs each plan inline in the session. An executor rules on gaps and records each ruling in the ledger and the plan; it stops only at the four stops, an irreversible action, a security-sensitive action, a side effect outside the repo, or a broken plan, and at a stop the plan itself names. A contract change counts as a side effect outside the repo. The session shows each stop to the developer and sends the decision back to the same executor. Use when a developer takes approved plans into execution, or resumes them.
 ---
 
 # Execute implementation plan
@@ -13,7 +13,7 @@ You run approved plans of one feature from the feature workspace folder: the imp
 - **An executor** is a subagent that runs one plan in its repo, under `execution-rules.md` and one method. In the subagent method it starts a fresh implementer and a fresh reviewer per task, as its own subagents. It makes rulings, not stalls: it decides every gap against the design of the plan and stops only at the stops of `execution-rules.md`.
 - **The developer** decides at a stop, in this session.
 
-Plans of different repos run at the same time. An executor commits the code locally on the plan's branch, never the design or the plan. Nothing pushes, opens a pull request or merges.
+Plans run one at a time, in the merge order of the feature design: one executor runs at a time, so the machine, its ports and its local services are that executor's alone. An executor commits the code locally on the plan's branch, never the design or the plan. Nothing pushes, opens a pull request or merges.
 
 An agent that cannot start subagents runs the plans as "Without subagents" says.
 
@@ -95,13 +95,17 @@ When `<method>` is missing, ask with the agent's question tool (AskUserQuestion 
 
 Without subagents, skip this step: the method is `inline`, as "Without subagents" says.
 
-### 6. Start the executors
+### 6. Start the executors, one at a time
 
-Read `<skill>/references/executor-prompt.md` and start one executor per plan with it: each as a background subagent, all in one message, so that they run at the same time. Keep the agent ID of each executor with its plan: step 7 sends a decision to it.
+**The order.** Providers run before their consumers. Read the Contract section of the feature design, `<feature-folder>/<feature-id>-feature.md`: each provider block names the repos that consume it (`Consumed by:`) and the merge order (`Merge order:`). Put each plan of a provider before the plans of its consumers, as the merge order gives them. A plan that the feature design does not order keeps the order of the arguments, or of the list in step 2. Without a feature design, take the order of the arguments, or of the list. Print the order, one line per plan, `<n>. <repo name>`.
 
-Print one line per plan, `<repo name>: started, <number of tasks> tasks, <method>`, and end your turn. The result of each executor arrives on its own: do not wait in a loop, and do not poll.
+**One executor at a time.** Read `<skill>/references/executor-prompt.md` and start the executor of the first plan with it, as a background subagent. Keep the agent ID of each executor with its plan: step 7 sends a decision to it. Start the next plan only when no executor runs: once the one before has returned, whatever its final message (step 7). Never start two executors at once.
 
-While the executors run:
+**The next plan.** A stopped plan whose decision is in resumes first (step 7, item 5). Otherwise the next queued plan of the order starts, skipping a plan that waits: a plan waits while a plan of its provider in this run has not handed over `Done:`. A plan that waits starts once its provider is done.
+
+Print `<repo name>: started, <number of tasks> tasks, <method>` for the plan that starts, and `<repo name>: queued (<n> of <total>)` for each other, and end your turn. The result of the executor arrives on its own: do not wait in a loop, and do not poll.
+
+While an executor runs:
 
 - A permission prompt of an executor or of one of its subagents shows in this session, with the name of the agent. The developer answers it here.
 - When the developer asks where a plan stands, read its ledger and answer from its `Task <n>: complete` lines and the number of tasks.
@@ -113,15 +117,17 @@ The final message of an executor is one of these.
 
 A hand-over is printed in a `text` code block, character for character: every line, in its order, with its `Ruling:` and `Task <n>:` prefixes. Do not summarize it, rephrase it or change who speaks in it. What you add goes after the block.
 
+Whatever the final message, once it is handled as below, start the next plan, as step 6, "The next plan", says. A stop does not hold the run: the next plan starts while the developer decides.
+
 **A hand-over that starts with `Done:`.** Print it.
 
 **A hand-over that starts with `Stopped`.** The plan needs the developer:
 
 1. Print the hand-over.
-2. Read the stop from the plan, not from the message: the last `Stop:` line of its rulings. Show it word for word and ask the developer for the decision. When the rulings hold no `Stop:` line without a `Decision:` line, the executor stopped for a reason of its own, e.g. a permission that was refused: say what it needs and write nothing in the plan. Once that is settled, tell the same executor to resume, or start a new one.
-3. A decision that changes a design or a plan, e.g. a change to the contract, is settled by planning, not here: the hand-over's `Next:` line names where. Write no `Decision:` line and send the executor nothing: the plan ends for this run, and step 3 asks for the decision when the skill runs on it again. At a contract stop, also name the plans still running and ask which executors to stop: a repo that consumes the contract builds against one that will change.
+2. Read the stop from the plan, not from the message: the last `Stop:` line of its rulings. Show it word for word and ask the developer for the decision. When the rulings hold no `Stop:` line without a `Decision:` line, the executor stopped for a reason of its own, e.g. a permission that was refused: say what it needs and write nothing in the plan. Once that is settled, tell the same executor to resume, once no other executor runs, or start a new one.
+3. A decision that changes a design or a plan, e.g. a change to the contract, is settled by planning, not here: the hand-over's `Next:` line names where. Write no `Decision:` line and send the executor nothing: the plan ends for this run, and step 3 asks for the decision when the skill runs on it again. The plans that consume its contract wait, and do not start in this run: they would build against a contract that will change.
 4. Any other decision goes into the plan's `## Rulings`, directly under the stop line, in the developer's words, with the prefix of the stop line: `- Task <n>: Decision: <the developer's words>`, e.g. `- Task 4: Decision: yes, drop the column, the data is already migrated`. A red baseline reads `- Baseline: Decision: <the developer's words>`. When the answer does not decide the stop, ask again instead of guessing.
-5. Then send the executor that returned the stop a message, by its agent ID: "The developer decided: `<the Decision line>`. It is under your `Stop:` line in `## Rulings` of `<plan file>`. Resume the plan." When that executor can no longer be reached, e.g. after this session restarted, start a new one as in step 6: it resumes from the ledger and the plan.
+5. Then send the executor that returned the stop a message, by its agent ID: "The developer decided: `<the Decision line>`. It is under your `Stop:` line in `## Rulings` of `<plan file>`. Resume the plan." When another executor runs at that moment, send it once that one has returned, before any queued plan starts. When that executor can no longer be reached, e.g. after this session restarted, start a new one as in step 6: it resumes from the ledger and the plan.
 
 **`Cannot run: ...`** The executor has no tool that starts a subagent. Print "This agent does not let a subagent start its own subagents. Run the plan with `inline`." and end the run of that plan.
 
@@ -129,7 +135,7 @@ A hand-over is printed in a `text` code block, character for character: every li
 
 ### 8. End
 
-When every executor has returned and no stop waits for a decision, print one line per plan: `<repo name>: done`, or `<repo name>: stopped at Task <n>`. The hand-over of each plan holds its next step, e.g. the person pushes the branch and opens the PR.
+When every plan of the order has ended or waits, and no stop waits for a decision, print one line per plan, in the order: `<repo name>: done`, `<repo name>: stopped at Task <n>`, or `<repo name>: not run, waits for <provider repo name>`. The hand-over of each plan holds its next step, e.g. the person pushes the branch and opens the PR.
 
 A plan's progress is its tasks with a `Task <n>: complete` line, each counted once, out of the tasks of the plan: in the ledger while it exists, else in the plan's `## Evidence`, since a finished run deletes its ledger. `grep -oE '^(- )?Task [0-9]+: complete' <file> | sort -u | wc -l` counts them.
 
@@ -138,8 +144,8 @@ A plan's progress is its tasks with a `Task <n>: complete` line, each counted on
 An agent that cannot start subagents has no executors. This session is then the executor of each plan, in turn:
 
 - Steps 1 to 4 hold as written. The method is `inline`: the subagent method needs subagents. Say so when the run starts.
-- Run the plans one at a time, in the order the developer chose, providers before consumers when the feature design names the order. For each, read `<skill>/references/execution-rules.md` and `<skill>/references/inline-method.md` and follow them as the executor, with `<skill>/scripts` as `<scripts>` and `<skill>/references/conventions.md` as the conventions. The final review is the self-review that inline-method.md, "Without a subagent tool", describes.
-- At a stop, end the plan's run as execution-rules.md, "Stops", says, then act as step 7 says for a hand-over that starts with `Stopped`: print it, ask the developer, write the `Decision:` line and resume the plan yourself. A decision that planning settles ends the plan for this run.
+- Run the plans one at a time, in the order of step 6, "The order". For each, read `<skill>/references/execution-rules.md` and `<skill>/references/inline-method.md` and follow them as the executor, with `<skill>/scripts` as `<scripts>` and `<skill>/references/conventions.md` as the conventions. The final review is the self-review that inline-method.md, "Without a subagent tool", describes.
+- At a stop, end the plan's run as execution-rules.md, "Stops", says, then act as step 7 says for a hand-over that starts with `Stopped`: print it, ask the developer, write the `Decision:` line and resume the plan yourself. A decision that planning settles ends the plan for this run, and the plans that consume its contract wait, as step 7 says.
 - Print each hand-over as step 7 says, then take the next plan. End as step 8 says.
 
 ## Resume
