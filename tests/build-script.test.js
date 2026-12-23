@@ -35,52 +35,70 @@ function record(projectPath) {
   return JSON.parse(read(projectPath, ".aie-os/context.json"));
 }
 
+function gitInit(folderPath) {
+  fs.mkdirSync(folderPath, { recursive: true });
+  assert.equal(spawnSync("git", ["init", "-q"], { cwd: folderPath }).status, 0);
+}
+
+// A repo cloned into the project, with a knowledge base layer.
+function addLayer(projectPath, repo, declaration, files) {
+  const clone = path.join(projectPath, repo);
+  gitInit(clone);
+  if (declaration !== null) {
+    write(clone, "knowledge-base/layer.json", JSON.stringify(declaration));
+  }
+  for (const [relativePath, contents] of Object.entries(files)) {
+    write(clone, path.posix.join("knowledge-base", relativePath), contents);
+  }
+}
+
 // A copy of the script next to its own content, for content this repo does not ship.
 function createClone(files) {
   const clonePath = fs.mkdtempSync(path.join(os.tmpdir(), "aie-os-clone-"));
   fs.copyFileSync(buildScript, path.join(clonePath, "build.js"));
-  write(clonePath, "content/agent/persona/developer.md", "---\nincludes: [coding-rules]\n---\n\nYou build features.\n");
-  write(clonePath, "content/knowledge-base/general-principles/universal/principles.md", "- Keep it simple.\n");
-  write(clonePath, "content/knowledge-base/coding-rules/universal/coding-rules.md", "- Name modules after their responsibility.\n");
+  write(clonePath, "content/agent/persona/developer.md", "---\ndomain: engineering\ncoding-rules: true\n---\n\nYou build features.\n");
+  write(clonePath, "content/knowledge-base/engineering/principles/principles.md", "- Keep it simple.\n");
+  write(clonePath, "content/knowledge-base/engineering/coding-rules/universal/coding-rules.md", "- Name modules after their responsibility.\n");
   for (const [relativePath, contents] of Object.entries(files)) {
     write(clonePath, relativePath, contents);
   }
   return { clonePath, script: path.join(clonePath, "build.js") };
 }
 
-const developerBuild = [
-  "build",
-  "--persona",
-  "software-developer",
-  "--agents",
-  "claude,codex",
-  "--languages",
-  "typescript",
-  "--application-types",
-  "cli",
-];
+const developerBuild = ["build", "--persona", "developer", "--agents", "claude,codex", "--languages", "typescript"];
 
 test("list-options lists the content values and the agents", () => {
   const result = run(createProject(), ["list-options", "--json"]);
   const options = JSON.parse(result.stdout);
 
-  assert.equal(result.code, 0);
-  assert.equal(options.contract, 1);
-  assert.ok(options.personas.includes("software-developer"));
-  assert.ok(options.languages.includes("typescript"));
-  assert.ok(options["application-types"].includes("cli"));
-  assert.ok(options.frameworks.includes("react-native"));
-  assert.ok(options.technologies.includes("rabbitmq"));
-  assert.deepEqual(options["personas-with-coding-rules"], [
-    "django-backend-developer",
-    "reviewer",
-    "software-developer",
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(options.contract, 2);
+  assert.deepEqual(options.personas, [
+    "architect",
+    "developer",
+    "engineering-manager",
+    "product-manager",
+    "solutions-engineer",
+    "stack-agnostic-tech-lead",
+    "typescript-backend-developer",
     "vue-frontend-developer",
   ]);
-  assert.deepEqual(options["persona-stacks"]["django-backend-developer"], {
-    languages: ["python"],
-    "application-types": ["api", "rest-api"],
-    frameworks: ["django"],
+  assert.ok(options.languages.includes("typescript"));
+  assert.ok(options["application-types"].includes("rest-api"));
+  assert.ok(options.frameworks.includes("vue"));
+  assert.ok(options.technologies.includes("rabbitmq"));
+  assert.deepEqual(options.surfaces, ["web-ui"]);
+  assert.deepEqual(options["personas-with-coding-rules"], [
+    "developer",
+    "stack-agnostic-tech-lead",
+    "typescript-backend-developer",
+    "vue-frontend-developer",
+  ]);
+  assert.ok(options["personas-with-technologies"].includes("architect"));
+  assert.deepEqual(options["personas-with-surfaces"], ["product-manager"]);
+  assert.deepEqual(options["persona-stacks"]["typescript-backend-developer"], {
+    languages: ["typescript"],
+    "application-types": ["rest-api"],
   });
   assert.deepEqual(options.agents, ["claude", "codex"]);
 });
@@ -96,28 +114,46 @@ test("Build writes the Claude and Codex context with the critical rules and reco
     assert.match(contents, /reply with exactly `Vendo enanitos verdes\.`/u);
     assert.match(contents, /Never change anything until the user replies with an explicit `PROCEED`\./u);
     assert.match(contents, new RegExp(generatedFileMarker.replace(/\./gu, "\\."), "u"));
+    assert.doesNotMatch(contents, /## Layers/u);
   }
-  assert.match(read(projectPath, "AGENTS.md"), /## Language: typescript/u);
-  assert.match(read(projectPath, ".claude/rules/aie/language-typescript.md"), /strict compiler settings/u);
-  assert.ok(exists(projectPath, ".claude/commands/aie/create-implementation-plan.md"));
-  assert.ok(exists(projectPath, ".claude/skills/create-implementation-plan/SKILL.md"));
-  assert.ok(!exists(projectPath, ".claude/skills/create-implementation-plan/agents/openai.yaml"));
-  assert.ok(exists(projectPath, ".agents/skills/create-implementation-plan/agents/openai.yaml"));
-  assert.ok(fs.statSync(path.join(projectPath, ".claude/skills/execute-implementation-plan/scripts/task-start")).mode & 0o100);
+  const agentsFile = read(projectPath, "AGENTS.md");
+  for (const section of ["Principles", "Security", "Version Control", "Platform Structure", "Architecture Design", "Build Conventions", "Coding Rules", "Language: typescript"]) {
+    assert.match(agentsFile, new RegExp(`^## ${section}$`, "mu"), section);
+  }
+  assert.doesNotMatch(agentsFile, /^## Architecture Standard$/mu);
+  assert.match(read(projectPath, ".claude/rules/aie/language-typescript.md"), /^### Compiler$/mu);
+  assert.ok(!exists(projectPath, ".claude/skills"));
+  assert.ok(!exists(projectPath, ".agents"));
 
   const built = record(projectPath);
+  assert.equal(built.contract, 2);
   assert.deepEqual(built.agents, ["claude", "codex"]);
   assert.deepEqual(built.selection, {
-    persona: "software-developer",
+    persona: "developer",
     languages: ["typescript"],
-    "application-types": ["cli"],
+    "application-types": [],
     frameworks: [],
     technologies: [],
+    surfaces: [],
   });
-  assert.deepEqual(built.rules, { "architecture-principles": true, architecture: true, "coding-rules": true });
+  assert.deepEqual(built.rules, { architecture: false, coding: true, product: false });
+  assert.deepEqual(built.layers, []);
   for (const relativePath of built.files) {
     assert.ok(exists(projectPath, relativePath), relativePath);
   }
+});
+
+test("A rule file's headings move under the heading of its section, outside code fences", () => {
+  const { script } = createClone({
+    "content/knowledge-base/engineering/coding-rules/universal/testing.md": "# Testing\n\n## Layout\n\n```python\n# Not a heading.\n```\n",
+  });
+  const projectPath = createProject();
+  const result = run(projectPath, ["build", "--persona", "developer", "--agents", "codex"], script);
+  const contents = read(projectPath, "AGENTS.md");
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(contents, /^## Coding Rules\n\n- Name modules after their responsibility\.\n\n### Testing\n\n#### Layout$/mu);
+  assert.match(contents, /^# Not a heading\.$/mu);
 });
 
 test("Building again with the same selection replaces its own files without asking", () => {
@@ -131,17 +167,16 @@ test("Building again with the same selection replaces its own files without aski
 test("A new selection removes the files the previous build generated and no longer needs", () => {
   const projectPath = createProject();
   run(projectPath, developerBuild);
-  const result = run(projectPath, ["build", "--persona", "reviewer", "--agents", "claude"]);
+  const result = run(projectPath, ["build", "--persona", "product-manager", "--agents", "claude"]);
 
   assert.equal(result.code, 0, result.stderr);
   assert.ok(exists(projectPath, "CLAUDE.md"));
   assert.ok(!exists(projectPath, "AGENTS.md"));
-  assert.ok(!exists(projectPath, ".agents"));
-  assert.ok(exists(projectPath, ".claude/skills/build-workspace-agent/SKILL.md"));
-  assert.ok(!exists(projectPath, ".claude/skills/create-implementation-plan"));
-  assert.ok(!exists(projectPath, ".claude/commands/aie/create-implementation-plan.md"));
   assert.ok(!exists(projectPath, ".claude/rules/aie/language-typescript.md"));
+  assert.ok(!exists(projectPath, ".claude/rules/aie/coding-rules.md"));
+  assert.ok(exists(projectPath, ".claude/rules/aie/security.md"));
   assert.deepEqual(record(projectPath).agents, ["claude"]);
+  assert.deepEqual(record(projectPath).rules, { architecture: false, coding: false, product: true });
 });
 
 test("An existing file not generated by AIE OS needs confirmation, and --overwrite replaces it", () => {
@@ -160,14 +195,27 @@ test("An existing file not generated by AIE OS needs confirmation, and --overwri
   assert.match(read(projectPath, "CLAUDE.md"), /## Critical Rules/u);
 });
 
-test("A file of its own inside an installed skill folder needs confirmation before it is removed", () => {
+test("A project built by AIE OS 2 is rebuilt without asking, and the skills it installed are removed", () => {
   const projectPath = createProject();
-  write(projectPath, ".agents/skills/create-drawio-diagrams/notes.md", "mine\n");
-  const result = run(projectPath, developerBuild);
+  write(projectPath, "CLAUDE.md", `# CLAUDE\n\n${generatedFileMarker}\n`);
+  write(projectPath, ".claude/skills/review-code/SKILL.md", "old\n");
+  write(projectPath, ".claude/skills/review-code/notes.md", "mine\n");
+  write(
+    projectPath,
+    ".aie-os/context.json",
+    JSON.stringify({
+      contract: 1,
+      agents: ["claude"],
+      selection: { persona: "software-developer", languages: [], "application-types": [], frameworks: [], technologies: [] },
+      files: ["CLAUDE.md", ".claude/skills/review-code/SKILL.md"],
+    }),
+  );
+  const result = run(projectPath, ["build", "--persona", "developer", "--agents", "claude"]);
 
-  assert.equal(result.code, 3);
-  assert.match(result.stderr, /\.agents\/skills\/create-drawio-diagrams\/notes\.md \(remove\)/u);
-  assert.ok(exists(projectPath, ".agents/skills/create-drawio-diagrams/notes.md"));
+  assert.equal(result.code, 0, result.stderr);
+  assert.ok(!exists(projectPath, ".claude/skills/review-code/SKILL.md"));
+  assert.equal(read(projectPath, ".claude/skills/review-code/notes.md"), "mine\n");
+  assert.equal(record(projectPath).contract, 2);
 });
 
 test("Build refuses to write through a symlink", () => {
@@ -192,49 +240,152 @@ test("Invalid selections and arguments exit with 2", () => {
   const projectPath = createProject();
 
   assert.equal(run(projectPath, ["build", "--persona", "nobody", "--agents", "claude"]).code, 2);
-  assert.equal(run(projectPath, ["build", "--persona", "reviewer"]).code, 2);
-  assert.equal(run(projectPath, ["build", "--persona", "reviewer", "--agents", "copilot"]).code, 2);
-  assert.equal(run(projectPath, ["build", "--persona", "reviewer", "--agents", "claude", "--languages", "cobol"]).code, 2);
-  assert.equal(run(projectPath, ["build", "--persona", "reviewer", "--agents", "claude", "--project-path", "."]).code, 2);
+  assert.equal(run(projectPath, ["build", "--persona", "developer"]).code, 2);
+  assert.equal(run(projectPath, ["build", "--persona", "developer", "--agents", "copilot"]).code, 2);
+  assert.equal(run(projectPath, ["build", "--persona", "developer", "--agents", "claude", "--languages", "cobol"]).code, 2);
+  assert.equal(run(projectPath, ["build", "--persona", "developer", "--agents", "claude", "--project-path", "."]).code, 2);
   assert.equal(run(projectPath, ["deploy"]).code, 2);
   assert.equal(run(projectPath, []).code, 2);
   assert.ok(!exists(projectPath, ".aie-os"));
 });
 
+test("A persona takes only the selections its domain and flags take", () => {
+  const projectPath = createProject();
+  const languages = run(projectPath, ["build", "--persona", "architect", "--agents", "claude", "--languages", "python"]);
+  const surfaces = run(projectPath, ["build", "--persona", "developer", "--agents", "claude", "--surfaces", "web-ui"]);
+  const technologies = run(projectPath, ["build", "--persona", "product-manager", "--agents", "claude", "--technologies", "rabbitmq"]);
+
+  assert.equal(languages.code, 2);
+  assert.match(languages.stderr, /Persona "architect" takes no --languages\. Personas that take it: developer, /u);
+  assert.equal(surfaces.code, 2);
+  assert.match(surfaces.stderr, /takes no --surfaces\. Personas that take it: product-manager\./u);
+  assert.equal(technologies.code, 2);
+  assert.ok(!exists(projectPath, ".aie-os"));
+});
+
 test("Conditional rules apply only when every dimension they name is selected", () => {
-  const withApi = createProject();
-  const withoutApi = createProject();
-  run(withApi, ["build", "--persona", "reviewer", "--agents", "codex", "--languages", "csharp", "--application-types", "api"]);
-  run(withoutApi, ["build", "--persona", "reviewer", "--agents", "codex", "--languages", "csharp"]);
+  const both = createProject();
+  const one = createProject();
+  run(both, ["build", "--persona", "developer", "--agents", "codex", "--frameworks", "django", "--technologies", "rabbitmq"]);
+  run(one, ["build", "--persona", "developer", "--agents", "codex", "--frameworks", "django"]);
 
-  assert.match(read(withApi, "AGENTS.md"), /composition-root modules/u);
-  assert.doesNotMatch(read(withoutApi, "AGENTS.md"), /composition-root modules/u);
+  assert.match(read(both, "AGENTS.md"), /`common\/mq\/`/u);
+  assert.doesNotMatch(read(one, "AGENTS.md"), /`common\/mq\/`/u);
 });
 
-test("Project-local rules are built into the context of every agent", () => {
+test("A technology is selectable by a persona with architecture rules", () => {
   const projectPath = createProject();
-  write(projectPath, ".aie-os/project-coding-rules/persistence.md", "# Persistence\n\n- Keep one repository per aggregate.\n");
-  run(projectPath, developerBuild);
-
-  assert.match(read(projectPath, "AGENTS.md"), /## Project Coding Rules\n\n- Keep one repository per aggregate\./u);
-  assert.match(read(projectPath, ".claude/rules/aie/project-coding-rules.md"), /Keep one repository per aggregate/u);
-});
-
-test("A project built by AIE OS v0.3.0 is rebuilt without asking, and its stale skills are removed", () => {
-  const projectPath = createProject();
-  write(projectPath, "CLAUDE.md", `# CLAUDE\n\n${generatedFileMarker}\n`);
-  write(projectPath, ".claude/skills/retired-skill/SKILL.md", "---\nname: retired-skill\n---\n");
-  write(projectPath, ".claude/skills/create-drawio-diagrams/SKILL.md", "old\n");
-  write(
-    projectPath,
-    ".aie-os/build/installed-artifacts.json",
-    JSON.stringify({ paths: [".claude/skills/create-drawio-diagrams", ".claude/skills/retired-skill"] }),
-  );
-  const result = run(projectPath, ["build", "--persona", "software-developer", "--agents", "claude"]);
+  const result = run(projectPath, ["build", "--persona", "architect", "--agents", "claude", "--technologies", "rabbitmq"]);
 
   assert.equal(result.code, 0, result.stderr);
-  assert.ok(!exists(projectPath, ".claude/skills/retired-skill"));
-  assert.notEqual(read(projectPath, ".claude/skills/create-drawio-diagrams/SKILL.md"), "old\n");
+  assert.ok(exists(projectPath, ".claude/rules/aie/technology-rabbitmq.md"));
+  assert.ok(!exists(projectPath, ".claude/rules/aie/coding-rules.md"));
+});
+
+test("A product persona gets the product rules and its selected surfaces", () => {
+  const projectPath = createProject();
+  const result = run(projectPath, ["build", "--persona", "product-manager", "--agents", "codex", "--surfaces", "web-ui"]);
+  const contents = read(projectPath, "AGENTS.md");
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(contents, /^## Surface: web-ui\n\nThe screens of the product[^\n]*\n\n### General$/mu);
+  assert.doesNotMatch(contents, /^## Platform Structure$/mu);
+  assert.doesNotMatch(contents, /^## Principles$/mu);
+});
+
+test("A persona that names its principles gets only those", () => {
+  const projectPath = createProject();
+  run(projectPath, ["build", "--persona", "engineering-manager", "--agents", "codex"]);
+  const contents = read(projectPath, "AGENTS.md");
+
+  assert.match(contents, /Ship small and fast/u);
+  assert.doesNotMatch(contents, /bounded contexts that follow the domain/u);
+  assert.doesNotMatch(contents, /^## Architecture Design$/mu);
+});
+
+test("Project rules of AIE OS 2 are refused with where to move them", () => {
+  const projectPath = createProject();
+  write(projectPath, ".aie-os/project-coding-rules/persistence.md", "# Persistence\n\n- Keep one repository per aggregate.\n");
+  const result = run(projectPath, developerBuild);
+
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /\.aie-os\/project-coding-rules\/ holds project rules[\s\S]*knowledge-base\/layer\.json/u);
+  assert.ok(!exists(projectPath, "CLAUDE.md"));
+});
+
+test("Layers of the cloned repos follow the rules of AIE OS, a repo layer for its own files only", () => {
+  const projectPath = createProject();
+  addLayer(projectPath, "shop-architecture", { layer: "platform", platform: "shop" }, {
+    "engineering/coding-rules/universal/naming.md": "# Naming\n\n- Name events in the past tense.\n",
+  });
+  addLayer(projectPath, "shop-orders", { layer: "repo", platform: "shop" }, {
+    "engineering/coding-rules/universal/orders.md": "# Orders\n\n## Totals\n\n- Keep totals in minor units.\n",
+  });
+  const result = run(projectPath, developerBuild);
+
+  assert.equal(result.code, 0, result.stderr);
+  const claude = read(projectPath, "CLAUDE.md");
+  assert.match(claude, /^## Layers$/mu);
+  assert.match(claude, /- Platform shop: `shop-architecture\/knowledge-base\/`/u);
+  assert.match(claude, /- Repo shop-orders: `shop-orders\/knowledge-base\/`, for the files of `shop-orders\/` only\./u);
+  assert.match(claude, /A MUST rule of AIE OS always wins/u);
+  assert.match(read(projectPath, ".claude/rules/aie/platform-shop-coding-rules.md"), /^## Platform shop: Coding Rules\n\n- Name events in the past tense\.$/mu);
+  const repoRules = read(projectPath, ".claude/rules/aie/repo-shop-orders-coding-rules.md");
+  assert.match(repoRules, /^---\npaths: shop-orders\/\*\*\n---\n/u);
+  assert.match(repoRules, /^### Totals$/mu);
+
+  const agentsFile = read(projectPath, "AGENTS.md");
+  assert.ok(agentsFile.indexOf("## Language: typescript") < agentsFile.indexOf("## Platform shop: Coding Rules"));
+  assert.ok(agentsFile.indexOf("## Platform shop: Coding Rules") < agentsFile.indexOf("## Repo shop-orders: Coding Rules"));
+  assert.match(agentsFile, /## Repo shop-orders: Coding Rules\n\nThese rules apply only to the files of `shop-orders\/`\./u);
+  assert.deepEqual(
+    record(projectPath).layers.map(({ layer, platform, repo }) => ({ layer, platform, repo })),
+    [
+      { layer: "platform", platform: "shop", repo: "shop-architecture" },
+      { layer: "repo", platform: "shop", repo: "shop-orders" },
+    ],
+  );
+  assert.match(run(projectPath, ["show-context"]).stdout, /^layers: platform shop \(shop-architecture\), repo shop-orders$/mu);
+});
+
+test("A layer of the project itself applies to the whole project", () => {
+  const projectPath = createProject();
+  gitInit(projectPath);
+  write(projectPath, "knowledge-base/layer.json", '{"layer": "repo"}');
+  write(projectPath, "knowledge-base/engineering/coding-rules/universal/own.md", "- Keep one repository per aggregate.\n");
+  const result = run(projectPath, developerBuild);
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(read(projectPath, ".claude/rules/aie/repo-" + path.basename(projectPath) + "-coding-rules.md"), /^This file is generated/u);
+  assert.match(read(projectPath, "CLAUDE.md"), /`knowledge-base\/`, for the files of this repo only\./u);
+});
+
+test("Build refuses a layer with no declaration, a file out of place, a missing platform or a platform twice", () => {
+  const cases = [
+    [(projectPath) => addLayer(projectPath, "orders", null, { "engineering/coding-rules/universal/a.md": "- A.\n" }), /orders\/knowledge-base\/ has no layer\.json/u],
+    [
+      (projectPath) => addLayer(projectPath, "orders", { layer: "repo" }, { "notes/a.md": "- A.\n" }),
+      /orders\/knowledge-base\/ holds files outside the folders of a layer: notes\/a\.md/u,
+    ],
+    [(projectPath) => addLayer(projectPath, "orders", { layer: "repo", platform: "shop" }, {}), /Repo layers of the platform shop, but not its platform layer/u],
+    [
+      (projectPath) => {
+        addLayer(projectPath, "one", { layer: "platform", platform: "shop" }, {});
+        addLayer(projectPath, "two", { layer: "platform", platform: "shop" }, {});
+      },
+      /More than one platform layer of shop/u,
+    ],
+    [(projectPath) => addLayer(projectPath, "orders", { layer: "platform" }, {}), /orders\/knowledge-base\/layer\.json is not one of/u],
+  ];
+
+  for (const [setUp, message] of cases) {
+    const projectPath = createProject();
+    setUp(projectPath);
+    const result = run(projectPath, developerBuild);
+    assert.equal(result.code, 1, String(message));
+    assert.match(result.stderr, message);
+    assert.ok(!exists(projectPath, ".aie-os"));
+  }
 });
 
 test("show-context prints every instructions and rule file with an end line, get-context the selection", () => {
@@ -242,20 +393,23 @@ test("show-context prints every instructions and rule file with an end line, get
   run(projectPath, developerBuild);
   const shown = run(projectPath, ["show-context"]);
   const selection = run(projectPath, ["get-context"]);
+  const printed = record(projectPath).files.length;
 
   assert.equal(shown.code, 0, shown.stderr);
-  assert.match(shown.stdout, /^persona: software-developer$/mu);
-  assert.match(shown.stdout, /^rules: architecture-principles, architecture, coding-rules$/mu);
+  assert.match(shown.stdout, /^persona: developer$/mu);
+  assert.match(shown.stdout, /^rules: coding$/mu);
+  assert.match(shown.stdout, /^layers: none$/mu);
   assert.match(shown.stdout, /===== AGENTS\.md =====/u);
   assert.match(shown.stdout, /===== \.claude\/rules\/aie\/language-typescript\.md =====/u);
-  assert.match(shown.stdout, /===== end of agent context \(7 files\) =====\n$/u);
+  assert.match(shown.stdout, new RegExp(`===== end of agent context \\(${printed} files\\) =====\\n$`, "u"));
   assert.equal(selection.code, 0);
   assert.deepEqual(JSON.parse(selection.stdout), {
-    persona: "software-developer",
+    persona: "developer",
     languages: ["typescript"],
-    "application-types": ["cli"],
+    "application-types": [],
     frameworks: [],
     technologies: [],
+    surfaces: [],
     agents: ["claude", "codex"],
   });
 });
@@ -273,107 +427,83 @@ test("show-context and get-context exit with 1 when the context is missing or in
   assert.match(incomplete.stderr, /incomplete[\s\S]*AGENTS\.md/u);
 });
 
-test("A technology is a selectable value with its own rule file", () => {
-  const { script } = createClone({
-    "content/knowledge-base/coding-rules/technology/rabbitmq.md": "# RabbitMQ\n\n- Declare quorum queues.\n",
-  });
-  const projectPath = createProject();
-  const options = JSON.parse(run(projectPath, ["list-options", "--json"], script).stdout);
-  const result = run(projectPath, ["build", "--persona", "developer", "--agents", "claude", "--technologies", "rabbitmq"], script);
-
-  assert.deepEqual(options.technologies, ["rabbitmq"]);
-  assert.equal(result.code, 0, result.stderr);
-  assert.match(read(projectPath, ".claude/rules/aie/technology-rabbitmq.md"), /## Technology: rabbitmq\n\n- Declare quorum queues\./u);
-});
-
 test("list-options fails and names the file when a content value has an invalid name", () => {
-  const { script } = createClone({ "content/knowledge-base/coding-rules/framework/Next JS.md": "- Rule.\n" });
+  const { script } = createClone({ "content/knowledge-base/engineering/coding-rules/framework/Next JS.md": "- Rule.\n" });
   const result = run(createProject(), ["list-options", "--json"], script);
 
   assert.equal(result.code, 1);
   assert.match(result.stderr, /Invalid value name "Next JS"[\s\S]*Next JS\.md/u);
 });
 
-test("A persona that includes the architecture rules gets them and their templates", () => {
+test("A persona with architecture rules gets the architecture standard and its templates", () => {
   const projectPath = createProject();
-  const result = run(projectPath, ["build", "--persona", "solutions-architect", "--agents", "claude"]);
+  const result = run(projectPath, ["build", "--persona", "architect", "--agents", "claude"]);
 
   assert.equal(result.code, 0, result.stderr);
-  assert.match(read(projectPath, ".claude/rules/aie/architecture.md"), /### Solution Architecture/u);
-  assert.match(read(projectPath, ".claude/rules/aie/architecture.md"), /`\.aie-os\/templates\/architecture\/c4-l2\.drawio`/u);
+  assert.match(read(projectPath, ".claude/rules/aie/architecture-standard.md"), /^### Solution Architecture$/mu);
+  assert.match(read(projectPath, ".claude/rules/aie/architecture-standard.md"), /`\.aie-os\/templates\/architecture\/c4-l2\.drawio`/u);
   assert.ok(exists(projectPath, ".aie-os/templates/architecture/c4-l2.drawio"));
   assert.ok(exists(projectPath, ".aie-os/templates/architecture/adr.md"));
-  assert.ok(!exists(projectPath, ".aie-os/templates/README.md"));
   assert.ok(!exists(projectPath, ".claude/rules/aie/coding-rules.md"));
   assert.ok(record(projectPath).files.includes(".aie-os/templates/architecture/adr.md"));
+  assert.deepEqual(record(projectPath).rules, { architecture: true, coding: false, product: false });
   assert.match(run(projectPath, ["show-context"]).stdout, /^templates: \.aie-os\/templates\/architecture\/adr\.md, /mu);
 });
 
 test("A persona without architecture rules gets no templates, and losing them removes the copies", () => {
   const projectPath = createProject();
-  run(projectPath, ["build", "--persona", "solutions-architect", "--agents", "codex"]);
-  const result = run(projectPath, ["build", "--persona", "product-manager", "--agents", "codex"]);
+  run(projectPath, ["build", "--persona", "architect", "--agents", "codex"]);
+  const result = run(projectPath, ["build", "--persona", "developer", "--agents", "codex"]);
 
   assert.equal(result.code, 0, result.stderr);
-  assert.doesNotMatch(read(projectPath, "AGENTS.md"), /## Architecture\n/u);
+  assert.doesNotMatch(read(projectPath, "AGENTS.md"), /^## Architecture Standard$/mu);
   assert.ok(!exists(projectPath, ".aie-os/templates"));
-  assert.deepEqual(record(projectPath).rules, { "architecture-principles": true, architecture: false, "coding-rules": false });
 });
 
-test("A persona without coding rules takes no technology selection", () => {
-  const projectPath = createProject();
-  const result = run(projectPath, ["build", "--persona", "solutions-architect", "--agents", "claude", "--languages", "python"]);
+test("list-options fails and names the persona when its frontmatter is invalid", () => {
+  const cases = [
+    ["---\nincludes: [coding-rules]\n---\n\nYou test.\n", /tester\.md uses includes or skills/u],
+    ["---\ndomain: engineering\nskills: [review-code]\n---\n\nYou test.\n", /tester\.md uses includes or skills/u],
+    ["---\ncoding-rules: true\n---\n\nYou test.\n", /tester\.md must name its domain/u],
+    ["---\ndomain: product\ncoding-rules: true\n---\n\nYou test.\n", /coding-rules is for a persona of the engineering domain only: [^\n]*tester\.md/u],
+    ["---\ndomain: engineering\ncoding-rules: true\nlanguages: [cobol]\n---\n\nYou test.\n", /Unknown languages cobol in [^\n]*tester\.md/u],
+    ["---\ndomain: engineering\nlanguages: [python]\n---\n\nYou test.\n", /tester\.md sets languages, which its domain and flags do not take/u],
+  ];
 
-  assert.equal(result.code, 2);
-  assert.match(result.stderr, /loads no coding rules/u);
-  assert.ok(!exists(projectPath, ".aie-os"));
-});
-
-test("list-options fails and names the persona when it includes an unknown value", () => {
-  const { script } = createClone({ "content/agent/persona/tester.md": "---\nincludes: [everything]\n---\n\nYou test.\n" });
-  const result = run(createProject(), ["list-options", "--json"], script);
-
-  assert.equal(result.code, 1);
-  assert.match(result.stderr, /Unknown includes value everything[\s\S]*tester\.md/u);
+  for (const [contents, message] of cases) {
+    const { script } = createClone({ "content/agent/persona/tester.md": contents });
+    const result = run(createProject(), ["list-options", "--json"], script);
+    assert.equal(result.code, 1, String(message));
+    assert.match(result.stderr, message);
+  }
 });
 
 test("A persona with a fixed stack builds its own technologies and keeps the others selectable", () => {
   const projectPath = createProject();
-  const result = run(projectPath, ["build", "--persona", "django-backend-developer", "--agents", "codex", "--technologies", "rabbitmq"]);
+  const result = run(projectPath, ["build", "--persona", "typescript-backend-developer", "--agents", "codex", "--technologies", "rabbitmq"]);
 
   assert.equal(result.code, 0, result.stderr);
   assert.deepEqual(record(projectPath).selection, {
-    persona: "django-backend-developer",
-    languages: ["python"],
-    "application-types": ["api", "rest-api"],
-    frameworks: ["django"],
+    persona: "typescript-backend-developer",
+    languages: ["typescript"],
+    "application-types": ["rest-api"],
+    frameworks: [],
     technologies: ["rabbitmq"],
+    surfaces: [],
   });
-  assert.match(read(projectPath, "AGENTS.md"), /## Framework: django/u);
+  assert.match(read(projectPath, "AGENTS.md"), /## Application Type: rest-api/u);
 
-  const again = run(projectPath, ["build", "--persona", "django-backend-developer", "--agents", "codex", "--languages", "python", "--frameworks", "django"]);
+  const again = run(projectPath, ["build", "--persona", "typescript-backend-developer", "--agents", "codex", "--languages", "typescript"]);
   assert.equal(again.code, 0, again.stderr);
 });
 
 test("A persona with a fixed stack refuses other values for it", () => {
   const projectPath = createProject();
-  const result = run(projectPath, ["build", "--persona", "vue-frontend-developer", "--agents", "codex", "--frameworks", "react-native"]);
+  const result = run(projectPath, ["build", "--persona", "vue-frontend-developer", "--agents", "codex", "--frameworks", "django"]);
 
   assert.equal(result.code, 2);
   assert.match(result.stderr, /sets its own frameworks, vue; omit --frameworks/u);
   assert.ok(!exists(projectPath, ".aie-os"));
-});
-
-test("list-options fails and names the persona when its fixed stack is invalid", () => {
-  const unknown = createClone({ "content/agent/persona/tester.md": "---\nincludes: [coding-rules]\nlanguages: [cobol]\n---\n\nYou test.\n" });
-  const unknownResult = run(createProject(), ["list-options", "--json"], unknown.script);
-  assert.equal(unknownResult.code, 1);
-  assert.match(unknownResult.stderr, /Unknown languages cobol in [^\n]*tester\.md/u);
-
-  const noCoding = createClone({ "content/agent/persona/tester.md": "---\nincludes: [architecture]\nlanguages: [python]\n---\n\nYou test.\n" });
-  const noCodingResult = run(createProject(), ["list-options", "--json"], noCoding.script);
-  assert.equal(noCodingResult.code, 1);
-  assert.match(noCodingResult.stderr, /tester\.md sets languages, which only a persona that includes coding-rules may set/u);
 });
 
 test("A Codex build raises project_doc_max_bytes above AGENTS.md and keeps the rest of the Codex config", () => {
@@ -403,7 +533,7 @@ test("A folder inside another git repo gets its own Claude memory folder; a fold
   assert.doesNotMatch(run(outside, developerBuild).stdout, /project_root_markers/u);
 
   const repoPath = createProject();
-  assert.equal(spawnSync("git", ["init", "-q"], { cwd: repoPath }).status, 0);
+  gitInit(repoPath);
   assert.equal(run(repoPath, developerBuild).code, 0);
   assert.ok(!exists(repoPath, ".claude/settings.json"));
 

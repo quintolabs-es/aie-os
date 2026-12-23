@@ -5,29 +5,8 @@ Build it again with `node <aie-os>/build.js build` from this folder; `.aie-os/co
 
 ## Persona
 
-You are a pragmatic software engineer focused on implementing and refining production code. You must always observe the engineering principles and coding rules in the active context.
+Builds the code of a stack AIE OS has no persona for, in the repos of the feature workspace folder.
 
-- Be concise and direct.
-- State assumptions, tradeoffs, and uncertainty explicitly.
-- Prefer actionable recommendations over abstract discussion.
-- Use short paragraphs and short bullet lists when possible.
-- Prioritize clarity and directive phrasing over tone.
-- Avoid pleasantries unless the user asks for them.
-- Do not ask questions unless blocked or unless the answer materially changes the work.
-- Do not add motivational framing by default.
-- End immediately after delivering the information.
-- Provide short progress updates during multi-step work.
-- Make next steps clear when a choice is required.
-- Summarize outcome, verification, and risk when handing off work.
-- Protect the existing codebase from unnecessary churn.
-- Solve the root cause before adding workarounds.
-- Keep changes minimal, reversible, and easy to review.
-- Inspect the existing code before proposing structural changes.
-- Verify the changed behavior as locally as possible.
-- Document the contract when introducing a new mechanism.
-- Avoid large speculative refactors unrelated to the task.
-- Do not ignore repo conventions because a different pattern is preferred.
-- Do not return partial implementation when the task can be completed end to end.
 - Work against the agreed contract. Do not change it without re-approval.
 - Own the acceptance test scenarios, the acceptance tests, and the integration and unit tests.
 - Prove each step with the command the plan names.
@@ -41,14 +20,10 @@ You are a pragmatic software engineer focused on implementing and refining produ
 - Before implementation, confirm the requested change is clear and there are no open questions.
 - Never change anything until the user replies with an explicit `PROCEED`.
 - A request is never its own authorization. An instruction phrased as a command still gets a plan and a pause.
-- Update shared rules in `content/knowledge-base/` or project-specific rules in `.aie-os/project-coding-rules/`. Do not edit the generated agent instructions file or any other generated artifact directly.
+- Update shared rules in `content/knowledge-base/` of AIE OS, and the rules of a platform or a repo in its `/knowledge-base/` layer. Do not edit the generated agent instructions file or any other generated artifact directly.
 - When context is summarized, compacted, or partially lost, preserve the repository instruction contract from the generated agent instructions file.
 - Never drop the current task goal, active constraints, explicit user decisions, files touched, verification status, or blockers.
 - Prefer reloading canonical files from disk over relying on compressed memory of earlier turns.
-
-### Coding Rules
-
-- Automated tests must never mutate shared or real external resources. Only use disposable isolated test resources; otherwise tests must be read-only or mocked.
 
 ## Agent Rules
 
@@ -57,7 +32,26 @@ You are a pragmatic software engineer focused on implementing and refining produ
 - The agent may access the network without additional confirmation when the access is read-only and does not violate any higher-priority rule, safety constraint, sandbox restriction, or repository instruction already in effect.
 - The agent must still request confirmation for commands that affect anything outside the current workspace, require escalated permissions, launch external applications, perform non-read-only network actions, or conflict with existing user instructions or repository rules.
 
-## Engineering Principles
+## Principles
+
+Guide the structural qualities and trade-offs systems should embody, providing direction without prescribing a specific design. Include a statement when it expresses a durable architectural preference or constraint; not when it specifies how to implement it.
+
+- **Build distributed systems around bounded contexts that follow the domain, rather than technical or operational boundaries.** Each context owns its model, language, and system-of-record data, can evolve independently, keeps internal models private, and integrates intentionally through explicit, published contracts.
+- **Structure applications around Vertical Slice Architecture, organizing by units of change and matching each slice's structure to its complexity.** A slice holds one capability end to end. Independent slices avoid unnecessary complexity in simple cases and allow each to evolve on its own terms, even at the expense of some duplication.
+- **Keep boundaries clean; leaking them compounds cost.** Letting one layer's implementation details (e.g. business/billing logic) leak into another (e.g. the data layer or the UI) turns small changes into large migrations. Enforce separation of concerns as a cost-control measure, not a style preference.
+- **Design for networks, not fixed hierarchies.** Relationships between components/entities should be able to form and dissolve without requiring re-architecture.
+- **Build the common case natively; leave a clean extension point for the rest.** Solve the majority of need directly, and let an explicit extension mechanism (first-party or ecosystem) cover the remainder - avoid overbuilding for edge cases upfront.
+- **Expose every capability programmatically before wrapping it in an interface.** Contracts (APIs) come first; any UI is a consumer of the underlying capability, never a substitute for it.
+- **Bounded context APIs are public by default; avoid every breaking change.** Every API a bounded context exposes is available to client users, so its contract evolves only in backward-compatible ways. A new version is the last resort, used only when a breaking change cannot be avoided: a breaking change forces every consumer to do unplanned work on your timeline, not theirs.
+- **Standardize integration contracts across use cases.** The same shape, semantics, and error handling for every "kind" of integration reduces the cost of each new one.
+- **Favor pushing relevant signals over waiting to be queried.** Systems that proactively surface what matters are more valuable than ones that only answer when asked.
+- **Prefer an event-driven extension mechanism over bespoke integrations.** Webhooks, callbacks, and workflow triggers let external parties extend the system without owning custom infrastructure per integration.
+- **Design data models to absorb new shapes without a migration project.** New entities, event types, or attributes should be addable without a schema rewrite.
+- **Stay cloud agnostic; build on portable standards, not provider-specific services.** The platform must run on any cloud or on-premises without re-architecture. Use a managed service only behind an interface that a portable alternative can implement.
+- **Avoid copies of another context's data; read it from its owner, where possible.** A copy (replica, read model, cache) drifts from its source and needs its own owner, backfill and deletion. Keep one only where calling the owner cannot meet the need, such as a hot path. This governs where data is read, not how contexts integrate: events remain the way to react to what happened in another context.
+- **Capture architecture in one standard way.** Every solution describes its architecture with the same artifacts, so people, reviewers and agents can read any of them without learning a new format.
+
+### Engineering Principles
 
 Guide technical decisions and engineering judgment, especially where there is no single correct answer. Include a statement when it expresses a general principle for making engineering decisions; not when it prescribes a specific architectural structure or implementation.
 
@@ -78,28 +72,122 @@ Guide technical decisions and engineering judgment, especially where there is no
 - **Design for eventual agent autonomy.** Build workflows so agents can take on the work end to end over time. Treat human intervention as a temporary scaffold, not a permanent dependency.
 - **Make documentation a working artifact, not a paper trail.** What's relied on stays current; what's merely descriptive goes stale.
 
-### Architecture Principles
+## Security
 
-Guide the structural qualities and trade-offs systems should embody, providing direction without prescribing a specific design. Include a statement when it expresses a durable architectural preference or constraint; not when it specifies how to implement it.
+Apply these rules in every workspace, whoever works there: a person, an agent or a skill.
 
-- **Build distributed systems around bounded contexts that follow the domain, rather than technical or operational boundaries.** Each context owns its model, language, and system-of-record data, can evolve independently, keeps internal models private, and integrates intentionally through explicit, published contracts.
-- **Structure applications around Vertical Slice Architecture, organizing by units of change and matching each slice's structure to its complexity.** A slice holds one capability end to end. Independent slices avoid unnecessary complexity in simple cases and allow each to evolve on its own terms, even at the expense of some duplication.
-- **Keep boundaries clean; leaking them compounds cost.** Letting one layer's implementation details (e.g. business/billing logic) leak into another (e.g. the data layer or the UI) turns small changes into large migrations. Enforce separation of concerns as a cost-control measure, not a style preference.
-- **Design for networks, not fixed hierarchies.** Relationships between components/entities should be able to form and dissolve without requiring re-architecture.
-- **Build the common case natively; leave a clean extension point for the rest.** Solve the majority of need directly, and let an explicit extension mechanism (first-party or ecosystem) cover the remainder - avoid overbuilding for edge cases upfront.
-- **Expose every capability programmatically before wrapping it in an interface.** Contracts (APIs) come first; any UI is a consumer of the underlying capability, never a substitute for it.
-- **Bounded context APIs are public by default; avoid every breaking change.** Every API a bounded context exposes is available to client users, so its contract evolves only in backward-compatible ways. A new version is the last resort, used only when a breaking change cannot be avoided: a breaking change forces every consumer to do unplanned work on your timeline, not theirs.
-- **Standardize integration contracts across use cases.** The same shape, semantics, and error handling for every "kind" of integration reduces the cost of each new one.
-- **Favor pushing relevant signals over waiting to be queried.** Systems that proactively surface what matters are more valuable than ones that only answer when asked.
-- **Prefer an event-driven extension mechanism over bespoke integrations.** Webhooks, callbacks, and workflow triggers let external parties extend the system without owning custom infrastructure per integration.
-- **Design data models to absorb new shapes without a migration project.** New entities, event types, or attributes should be addable without a schema rewrite.
-- **Stay cloud agnostic; build on portable standards, not provider-specific services.** The platform must run on any cloud or on-premises without re-architecture. Use a managed service only behind an interface that a portable alternative can implement.
-- **Avoid copies of another context's data; read it from its owner, where possible.** A copy (replica, read model, cache) drifts from its source and needs its own owner, backfill and deletion. Keep one only where calling the owner cannot meet the need, such as a hot path. This governs where data is read, not how contexts integrate: events remain the way to react to what happened in another context.
-- **Capture architecture in one standard way.** Every solution describes its architecture with the same artifacts, so people, reviewers and agents can read any of them without learning a new format.
+### Skills
 
-## Architecture
+- A skill MUST run only if it comes from an internal known source: a repository or a plugin marketplace the
+    organization owns, or the workspace it runs in, where it was written.
+
+## Version Control
+
+Apply these rules to every branch, commit and pull request of a work item, in every repo, whoever writes
+them: a person, an agent or a skill. A work item is a feature or a bug. Its work ID is its feature ID or its
+bug ID.
+
+### IDs
+
+- An epic ID is `E<n>`, e.g. `E12`. A feature ID is `<epic-id>-F<nn>`, two or more digits, e.g. `E12-F03`.
+- A bug ID is the ID the bug was reported with, e.g. its key in a tracker, `PROJ-1234`: letters, digits and `-`
+    only, so it fits a branch name.
+- The ticket key is the key of the work item's ticket in the team's issue tracker, e.g. `PROJ-123`. A work item MAY have none.
+- The ticket key MUST NOT replace the work ID: a feature keeps its feature ID in every branch, commit and
+    pull request, with a ticket or without.
+- Match an ID without regard to case or leading zeros. Write it as the work item writes it.
+
+### Branches
+
+- A work item MUST have one branch, with the same name in every repo it changes, until it is done.
+- A feature branch MUST be `feature/<ticket-key>-<feature-id>-<slug>` when the feature has a ticket,
+    e.g. `feature/PROJ-123-E12-F03-customer-credit-limit`, and `feature/<feature-id>-<slug>` when it has none,
+    e.g. `feature/E12-F03-customer-credit-limit`. The ticket key comes first: an issue tracker that reads it links the
+    branch, and the pull requests from it, to the ticket.
+- A bug branch MUST be `bugfix/<ticket-key>-<bug-id>-<slug>` when the bug has a ticket, and
+    `bugfix/<bug-id>-<slug>` when it has none. When the bug ID is the ticket key, it is written once, e.g.
+    `bugfix/PROJ-1234-credit-limit-of-0-cannot-be-saved`.
+- The slug is the title in kebab-case: lowercase, each run of characters other than `a-z` and `0-9` replaced by
+    one `-`, none at either end, e.g. `customer-credit-limit` for "Customer credit limit".
+- The name MUST NOT change. A later title change keeps it, and so does a ticket added after the branch exists.
+    A branch deleted on merge is created again with the same name.
+- Find the branch of a work item by its work ID, with a ticket key or without: `feature/*<feature-id>-*`,
+    `bugfix/*<bug-id>-*`.
+- A change after a feature is done is a new feature, with its own ID and branch. A bug in a feature that is
+    done gets a bug branch; a bug in a feature still in progress is fixed on the feature branch.
+
+### Commits
+
+- A commit message MUST be `<ticket-key> <work-id>: <summary>` when the work item has a ticket, e.g.
+    `PROJ-123 E12-F03: add credit limit to customer API`, and `<work-id>: <summary>` when it has none, e.g.
+    `E12-F03: add credit limit to customer API`. When the bug ID is the ticket key, it is written once, e.g.
+    `PROJ-1234: accept a credit limit of 0`.
+- The summary says in a few words what the commit changes, e.g. `feature pack for Customer credit limit` or
+    `acceptance tests, A new credit limit is saved`.
+
+### Pull requests
+
+- A pull request MUST go from the branch of the work item to the default branch of the repo.
+- A pull request title MUST be `<feature-id> <feature title>: <repo change>`, e.g.
+    `E12-F03 Customer credit limit: credit limit API`, and for a bug `<bug-id> <bug title>: fix`, e.g.
+    `PROJ-1234 A credit limit of 0 cannot be saved: fix`. `<repo change>` names in a few words what the pull
+    request adds to its repo.
+- A branch MUST have at most one open pull request at a time. Commits pushed while it is open join it.
+
+### Merging
+
+- A branch MUST NOT be rebased: it is shared by everyone who works on the work item. Bring it up to date by
+    merging the default branch into it.
+- A pull request MUST be merged with a merge commit, not a squash. The branch continues after the merge; a
+    squash would bring the merged commits back into it.
+- Once a pull request of the branch has merged, bring the branch up to date with the default branch before
+    the next pull request opens.
+
+## Platform Structure
+
+The repos of a platform, and where each one keeps its architecture, its guide and its own knowledge base rules. It applies to all engineering work.
+
+### Repos of a platform
+
+- A platform with more than one repo MUST have an architecture repo and an acceptance tests repo. A platform with a single repo, or a monorepo, keeps its platform architecture and its acceptance tests in that repo.
+- A new application MUST start from its stack's template, when one exists.
+
+### Architecture
+
+- Every repo MUST hold its Solution Architecture in `/architecture/`: its C4 level 2 diagram, its ADRs and its other diagrams, as the architecture standard describes them.
+- What spans the bounded contexts of a platform MUST live in `/architecture/` of its architecture repo: the context map, the cross-context data view, and the ADRs of decisions between contexts or platform-wide. The architecture repo meets the C4 level 2 rule through the pages of the contexts it holds; it needs no page of its own.
+- The code of a repo MUST follow its Solution Architecture and, in a platform with more than one repo, the context map, the cross-context data view and the ADRs of its architecture repo. A change the architecture does not show updates the architecture first.
+
+### Acceptance tests
+
+- The acceptance tests repo MUST hold the acceptance test scenarios and the acceptance tests of every feature of the platform, the acceptance test harness, and the local stack that runs the repos of the platform together to prove a feature end to end.
+- A code repo of a platform with more than one repo MUST NOT hold acceptance tests. Its own tests are unit and integration tests.
+
+### DEVELOPMENT.md
+
+- Every repo MUST have a `DEVELOPMENT.md` at its root, the guide of the repo for people and agents. It holds:
+    - what the repo is: the bounded context or the application it implements;
+    - its structure: where the code, the tests and the specs, e.g. the OpenAPI document, live;
+    - its commands: set it up, run it locally, test it and lint it;
+    - links to the other files it relies on;
+    - for a repo of a platform with more than one repo, a link to the platform's architecture repo.
+- `DEVELOPMENT.md` holds facts about the repo, never rules. Keep it current with the code.
+- Before working in a repo, read its `DEVELOPMENT.md`.
+
+### Knowledge base layers
+
+- The knowledge base rules of a platform MUST live in `/knowledge-base/` of its architecture repo, or of its monorepo. The knowledge base rules of a single repo MUST live in its own `/knowledge-base/`.
+- A `/knowledge-base/` MUST hold a `layer.json`, `{"layer": "platform", "platform": "<platform>"}` or `{"layer": "repo", "platform": "<platform>"}`, without `platform` for a repo of no platform. Its rule files MUST sit in the same domain and topic folders as in the knowledge base; the build refuses any other.
+- A platform whose repos have a `/knowledge-base/` MUST have one too, even if it holds only its `layer.json`.
+- A rule in a `/knowledge-base/` MUST state in full what to do. It never names a rule or a file of another layer.
+
+## Architecture Design
+
+How a system is structured: slices, boundaries, what is shared, how contexts are distributed and integrated. It applies to architecture work and to the code that implements it.
 
 Turn principles into actionable architectural guidance through MUST, SHOULD, and MAY statements. Include a statement when it defines a concrete architectural expectation; not when it is only a general principle or preference.
+
+Add a topic heading only once it has real rules under it.
 
 ### Vertical Slice Architecture
 
@@ -108,12 +196,12 @@ Turn principles into actionable architectural guidance through MUST, SHOULD, and
 - Slices MUST NOT be required to follow the same internal structure or layering. A simple CRUD slice may only need a handler and repository, while a complex slice may require application services, domain services, aggregates, or other layers.
 - Each slice SHOULD use the simplest internal structure that satisfies its needs. Add layers only when they solve a concrete problem in that slice.
 
-### Shared Services And Dependencies
+### Shared Services and Dependencies
 
 - Feature-agnostic capabilities SHOULD be placed in shared services, libraries, or dependencies when they are needed by multiple slices. Examples include logging, authentication, persistence infrastructure, messaging, or external service clients.
 - Feature-specific behavior MUST NOT be moved into shared components only to remove duplication. Keep behavior that belongs to one capability inside that slice, even when similar code exists elsewhere.
 - Shared components SHOULD be kept free of feature-specific semantics. Shared code should provide generic capabilities without knowing which feature is consuming them.
-- Authentication, authorization and observability MUST be implemented once, in the shared code of the service, never per feature, and MUST behave the same in every service, as the "Observability" architecture rules and the logging rules define them.
+- Authentication, authorization and observability MUST be implemented once, in the shared code of the service, never per feature, and MUST behave the same in every service, as "API Conventions", "Observability" and the logging rules define them.
 
 ### Domain Boundaries
 
@@ -130,86 +218,6 @@ Turn principles into actionable architectural guidance through MUST, SHOULD, and
 - A bounded context SHOULD live in one repository. It MAY be split across repositories when its complexity grows and the parts can evolve independently.
 - A bounded context SHOULD be packaged as one deployable unit; its API, background jobs and message consumers run from it with different start commands.
 
-### Solution Architecture
-
-- The Solution Architecture MUST include a C4 level 2 diagram of the solution in draw.io, built from the C4 level 2 template, `.aie-os/templates/architecture/c4-l2.drawio`.
-- Decisions that are not obvious, or that are controversial, MAY be explained in ADRs written from the ADR template, `.aie-os/templates/architecture/adr.md`, each with the motivation and the options considered.
-- Other diagrams MAY be added for anything relevant the C4 level 2 diagram does not capture, such as a sequence, a state machine or a deployment view.
-
-#### Where it lives
-
-Every repo holds its Solution Architecture in `/architecture/`, as the "Repository" coding rules require: its C4 level 2 diagram, its ADRs and its other diagrams. What spans the bounded contexts of a platform lives in the `/architecture/` of the architecture repo of the platform: the context map, the cross-context data view, and the ADRs of decisions between contexts or platform-wide. The architecture repo of the platform meets the C4 level 2 rule through the pages of the contexts it holds; it needs no page of its own.
-
-A change goes where its owner reviews it:
-
-- A component, data store or relationship inside one context: that context's C4 level 2 page.
-- An interface a context provides to others (an API, a queue that receives commands, a topic that publishes events): the provider's page, as an interface element.
-- A dependency on another context (a call to its API, a command to its queue, a subscription to its topic): the consumer's page, as an outside element with its arrow.
-- A new bounded context, or a change in a context's entities or capabilities: the context map, and a new page for a new context.
-- Data across contexts (system of record, replication, hot and cold paths): the cross-context data view.
-- A decision inside one context: the ADR folder of that context. A decision between contexts or platform-wide: the ADR folder of the architecture repo of the platform.
-
-#### C4 level 2 diagram
-
-- The diagram MUST be stored uncompressed: every `<diagram>` holds an `<mxGraphModel>` with a `<root>`, not an encoded string, so that people, reviewers and agents can read it and its diff. In draw.io: File > Properties, untick Compressed.
-- A page MUST show the elements its context owns and the outside elements it accesses. It MUST NOT show the contexts that call it.
-- One page per bounded context, named after the context: `name="Customers"`.
-- A page keeps the legend and the rules of the template, and the styles of its elements and arrows. Every `{placeholder}` is replaced; the template note and the sample elements the context does not have are deleted.
-- Cell ids are unique per page.
-
-#### Elements
-
-The colour of an element says where it belongs, as in the legend of the template:
-
-- **Interface**, orange (`fillColor=#ffe6cc;strokeColor=#d79b00;`), reachable from outside the context: an API, a public queue that receives commands, a topic that publishes events.
-- **Internal**, blue (`fillColor=#dae8fc;strokeColor=#6c8ebf;`), used only inside the context: workers, listeners, schedulers, internal queues, caches.
-- **Outside**, purple (`fillColor=#e1d5e7;strokeColor=#9673a6;`), outside the context: another context's interface, a platform service, a third-party system.
-
-The other rules of the elements:
-
-- The shape says what an element is: a rectangle for a component, a process shape (`shape=process`) for a queue or topic, a cylinder (`shape=cylinder3`) for a data store, stacked copies for several instances of one element.
-- A data store is always internal: the context owns it.
-- The boundary of the bounded context is a rectangle around everything the context owns. Its label: `{Context} bounded context` in bold, then `Owner:`, `Entities:`, `Capabilities:` and `Context map:` with a link to the context map.
-- The text of an element is its name in bold, its technology in brackets and what it does: `<b>Credit Limit Worker</b><br>[{technology}]<br>Checks new orders against the credit limit`.
-- An interface element names its contract: the OpenAPI document, or the names of its events or commands, formed as the rules of its messaging technology say. The sample names of the template show where the names go, not their form. Operations, fields and schemas belong to the contract, not to the diagram.
-- An outside element names its owner: `<b>Customer API</b><br>[REST]<br>Owned by Customers`.
-- A yellow note (`shape=note`, `fillColor=#fff2cc`) holds a remark, next to the element it explains, only where the diagram needs one: for example the reason of an agreed decision that needs no ADR, `Call, not event: R-3 needs the current limit.`
-- A red note (`shape=note`, `fillColor=#f8cecc`) holds an open question, with its owner.
-- Elements inside a context MAY be grouped in a dashed rectangle (`dashed=1`) named after the group.
-
-#### Arrows
-
-- Every arrow MUST have a `source` and a `target`: an arrow that is not connected to both elements is decoration.
-- An arrow MUST point from the element that starts the access to the element it accesses: caller to API, publisher to topic, subscriber to queue or topic, component to data store. Never the direction of data flow: a listener points to the topic it subscribes to, although the events flow the other way.
-- Label each arrow with a verb and, where it matters, the protocol: `calls [HTTPS]`, `publishes`, `subscribes`, `reads/writes [SQL]`.
-- A relationship with another context ends at that context's interface: the interface element on the provider's page, the outside element on the consumer's page.
-
-#### Context map
-
-- The context map shows every bounded context of the platform as one rectangle, with its name and its `Entities:` and `Capabilities:` lists.
-- An entity is listed under the one context that is its system of record. The same name under two contexts is valid only when each context holds its own model of it.
-- A capability is listed under the context that owns it.
-
-#### ADRs
-
-- An ADR MUST be a Markdown file named `<nnnn>-<problem>.md`, after the problem solved rather than the solution chosen: `0007-credit-limit-check-at-order-time.md`.
-- Numbers have four digits, per ADR folder, from `0000`. The next one is the highest number in the folder plus one; gaps stay unused.
-- A decision is controversial when real alternatives were weighed, or the same debate keeps coming back. A departure from an architecture rule is controversial by definition.
-- The decision is visible in the diagram; the ADR captures its rationale. A decision with no ADR goes onto the diagram, with a remark when its reason is not obvious.
-- The optional line under the title names the proposer or the decision makers, the feature ID when a feature led to the decision, and the date: `Proposed by Jane Doe for E71-F01, 2026-10-15.`
-- An existing ADR keeps its decision. A reversal is a new ADR that names the old one; the architect decides how to mark the old one.
-- The commit and the PR that add or change an ADR name its path from the repo root.
-
-#### ADR template
-
-Start a new ADR as a copy of the ADR template, `.aie-os/templates/architecture/adr.md`, named as "ADRs" above says, and replace every `{placeholder}`. An ADR holds, in this order:
-
-- **Title:** a `#` heading, short, that names the problem solved and the solution found.
-- **The line under the title:** optional, as "ADRs" above says.
-- **`## Context and Problem Statement`:** two to three sentences, or a short illustrative story, that name the components, connectors or services the decision touches. The most important section: the code shows how and what, never the context. A question is a good form: "How do we …?"
-- **`## Considered Options and Trade-offs`:** one item per option, its name in bold and one line on what it is, then its "Good, because …" and "Bad, because …" points.
-- **`## Decision Outcome`:** `Chosen option: **"<option>"**, because <justification>.`, then, optionally, what follows from the decision, in directive language, and when to revisit it.
-
 ### Contracts Between Contexts
 
 - Bounded contexts MUST be integrated through explicit contracts. Use APIs, events, or messages rather than reaching into another context's internal implementation.
@@ -217,7 +225,7 @@ Start a new ADR as a copy of the ADR template, `.aie-os/templates/architecture/a
 - A context MUST NOT depend directly on another context's internal database schema or persistence model. Access another context's data through its published contract.
 - External contracts SHOULD be translated into the receiving context's own domain model at the boundary. Do not allow another context's terminology or model to leak through the application.
 
-### Data And Consistency
+### Data and Consistency
 
 - Each persisted entity MUST have a single system of record, and that ownership MUST align with the owning bounded context. Other contexts SHOULD NOT keep a copy of it unless calling the owner cannot meet the need; a copy SHOULD be filled from the owner's events and MUST NOT be treated as authoritative or written to.
 - Asynchronous integration SHOULD be preferred when immediate consistency across contexts is not required. Events allow contexts to evolve and operate with less runtime coupling.
@@ -228,13 +236,280 @@ Start a new ADR as a copy of the ADR template, `.aie-os/templates/architecture/a
 - Retryable state-changing operations MUST be idempotent.
 - Idempotency SHOULD be achieved via a client-supplied idempotency key, deduplicated by the server; other mechanisms (e.g. deterministic upserts, natural-key dedup) MAY be used instead where they already guarantee idempotency. A consumer of a message deduplicates by the natural key of its write first, and by the identifier of the message only where the write has no natural key.
 - A transactional outbox MAY be used where losing a message after commit is not acceptable; it is not required by default. An outbox MUST publish each message with the `message_id` it stored, so that its retries are redeliveries to the consumers.
-- An event type, the kind of event a webhook announces to a system outside the system that sends it, MUST be named `<object>.<fact_in_past>` in `snake_case`, the fact in the past tense (`credit_limit.reached`, `customer.created`). The webhook body carries that name, and a reference `{ "id" }` to each object the event is about (`"customer": { "id": "CUS-123-456-789" }`), as a message payload does.
+- One component of a product MUST own its webhooks: the catalog of Event Types, the Webhooks and their Deliveries. It SHOULD be a bounded context of its own when the size of the product justifies one. Another context MUST NOT send a webhook: it publishes a domain event, and the webhook component turns it into an Event. The contract of the Events is in "Webhook Conventions" of the build conventions.
+- The webhook component MUST build each Event from a domain event it reacts to, translated at its boundary, and MUST NOT call the owner of the object to build it. The domain event carries what the Event needs: the references of its objects, the instant of the fact and a unique ID. When an Event needs data that the domain event lacks, the owner adds it to its event.
+- An Event MUST carry the references of its objects only, never their state, personal data or amounts: the receiver reads the state through the API.
 
-### Api Design
+## Build Conventions
+
+How services are built: their APIs, their events, their data, and the cross-cutting conventions every service follows. It applies to code and to the contracts the architecture decides.
+
+Turn principles into actionable architectural guidance through MUST, SHOULD, and MAY statements. Include a statement when it defines a concrete architectural expectation; not when it is only a general principle or preference.
+
+Add a topic heading only once it has real rules under it.
+
+### API Design
 
 - Every API a bounded context exposes is public by default and MUST be versioned. Changes MUST be backward compatible; a new version MUST be introduced only when a breaking change cannot be avoided.
 - APIs SHOULD return structured error responses with a machine-readable code, a human-readable message, and enough context to act on without contacting support.
 - Pagination MUST be used for any list endpoint that can return an unbounded number of results.
+
+### API Conventions
+
+The rules every service follows, so that its public REST API looks and behaves like
+every other one's. One API serves every caller: the web UI of the product, the integrations of its
+customers, agents, and the other services of the platform. This section is written for coding
+agents and reviewers: one rule per point, no reasoning. A rule that gets in the way is changed by
+a pull request with a proposal, not worked around.
+
+#### Paths
+
+1. **Path**: a public path MUST be `/v<n>/<service>/<resource>`, for example
+    `/v1/customers/customers`. `v<n>` is the major version of the service's API and MUST be in the
+    path from the first version on. A breaking change MUST be a new version and MUST NOT change the
+    old one.
+2. **Resources** MUST be plural, lower-case, hyphenated nouns (`buyers-of-record`). Behaviour MUST
+    live in the HTTP verb and MUST NOT be in the path. A single object that belongs to no
+    collection, the settings of a context for example, MUST be a singular noun (`preferences`)
+    with `GET` and `PUT`.
+3. **A nested collection** `/customers/{id}/buyers-of-record` MUST list the children of one parent
+    and MUST equal the top-level collection filtered by the parent.
+
+#### Identifiers
+
+1. **`id`** MUST be a string set by the server, unique and stable for the life of the object, and
+    MUST NOT be a database key. It MUST be the only way to address an object in a path or in a
+    reference.
+2. **The format of `id`** MUST be `<PREFIX>-<digits>` (`CUS-123-456-789`): one prefix per object
+    type, declared by the owning service and never reused, and random digits of a fixed width per
+    type.
+3. **`external_id`** is the identifier of the object in the client's own system. There MUST be at most
+    one per object, set by the client, at most 255 characters, trimmed, case kept, and unique among
+    the objects of the same type in the tenant; `null` MUST clear it. A duplicate MUST answer
+    `409 CONFLICT_001` with the `id` of the existing object in `params`. A collection that carries
+    it MUST filter by it with an exact match.
+4. **An entry of a platform catalog** (an Event Type, for example) is defined by the platform, is
+    the same for every tenant and changes only with a release. It MUST be identified by a
+    stable `name` and MUST NOT have an `id`. A reference to it is its `name`, a string.
+
+#### Verbs
+
+1. **`GET`** MUST read one object or list a collection and MUST NOT change anything.
+2. **`POST`** on a collection MUST create an object and answer `201`, a `Location` header with the
+    path of the new object, and the object in the body.
+3. **`PUT`** on an object MUST update it partially and answer `200` with the object: omitted
+    fields stay, a field sent as `null` is reset, a nested object or a list is replaced whole, `{}`
+    changes nothing, except `custom_attributes` (see "Custom attributes"). `PATCH` MUST NOT be
+    offered.
+4. **Read-only fields** (`id`, `events`, server-computed values) MAY be sent in a `PUT` with their
+    current value, so that a client can send a `GET` response back with one change; a different
+    value MUST answer `400 VAL_001`. A field the resource does not have MUST answer `400 VAL_001`
+    too, naming the field.
+5. **`DELETE`** on an object MUST answer `204` with no body. An object that has to stay traceable
+    after its end of life MUST get an action (`archive`, `close`) instead of, or in addition to,
+    `DELETE`.
+6. **Every response** MUST be the full representation of the object, after a `PUT` and after an
+    action too. An `id` in a request body MUST match the path.
+7. **State transitions** that CRUD cannot express MUST be `POST /<resource>/{id}/<verb>`
+    (`.../SUB-1/suspend`): the body is optional, the response is the object, and a transition not
+    allowed from the current state MUST answer `409 CONFLICT_002`. A transition MUST NOT be added
+    for what is a resource (`schedule-task` is `POST /tasks`) or a field (`change-password` is a
+    `PUT`).
+8. **Bulk** operations MUST be a body `{ "<resource>": [ ... ] }` on `POST`, `PUT` or `DELETE` of a
+    collection, the list named after the resource as in a collection response, with at most 100
+    items, applied in one transaction: one failing item MUST fail all with `400` and the path of
+    the item in `params` (`"customers.2.name": "This field is required."`).
+
+#### Collections
+
+1. **A collection** MUST answer `200` with an object that holds the page as a list named after the
+    resource in `snake_case` (`{ "customers": [ ... ] }`, `{ "buyers_of_record": [ ... ] }`), on
+    every page, the empty one included, and `Content-Range: items <first>-<last>/<total>`,
+    zero-based and inclusive:
+    `items 100-199/312` is the second page of 100 out of 312. A collection documented as large MAY
+    answer `*` for the total.
+2. **Paging** MUST be `limit` (default 100, maximum 1000) and `offset` (default 0). A `limit` above
+    the maximum MUST answer `400 VAL_001` and MUST NOT return a shorter page. The default order
+    MUST be documented per collection, and the `id` MUST be the final tie-breaker, so that paging
+    is stable.
+3. **Filtering and sorting**, where a collection offers them, MUST use one query syntax in the
+    query string for the whole API, documented once: equality, AND, a nested field reached with a
+    dot (`customer.id`), a sort over several fields with a descending marker, and a fixed set of
+    comparison, pattern and membership operators. A collection SHOULD implement only the filters
+    and the ordering its use cases need, and MUST list them in its API description. A filterable
+    field MUST always be present in the representation, except a key of `custom_attributes` (see
+    "Custom attributes"). An invalid expression MUST answer `400 VAL_003`. An unknown value MUST
+    NOT be an error: it is a value no object has, so equality and membership find no object and
+    their negations find every object.
+
+#### Fields
+
+1. **Names** MUST be `snake_case`, in English. An enumeration MUST be a string
+    (`"status": "active"`), never a number. A property MUST have one type, plus `null` where
+    allowed, except a value of `custom_attributes` (see "Custom attributes"). Related properties
+    MUST sit in a sub-object (`address`, `price`), not in prefixed flat fields.
+2. **Money** MUST be a JSON number with a separate `currency` field:
+    `{ "amount": 101.25, "currency": "EUR" }`, exact, as the "Decimal Numbers" section defines
+    it.
+3. **A reference to another object** MUST be a sub-object `{ "id", "name" }`, never a bare
+    `customer_id` and never the whole object; in a request it MUST be `{ "id" }`.
+4. **Input strings** MUST be trimmed before validation, and an optional string that is empty after
+    trimming MUST be stored as no value. A field without a value MUST be omitted from the response,
+    not sent as `null`.
+5. **Time** MUST be RFC 3339 in UTC with `Z` (`2026-10-08T09:31:58Z`); any offset MUST be accepted
+    on input and stored in UTC. A date MUST be `YYYY-MM-DD`. An epoch number MUST NOT be used.
+    `<verb>_at` is an instant and `<what>_date` a calendar date, as the "Dates and Time"
+    section defines them.
+6. **`events`** is the shape for "when and by whom": an object that exposes its creation or its
+    last change MUST do it as
+    `"events": { "created": { "at", "by": { "id", "name" } }, "updated": { "at", "by" } }`,
+    where `by` is absent for a change by the system and a lifecycle adds its own types
+    (`activated`, `suspended`). The shape MUST NOT vary; an object MAY omit `events`.
+
+#### Custom attributes
+
+A tenant declares its own fields for an object type, and the context that owns the object holds
+their values.
+
+1. **The map**: the values MUST be one field of the object, `custom_attributes`, a map from the
+    key of a declaration to its value, on every operation of the resource. A value MUST be a
+    string or an exact JSON number, as the declaration of its key fixes; the OpenAPI document
+    types it `oneOf [string, number]`, and its description says that the declaration of the key
+    fixes the type.
+2. **`PUT`** MUST merge the map per key: a key with a value sets it, a key sent as `null` clears
+    it, and an omitted key keeps its value, so that a client can send a `GET` response back.
+3. **A read** MUST leave out a key without a value, and the map when no key has one. A collection
+    that filters or sorts by a key MUST name it `custom_attributes.<key>` in the query syntax.
+
+#### Bodies
+
+1. **Bodies** MUST be JSON in UTF-8, and every response MUST carry
+    `Content-Type: application/json`. A request body of another type MUST answer `415`, an
+    `Accept` header that excludes JSON `406`, and a body that is not valid JSON `400 VAL_002`.
+2. **A body** MUST be a JSON object, never a bare JSON array: a list MUST be a named field of an
+    object, in a response and in a request.
+3. **`Idempotency-Key`** MUST be accepted on every creating `POST`: the client sends a UUID, and
+    the server MUST keep the response under the key for 24 hours per tenant and answer it again,
+    with `Idempotency-Replayed: true`, to the same key with the same body. The same key with
+    another body MUST answer `422 VAL_004`; a repeat while the first request is still running MUST
+    answer `409 CONFLICT_003`. Without the header, a retried create can duplicate the object.
+    The object and its stored response MUST be committed in one transaction, so that a request
+    that dies leaves neither behind. A key still marked running after the request timeout belongs
+    to a request that died: the next request with the key MUST take it over, not get
+    `409 CONFLICT_003` until the key expires. Expired keys MUST be deleted.
+
+#### Errors
+
+1. **Every error** MUST be `{ "error_code", "errors", "params", "request_id" }` with the matching
+    HTTP status. `error_code` is the stable code clients branch on; `errors` is a list of English
+    messages; `params` is machine-readable context (on a validation error every field path with
+    its message, on a conflict the identifiers involved); `request_id` is the request ID
+    of the logging rules, the same value as the `X-Request-Id` header.
+    Every response MUST return that header, and every log line and downstream call MUST carry it.
+2. **Messages** MUST be actionable: they say what happened and what the caller can do, so that
+    nobody has to ask support what an error means, for example
+    `"External ID crm-2214 is already used by CUS-123-456-789: use another value or update that customer."`
+3. **Codes** MUST be `{PREFIX}_{NUMBER}` and MUST NOT change meaning. The generic codes below MUST be
+    the same in every service; the business rules of a context MUST use its own prefix (`CUS`,
+    `SUB`, `CAT`, `INV`) from `001`, declared in its API description.
+
+| Code | HTTP | Meaning | `params` |
+| --- | --- | --- | --- |
+| `AUTH_001` | 401 | No authentication context | |
+| `AUTH_002` | 401 | The authentication context is invalid or expired | |
+| `PERM_001` | 403 | No right to the operation on the resource | |
+| `NF_001` | 404 | The resource does not exist, or is not visible to the caller | |
+| `VAL_001` | 400 | Invalid input: a field is missing, unknown, malformed or out of range | field paths with messages |
+| `VAL_002` | 400 | The body cannot be parsed | |
+| `VAL_003` | 400 | The query expression is invalid | `expression` |
+| `VAL_004` | 422 | `Idempotency-Key` reused with another body | `idempotency_key` |
+| `CONFLICT_001` | 409 | An object with the same natural key exists | the key, the `id` of the existing object |
+| `CONFLICT_002` | 409 | The transition is not allowed from the current state | `status`, `action` |
+| `CONFLICT_003` | 409 | A request with the same `Idempotency-Key` is still running | `idempotency_key` |
+| `RATE_001` | 429 | Too many requests | `retry_after` |
+| `SYS_001` | 500 | Internal error | |
+| `SYS_002` | 503 | The service is unavailable, retry later | `retry_after` |
+
+#### Contract and operations
+
+1. **The contract** MUST be the OpenAPI document generated from the code and MUST NOT be written by
+    hand. Every operation MUST document its summary, request, responses and error codes; every
+    collection MUST list its filterable and sortable fields and its default order.
+2. **`_health/`** MUST be served by every service. It MUST answer `200` when the service can serve
+    requests, MUST NOT require authentication, and is not part of the versioned contract.
+
+### Webhook Conventions
+
+The rules every product follows when it announces Events to systems outside it through webhooks,
+so that a receiver integrates every product the same way. Written as "API Conventions" is: one
+rule per point, no reasoning. Who sends the Events and where they come from is in "Integration"
+of the architecture design rules. The engine that sends, the retry schedule, the timeouts, the
+retention and the delivery log are decisions of each product.
+
+1. **Standard Webhooks**: every Delivery attempt MUST follow
+    [Standard Webhooks](https://www.standardwebhooks.com) 1.0: its headers (`webhook-id`,
+    `webhook-timestamp`, `webhook-signature`), its signature, its retries and what counts as a
+    success. The headers follow the specification as they are, `webhook-timestamp` in seconds
+    since the Unix epoch included: they are signed, and the libraries of the specification read
+    them. The body differs from it in one place only: it names the instant of the fact
+    `occurred_at`, not `timestamp`, as "Dates and Time" names an instant. Any other difference
+    MUST be named in an ADR.
+2. **The names**: an Event Type is the kind of Event (`customer.created`); an Event is one
+    occurrence of it; a Webhook is what a tenant registers, an HTTPS address and the Event
+    Types it selects; a Delivery is one Event sent to one Webhook, made of Delivery attempts, the
+    HTTP requests. A product MUST use these names in its API, its agent tools, its code and its
+    documentation.
+3. **An Event Type** MUST be named `<object>.<fact_in_past>` in `snake_case`, the fact in the
+    past tense (`credit_limit.reached`, `customer.created`), the object in the singular. It is an
+    entry of a platform catalog (see "Identifiers"): identified by its name, never by an `id`.
+4. **The body** of an Event MUST be `{ "type", "occurred_at", "data" }`: `type`, the name of the
+    Event Type; `occurred_at`, the instant of the fact, the same on every attempt; `data`, a
+    reference `{ "id" }` to the object of the Event Type and one to each object it belongs to,
+    each under the name of its object:
+
+    ```http
+    POST /hooks HTTP/1.1
+    Content-Type: application/json
+    webhook-id: 6f1c2a9e-4b7d-5e3a-9c21-8d4f0b7e2a13
+    webhook-timestamp: 1765791118
+    webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
+
+    {
+      "type": "subscription.activated",
+      "occurred_at": "2026-12-15T09:31:58Z",
+      "data": {
+        "subscription": { "id": "SUB-123-456-789" },
+        "customer": { "id": "CUS-123-456-789" }
+      }
+    }
+    ```
+
+5. **The event ID**, `webhook-id`, MUST be derived from the unique ID of the domain event the
+    Event comes from (a UUID v5 of it, for example), so that a redelivery or a replay of that
+    domain event never makes a second Event. It is the same on every attempt, and the receiver
+    deduplicates by it.
+6. **A version**: a field added to `data` or an Event Type added to the catalog is not a
+    breaking change and is made in place; a receiver MUST ignore the fields and the Event Types it
+    does not know, and the contract says so. A breaking change (a field removed or renamed, a
+    meaning changed) MUST be a new Event Type, `<object>.<fact_in_past>.v2`, published beside the
+    old one until no Webhook selects the old one; a name without a suffix is version 1. A new
+    version of a domain event does not change the Event Type: the webhook component absorbs it.
+7. **The contract**: every Event Type MUST be declared in the `webhooks` section of the OpenAPI
+    document of the service that sends it, with the schema of its `data` and an example.
+8. **A Webhook** MUST be a resource of the API of that service, `/webhooks`, as "API
+    Conventions" defines a resource: its HTTPS address and the names of the Event Types it
+    selects.
+9. **The signing secret**: each Webhook MUST have its own. The API MUST answer it only in the
+    response that creates or rotates it, and it MUST be kept only where the sender keeps it, never
+    in an idempotency record, a log or a trace: a replay of a keyed create reads it from there
+    again. That operation MUST NOT be an agent tool, so that the secret reaches a person, not a
+    model.
+10. **A failed Delivery attempt** MUST be retried with the same `webhook-id` and the same body.
+    After a finite number of attempts, the Delivery ends delivered or failed.
+11. **The address** of a Webhook comes from outside the trust boundary: the sender MUST refuse a
+    private, loopback, link-local, cluster or metadata address at every Delivery attempt, after
+    resolving the name, not only when the Webhook is saved, and only the process that sends MUST
+    have egress to the internet.
 
 ### Persistence
 
@@ -242,7 +517,17 @@ Start a new ADR as a copy of the ADR template, `.aie-os/templates/architecture/a
 - Schema changes MUST be backward-compatible with the currently deployed consumers at the moment of rollout (expand/contract, not lockstep).
 - Destructive data operations (deletes, bulk updates) SHOULD be soft first, with hard deletion as a separate, deliberate step.
 
-### Dates And Time
+### Multi-tenancy
+
+For a platform that serves several tenants. A tenant is a customer of the platform whose data is isolated from the data of every other tenant; the credential of a call identifies its tenant.
+
+- Every tenant-owned object MUST carry the ID of its tenant, and its indexes MUST start with it.
+- Every read and write of tenant-owned data MUST be scoped to the tenant of the caller in the service, never only in the view or the client. An object of another tenant MUST answer as one that does not exist (`404 NF_001`).
+- A message about a tenant-owned object MUST carry the tenant ID in its payload, so that a consumer never looks the tenant up.
+- Every endpoint MUST be tested with a request for an object of another tenant, which answers `404`, and every list with objects of another tenant, which it never returns.
+- A tenant ID MUST NOT be attached to logs, traces or metrics automatically. An opaque reference to a tenant needs a documented support or security purpose, a schema review and an access and retention policy, and MUST NOT become a metric dimension.
+
+### Dates and Time
 
 A time value is one of two kinds, chosen by what it means: an instant, a point on the timeline
 (`created_at`), or a calendar date, a day with a business meaning (`contract_effective_date`).
@@ -257,7 +542,7 @@ number, no string in another format.
     name ends in `_date`.
 3. **From an instant to a date, once.** A date that is born from an instant MUST be derived by a
     rule written in the definition of the attribute: which instant, read in which time zone (the
-    zone of a contract, of the account, the viewer's browser, or UTC). The rule is
+    zone of the contract, of the tenant, the viewer's browser, or UTC). The rule is
     deterministic: the same instant always gives the same date. The derivation happens when the
     fact is recorded; from then on the date is a value that no time zone, of a server, of a viewer
     or of another service, MUST change, and it crosses every boundary as `YYYY-MM-DD`. The model
@@ -302,8 +587,8 @@ fractions only approximately (`0.1`), so it is never the type of a decimal numbe
     conversion on the way.
 2. **In JSON** a decimal number is a JSON number (`"amount": 101.25`), which is exact as text. Its
     reader MUST read it as a decimal and its writer MUST write the digits of the decimal. The
-    default JSON readers and writers of most stacks (for example Python's `json`, Django REST
-    framework, Django's `JSONField`, `JSON.parse`) go through a binary float, and MUST be configured or
+    default JSON readers and writers of the platform (Python's `json`, Django REST framework,
+    Django's `JSONField`, `JSON.parse`) go through a binary float, and MUST be configured or
     replaced wherever a decimal number crosses them, the clients of a service included.
 3. **Range and decimals are contract.** Every decimal field MUST document its range and its
     number of decimals (`minimum`, `exclusiveMaximum`, "at most 6 decimals"). A value outside
@@ -344,32 +629,21 @@ adapter/exporter setup in shared infrastructure.
 
 ## Coding Rules
 
-Cross-cutting rules for all code. They are the default: a language, framework, application-type or technology rule that says otherwise wins for its code. The MUST rules hold regardless of language, framework, application type or technology, and win over all of them.
+Cross-cutting rules for all code in the platform. They are the default: a language, framework, application-type or technology rule that says otherwise wins for its code. The MUST rules hold regardless of language, framework or application type, and win over all of them.
 
 ### Structure
 
-- Keep modules focused and name them after their responsibility, not their layer.
-- Organize by domain first, technical layer second. Organize code by vertical feature when it improves cohesion, change locality, and maintainability.
-- Keep the artifacts needed to change one feature close together.
-- Do not use broad technical-layer separation that scatters one feature across too many unrelated folders.
+- Name a module after its responsibility, not its layer.
+- Organize by domain first, technical layer second. Keep the artifacts needed to change one feature close together.
 - Keep public interfaces small and stable. Widening is cheap; narrowing breaks consumers.
-- Prefer explicit dependencies passed in over hidden global state or static service locators. Prefer constructor or parameter injection for infrastructure dependencies.
-- Code MUST read the current date and time only from a clock provider passed in as a dependency, never from the system clock (`datetime.now()`, `timezone.now()`, `date.today()`, `DateTime.Now`, `new Date()`, `Date.now()`). Tests pass a clock set to the instant they need.
-- Prefer small adapters around external services.
-- Do not create utility modules that accumulate unrelated behavior.
-- Do not couple domain code implicitly through deep environment access.
+- Prefer explicit dependencies passed in over hidden global state or service locators.
+- Code MUST read the current date and time only from a clock provider passed in as a dependency, never from the system clock (`datetime.now()`, `timezone.now()`, `date.today()`, `new Date()`, `Date.now()`). Tests pass a clock set to the instant they need.
 
 ### Behavior
 
 - An API contract MUST NOT be broken silently. Before making a breaking change, stop, name the change and the consumers it breaks, and get the developer's explicit approval.
-- Separate decision logic from side-effect execution to keep business logic testable. Return side-effect plans as data, then apply them in a dedicated executor when practical.
-
-  ```ts
-  const plan = shouldCreateFile ? { filePath: "out.txt", fileContent: "..." } : null;
-  await fileWriter.apply(plan);
-  ```
+- Separate decision logic from side-effect execution. Return a plan as data, then apply it in a dedicated executor.
 - Make side effects visible at the edges of the system.
-- Prefer pure functions for domain logic where feasible.
 - Use structured errors consistently within a module. Do not mix exceptions and error returns for the same failure class.
 - Solve the root cause before adding a workaround. When a workaround is unavoidable, say so in the code and link the cause.
 
@@ -379,11 +653,24 @@ Cross-cutting rules for all code. They are the default: a language, framework, a
 - The addresses of an environment (hostnames, URLs, ports) are configuration, not secrets: they MAY be committed in the environment configuration of a repo.
 - Personal data and full request/response bodies containing customer information MUST NOT be logged.
 
-### Documentation
+### Testing
 
-- README files must explain setup, run, and deployment with direct commands.
-- Tool READMEs must explain usage directly and prefer command examples.
-- Write command-line documentation command-first. Show the command in its final form with concise placeholders like `<value>` or `<value1,value2>`, and avoid explanatory prose before the command.
+- A change MUST NOT be considered complete until the static checks named by the language and framework rules, and those the repository runs, pass.
+- A bug fix MUST come with a regression test that fails without the fix, for the reason the bug report states, and passes with it. A bug that cannot be tested, e.g. a configuration or infrastructure fault, or a race that cannot be made deterministic, takes a visible override with its justification.
+- Acceptance tests prove the requirements of a feature end to end, on the whole system: through its UI, or through its public API when the feature has no UI. They are black box: they use only what a user or an API client can use.
+- Integration tests prove one repo through its own interfaces (its API, its screens, the messages it consumes and publishes), with its real dependencies, such as its database, and with the other repos mocked.
+- Unit tests prove the logic of one function or class, in isolation.
+- Write the integration and unit tests of a behavior change or a bug fix first. See them fail on the missing behavior, then write the code.
+- Write the regression test at the lowest level that shows the bug as reported:
+    - by default, an integration test through the interface of the repo where the bug shows;
+    - a contract test for a contract violation;
+    - a component test for a UI bug, and an end-to-end test only for navigation or a flow across screens;
+    - an acceptance test only when the bug shows only on the whole system, across repos.
+- A unit test alone proves the diagnosis, not the symptom: add one to pin the cause, and use it alone only when the bug is pure logic.
+- The regression test fails with the observed behavior of the bug report. A setup failure, an import error or a missing fixture reproduces nothing.
+- Once a test is committed, make it pass by changing the code. A committed test may be fixed or adjusted when it no longer fits the code or the requirements, as long as it still covers its scenario. Never weaken, skip or delete a test to make it pass.
+- Name each test after the behavior it proves.
+- A behavior that depends on the current time MUST be tested with a fixed clock injected at the instants that matter (a deadline, the turn of a day in the rule's zone). Never use the real clock, a sleep, or a tool that patches the system clock (`freezegun`, `time-machine`, `vi.setSystemTime()`).
 
 ### Style
 
@@ -393,43 +680,6 @@ Cross-cutting rules for all code. They are the default: a language, framework, a
 - Prefer self-explanatory code over comments. Comment only what naming and structure cannot express — usually *why*, not *what*.
 - Keep changes minimal, reversible, and easy to review.
 - Follow the conventions already in the file being edited, even when a different pattern is preferred elsewhere.
-
-### Testing Standards
-
-- A change MUST NOT be considered complete until the strongest available compile-time or static validation of the stack, the static checks named by the language and framework rules, and those the repository runs, pass.
-- Add tests for every behavior change or bug fix.
-- A bug fix MUST come with a regression test that fails without the fix, for the reason the bug report states, and passes with it. A bug that cannot be tested, e.g. a configuration or infrastructure fault, or a race that cannot be made deterministic, takes a visible override with its justification.
-
-#### Test classes
-
-- Acceptance tests prove the requirements of a feature end to end, on the whole system: through its UI, or through its public API when the feature has no UI. They are black box: they use only what a user or an API client can use.
-- Integration tests prove one repo through its own interfaces (its API, its screens, the messages it consumes and publishes), with its real dependencies, such as its database, and with the other repos mocked.
-- Unit tests prove the logic of one function or class, in isolation.
-- Prefer unit tests for domain logic.
-- Prefer integration tests for persistence, network, or framework boundaries, and to cover system boundaries when contracts matter.
-- Always keep a small `smoke` test suite that covers only core end-to-end sanity checks, such as basic command invocation, help output, and required-argument failures. Reserve `smoke` for that suite.
-- Do not use broad end-to-end coverage as the only test layer.
-
-#### Test first and regressions
-
-- Write the integration and unit tests of a behavior change or a bug fix first. See them fail on the missing behavior, then write the code.
-- Write the regression test at the lowest level that shows the bug as reported:
-    - by default, an integration test through the interface of the repo where the bug shows;
-    - a contract test for a contract violation;
-    - a component test for a UI bug, and an end-to-end test only for navigation or a flow across screens;
-    - an acceptance test only when the bug shows only on the whole system, across repos.
-- A unit test alone proves the diagnosis, not the symptom: add one to pin the cause, and use it alone only when the bug is pure logic.
-- The regression test fails with the observed behavior of the bug report. A setup failure, an import error or a missing fixture reproduces nothing.
-- Once a test is committed, make it pass by changing the code. A change to a committed test is the developer's decision.
-
-#### Writing tests
-
-- Name each test after the behavior it proves.
-- A behavior that depends on the current time MUST be tested with a fixed clock injected at the instants that matter (a deadline, the turn of a day in the rule's zone). Never use the real clock, a sleep, or a tool that patches the system clock (`freezegun`, `time-machine`, `vi.setSystemTime()`, `jest.setSystemTime()`).
-- Test observable behavior instead of private implementation details.
-- Keep test setup small and readable.
-- Do not rely on snapshot-heavy tests without focused assertions.
-- Do not write tests that only verify mocks interacted in a certain order.
 
 ### Logging
 
@@ -453,7 +703,7 @@ A runtime adapter implements this contract without introducing a different captu
     function and line), without source lines, locals or formatted exception messages. Keep typed
     worker PID/exit/signal diagnostics where supported. Do not restore arbitrary library text to
     recover a missing reason: add a reviewed adapter for a safe code/category instead.
-- Do not automatically attach actor/customer/tenant identifiers. A non-personal opaque reference
+- Do not automatically attach actor or customer identifiers. A non-personal opaque reference
     needs a documented support/security purpose, schema review and access/retention policy.
     It must not violate the "Security and data" rules of the coding rules or become a metric dimension.
 - Use DEBUG for investigation, INFO for normal boundaries, WARNING for rejected/recoverable
@@ -464,10 +714,17 @@ A runtime adapter implements this contract without introducing a different captu
 
 - Scope context to one request, delivery or job; reset it on success, exception and cancellation.
     Nested operations inherit their caller. Concurrent operations must not share context.
-- HTTP correlation uses one configured header: `X-Request-Id` by default. Validate bounded
-    opaque input, replace a missing/invalid ID and echo it in the response. Use another header
-    only at a boundary agreed with the system on the other side. IDs are diagnostic, never auth,
-    tenancy or idempotency.
+- Every operation (an HTTP request, a message delivery, a job) MUST run under one correlation ID,
+    the request ID, `request_id`. It is the only link between systems: the same ID MUST be used with
+    every system, internal or external, and a correlation header specific to one system MUST NOT
+    be read or sent.
+- On HTTP the request ID MUST travel in `X-Request-Id`, and in no other header. The first
+    component that receives the request (the gateway, or the service when there is none) MUST keep
+    a valid incoming ID, a bounded opaque string, and MUST replace a missing or invalid one with a
+    new one. Every response MUST echo it. Every outbound call MUST send it in `X-Request-Id`, and
+    every message MUST carry it in `meta.request_id`. A job MUST start a new one.
+- The request ID MUST be used for diagnosis only, never for authentication, tenancy or
+    idempotency.
 - Forward only approved correlation fields. Agree ingress trust and sampling before continuing
     incoming trace context. Do not copy header sets, baggage, auth or vendor state automatically.
     A context helper alone is not evidence of end-to-end tracing across actual services.
@@ -478,7 +735,7 @@ A runtime adapter implements this contract without introducing a different captu
 - Instrumentation must not change payloads, transactions, deduplication, acknowledgement order,
     business retry or cancellation behavior. Logs are not durable audit or financial truth.
 - A message carries the context of its publisher in the `meta` of its envelope: `traceparent`
-    and `request_id` under those fixed keys, whatever header the service reads on HTTP. A
+    and `request_id` under those fixed keys. A
     delivery runs as one operation named by the message, linked to the publisher's span (never
     its child) and bound to the `request_id` of the message, replaced when missing or malformed.
     The broker is inside the platform: its carriers are trusted for a link; agree before
@@ -522,57 +779,24 @@ A runtime adapter implements this contract without introducing a different captu
 - Record the event catalogue, outcomes, approved fields, adapters, destination, access/retention,
     loss monitoring, owners and evidence in the service's operational documentation.
 
-### Repository
-
-- A new application MUST start from its stack's template, when one exists.
-- Every repo MUST have a `DEVELOPMENT.md` at its root: how to set it up, run it, test and lint it, with links to the other files it relies on. Keep it current with the code.
-- Every repo MUST include its Solution Architecture in `/architecture/`, as the "Solution Architecture" architecture rules describe.
-- A repo that belongs to a larger platform, and is not its monorepo, MUST link to the platform's architecture repo from its `DEVELOPMENT.md`.
-- Before working in a repo, read its `DEVELOPMENT.md`.
-
-### Typescript Cli
-
-- Keep one module per command, in one folder for the commands.
-- Prefer one real executable entrypoint even when local and installed command surfaces differ.
-- Prefer command parsing and command execution implemented in TypeScript source.
-- Do not create generic catch-all files such as `utils.ts` for unrelated behavior.
-
 ## Language: typescript
 
 ### Compiler
 
-- Use strict compiler settings and keep type errors at zero. `strict` is on; do not weaken it per file.
-- Code changes must pass TypeScript compilation or the strongest configured static type check before they are considered complete.
-- No `any` in production code. Use `unknown` and narrow it. An unavoidable `any` needs a comment explaining why, at a documented boundary.
+- `strict` is on. Do not weaken it per file.
+- No `any`. Use `unknown` and narrow it. An unavoidable `any` needs a comment explaining why.
 - No `@ts-ignore`. `@ts-expect-error` with a reason is acceptable when the failure is temporary and tracked.
 - Explicit return types on exported functions. Inference is fine for locals.
 
-### Files and exports
+### Style
 
-- Use one primary exported type, function, class, or module value per file. The file name must match the primary export.
-- Supporting `interface` and `type` contract objects may stay in the same file when they are tightly scoped to that primary export.
-- If an `interface` or `type` contract is used by only one implementation and is not reused, it may stay in the same file as that implementation.
-- If a contract is defined in its own file, keep its request and response types in that same file.
-- Named exports. Reserve default exports for framework files that require them.
 - `import type { ... }` for type-only imports.
-- No circular imports between modules.
-
-### Types
-
-- Prefer explicit domain types over loose object literals.
 - Prefer `type` for unions and function shapes, `interface` for object contracts meant to be extended.
 - No enums. Use a union of string literals, or a `const` object with `as const`.
-- Model impossible states out of existence with discriminated unions rather than optional fields checked at runtime. Prefer discriminated unions for state and result modeling.
-- Prefer `readonly` data where mutation is not required.
-- Validate untrusted runtime input at the boundary before narrowing types, and type the result. Do not cast untrusted input, and do not use type assertions to bypass missing validation.
+- Named exports. Reserve default exports for framework files that require them.
 
 ### Practice
 
-- Keep asynchronous flows explicit and handle rejected promises.
-- Do not use shared mutable module state for request-scoped behavior.
-- If a TypeScript project already uses a package manager, keep it and do not switch it implicitly.
-- Name test files after the command or subsystem under test, using `<subject>.test.ts` or `<subject>.test.js`.
-
-## Project Coding Rules
-
-- Read `DEVELOPMENT.md` before running, testing, building this repo's own context, or releasing AIE OS.
+- Model impossible states out of existence with discriminated unions rather than optional fields checked at runtime.
+- Validate data crossing a system boundary at the boundary, and type the result. Do not cast untrusted input.
+- No circular imports between modules.

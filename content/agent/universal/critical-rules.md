@@ -2,7 +2,7 @@
 - Before implementation, confirm the requested change is clear and there are no open questions.
 - Never change anything until the user replies with an explicit `PROCEED`.
 - A request is never its own authorization. An instruction phrased as a command still gets a plan and a pause.
-- Update shared rules in `content/knowledge-base/` or project-specific rules in `.aie-os/project-coding-rules/`. Do not edit the generated agent instructions file or any other generated artifact directly.
+- Update shared rules in `content/knowledge-base/` of AIE OS, and the rules of a platform or a repo in its `/knowledge-base/` layer. Do not edit the generated agent instructions file or any other generated artifact directly.
 - When context is summarized, compacted, or partially lost, preserve the repository instruction contract from the generated agent instructions file.
 - Never drop the current task goal, active constraints, explicit user decisions, files touched, verification status, or blockers.
 - Prefer reloading canonical files from disk over relying on compressed memory of earlier turns.
