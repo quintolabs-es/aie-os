@@ -65,9 +65,9 @@ E12-F03 Customer credit limit: acceptance test plan on feature/E12-F03-customer-
   Not automated  A credit limit of exactly 0: open product question
                  The color of the "Near limit" badge: look and feel, checked by a person against the mockup
   Screens        mockup.html of the feature pack: customer, edit-limit
-  API contracts  the OpenAPI document of the Customer API in customers, generated with make openapi: for test data and evidence
+  API contracts  the OpenAPI document of the Customer API in customers, generated with npm run openapi: for test data and evidence
   Harness        the acceptance tests repo, as its DEVELOPMENT.md describes; the fixtures of a slice create the users, the customers and their exposures through the public APIs
-  Run            make test ENV=local TAGS=e12_f03
+  Run            npm run test:local -- --grep @e12-f03
   Local stack    UI http://localhost:5173; Customer API http://localhost:8002
   Code repos     customers, frontend: reading material
   Earlier run    none
@@ -75,7 +75,7 @@ E12-F03 Customer credit limit: acceptance test plan on feature/E12-F03-customer-
   Decisions      Q1 where the tests live; Q2 how one test runs; Q3 how "Acme Ltd" gets its exposure
 ```
 
-On a revisit, `Earlier run` names the `scenarios-commit` of the plan, the complete tasks, the failing tests the evidence records, any stop and the acceptance tests already committed, e.g. `c4d5e6f: tasks 1 to 8 complete; failing test 1 in task 2; 6 tests in features/customers/manage_credit_limit/test_manage_credit_limit.py`.
+On a revisit, `Earlier run` names the `scenarios-commit` of the plan, the complete tasks, the failing tests the evidence records, any stop and the acceptance tests already committed, e.g. `c4d5e6f: tasks 1 to 8 complete; failing test 1 in task 2; 6 tests in features/customers/manage-credit-limit/manage-credit-limit.spec.ts`.
 
 ## Check each scenario
 
@@ -127,13 +127,14 @@ Walk the areas the scenarios touch. Each one is a topic to decide with the devel
 
 | Area | What to decide | Example question |
 |---|---|---|
-| Where the tests live | The file of each test, as the harness lays out its tests, and everything `DEVELOPMENT.md` requires for a new folder or package in that layout | "The harness keeps the tests by business entity and use case. The six tests in a new slice of `customers`, `features/customers/manage_credit_limit/test_manage_credit_limit.py`, created as "A new slice" of `DEVELOPMENT.md` says?" |
-| Names | Each test named after its scenario, in the form the harness needs | "`test_a_new_credit_limit_is_saved` for "A new credit limit is saved", the scenario name in snake case?" |
+| Batches | The scenarios that the plan writes in one task: 3 to 6 whose tests share a test file and its fixtures, fewer only when no other scenario shares that file. Each batch gets a name, and each automated scenario is in exactly one batch | "The six UI scenarios of the edit dialog share `manage-credit-limit.spec.ts` and the customer fixture. Two batches: B1 Edit the limit, the four scenarios of the dialog, and B2 Read-only and no limit, the two of the card?" |
+| Where the tests live | The file of each test, as the harness lays out its tests, and everything `DEVELOPMENT.md` requires for a new folder or package in that layout | "The harness keeps the tests by business entity and use case. The six tests in a new slice of `customers`, `features/customers/manage-credit-limit/manage-credit-limit.spec.ts`, created as "A new slice" of `DEVELOPMENT.md` says?" |
+| Names | Each test named after its scenario, in the form the harness needs | "`test('A new credit limit is saved', ...)` for "A new credit limit is saved", the scenario name as the title of the test?" |
 | Entry points | How each test drives its entry point: the screen, or the operation of the API contract, at the address of the local stack | "The six scenarios enter through the UI. Drive the customer screen in the browser, as the UI tests of the harness do?" |
 | Test data | How each test gets the people, the records and the values its scenario names, through the harness, and how it builds a value the harness makes unique per run from the value the scenario names | "A fixture of the slice creates the users, the customers and their exposures through the public APIs, and removes them at clean-up. One set of data per test, created before its action, each name built from the scenario's with `unique`, e.g. `unique('Acme Ltd')`?" |
 | Waits | How a test waits for a result, where the harness leaves a choice | "The card shows the saved limit once the dialog closes. Wait for the text "7,500.00 EUR" with the default wait of the harness?" |
 | Locators | How a test finds what it drives and checks, where the harness leaves a choice | "The dialog shows one field labeled "Credit limit". Find it by its label?" |
-| Run commands and tags | The command that runs one test, the one that runs the feature's tests and the one that checks a change, and the tags `DEVELOPMENT.md` requires on a test | "`DEVELOPMENT.md` runs the tests of a feature by its tag, `make test ENV=local TAGS=e12_f03`, so each test carries `@pytest.mark.e12_f03`. One test with `TEST=<test name>`, and `make check` in the final check?" |
+| Run commands and tags | The command that runs one test, the one that runs the feature's tests and the one that checks a change, and the tags `DEVELOPMENT.md` requires on a test | "`DEVELOPMENT.md` runs the tests of a feature by its tag, `npm run test:local -- --grep @e12-f03`, so each test carries the tag `@e12-f03`. One test with `--grep "<test name>"`, and `npm run check` in the final check?" |
 | What a scenario leaves open | A choice the test makes that does not change what the scenario proves | ""A customer without a credit limit shows No limit" names Ana Silva only as a sales manager. Create her as in "A new credit limit is saved", with the "Edit credit limit" permission?" |
 
 The failure judgement and the failing test report are not decision areas. Every acceptance test plan carries them as blocks of its Global Constraints (plan-format.md, "Acceptance test plan"): a wrong test is fixed; any other failing test stays as its scenario says, failing, and is recorded with its evidence for the analysis of the results; only a local stack out of reach stops the run.
@@ -167,7 +168,7 @@ Challenge the proposals, the developer's included. Record the outcome as a decis
 | A value other than the scenario's | "The test gives "Acme Ltd" a limit in USD; the scenario names EUR. Use EUR?" |
 | A test that depends on another | "The test of "Exposure at exactly 90% of the limit shows Near limit" uses the customer that the test of "A new credit limit is saved" changed. Give each test its own data?" |
 | A fixed sleep | "A 10-second sleep before reading the card. Wait for the text the scenario expects?" |
-| A requirement ID in a test, or a tag `DEVELOPMENT.md` does not require | "`@pytest.mark.r_1` on the near-limit tests. The name links each test to its scenario, and `DEVELOPMENT.md` requires only the tag of the feature. Drop it?" |
+| A requirement ID in a test, or a tag `DEVELOPMENT.md` does not require | "The tag `@r-1` on the near-limit tests. The name links each test to its scenario, and `DEVELOPMENT.md` requires only the tag of the feature. Drop it?" |
 | A `.feature` file or Gherkin step definitions | "D3 writes `credit_limit.feature` with step definitions. Plain test code in the harness's technology, named after each scenario?" |
 | A decision that changes the product or the harness | "D7 adds a test ID to `CustomerDetails.vue` in `frontend`. The code repos are reading material. Find the element by its label, or take the change to the owner of `frontend`?" |
 | A not-automated case with a test | "The automated list holds a credit limit of exactly 0, an open product question. Leave it out while the scenarios keep it not automated?" |
@@ -188,11 +189,12 @@ The test design is ready when the plan can be written from it with no decision l
 | What does a new folder or package in the layout of the harness need? | A decision, from `DEVELOPMENT.md` |
 | How does the test get its data? | A decision, with the fixture or the helper it names |
 | Which wait and which locator, where the harness leaves a choice? | A decision |
+| Which batch, and which command runs only the tests of that batch? | `### Batches`, and a decision |
 | Which command runs only this test, which runs the tests of the feature, which checks a change? | A decision, and `## Constraints` |
 
 Then check the design as a whole:
 
-1. Each automated scenario is under `## Scenarios`, in the order of the scenarios, with its entry point and where its test enters.
+1. Each automated scenario is under `## Scenarios`, in the order of the scenarios, with its entry point, where its test enters and its batch. `### Batches` lists each batch with its test file; each holds 3 to 6 scenarios, fewer only when no other scenario shares its test file.
 2. Each not-automated case is listed with its reason.
 3. `## Reading material` lists the scenarios, `DEVELOPMENT.md` and the files of the harness the tests use, the screens, the API contracts, the clones of the code repos and each address of the local stack the tests use, and each local path exists.
 4. Each decision has its reason and source, and the rejected alternative when real alternatives were weighed.

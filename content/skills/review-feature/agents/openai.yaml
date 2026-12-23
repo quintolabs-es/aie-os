@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Feature"
+  short_description: "Review a feature's changes in every repo"
+  default_prompt: "Use $review-feature to review what a feature branch or its pull requests change against the rules."

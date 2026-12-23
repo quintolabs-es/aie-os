@@ -1,0 +1,4 @@
+interface:
+  display_name: "Explain Implementation Inline"
+  short_description: "Explain an implementation in a page, with threads"
+  default_prompt: "Use $explain-implementation-inline to explain what was implemented in a local page and answer questions on each item."

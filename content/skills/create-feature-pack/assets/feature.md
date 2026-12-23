@@ -2,7 +2,6 @@
 id: {{feature-id, e.g. E71-F01}}
 title: {{title, e.g. Customer credit limit}}
 epic: {{the epic this feature belongs to, e.g. epic-71-credit-limit}}
-status: draft
 ---
 
 # {{feature-id}} — {{title}}

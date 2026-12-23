@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Code"
+  short_description: "Review code against the coding rules"
+  default_prompt: "Use $review-code to review a folder, a repo or a pull request against the coding rules."

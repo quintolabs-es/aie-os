@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Architecture Diagram"
+  short_description: "Write a draw.io diagram to the standard"
+  default_prompt: "Use $create-architecture-diagram to write a draw.io architecture diagram as the architecture standard says."

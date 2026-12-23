@@ -1,6 +1,6 @@
 # Plan Format
 
-How the plan of one repo is written: the implementation plan of a code repo, or the acceptance test plan of the acceptance tests repo. The `create-implementation-plan` and `create-acceptance-test-plan` skills hand this file by path to the writer of one plan, a subagent per plan or, in an agent that cannot start subagents, the session itself, with the absolute path of `<repo>`, the feature ID, the branch, the start of its commit messages and, on a revisit, the number of the last complete task. Follow it as written.
+How the plan of one repo is written: the implementation plan of a code repo, or the acceptance test plan of the acceptance tests repo. The `create-implementation-plan` and `create-acceptance-test-plan` skills hand this file by path to the writer of one plan, a subagent per plan or, in an agent that cannot start subagents, the session itself, with the absolute path of `<repo>`, the feature ID, the branch and, on a revisit, the number of the last complete task. Follow it as written.
 
 When the dispatch says the plan is an acceptance test plan, the section "Acceptance test plan" changes what it names. Read that section before writing.
 
@@ -50,7 +50,7 @@ independently testable deliverable.
 
 ## Plan Document Header
 
-**Every plan MUST start with this frontmatter and this header.** Replace `<feature-id>`, `<repo name>`, `<feature-branch>` and `<feature-ref>` with their values: the branch and the start of its commit messages, as the dispatch gives them, e.g. `feature/PROJ-123-E12-F03-customer-credit-limit` and `PROJ-123 E12-F03` with a ticket, `feature/E12-F03-customer-credit-limit` and `E12-F03` without:
+**Every plan MUST start with this frontmatter and this header.** `persona` is the persona of the stack of `<repo>`, as `conventions.md`, "Persona", says, e.g. `typescript-backend-developer`: the agent context the code of this plan is written under. Take it from the personas AIE OS lists; when none fits the stack, `developer`. Replace `<feature-id>`, `<repo name>`, `<feature-branch>` and `<feature-ref>` with their values, as `conventions.md`, "Version control", says, e.g. `feature/PROJ-123-E12-F03-customer-credit-limit` and `PROJ-123 E12-F03` with a ticket:
 
 ```markdown
 ---
@@ -58,6 +58,7 @@ feature: <feature-id>
 repo: <repo name>
 branch: <feature-branch>
 design: docs/plans/<feature-id>-design.md
+persona: <persona>
 status: draft
 ---
 
@@ -125,9 +126,9 @@ Implements: [the part of the feature pack this task implements, quoted or linked
 Applies: [the decisions of the BC design it applies, e.g. D1, D3]
 
 **Files:**
-- Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py:123-145`
-- Test: `tests/exact/path/to/test.py`
+- Create: `exact/path/to/file.ts`
+- Modify: `exact/path/to/existing.ts:123-145`
+- Test: `tests/exact/path/to/file.test.ts`
 
 **Interfaces:**
 - Consumes: [what this task uses from earlier tasks — exact signatures]
@@ -137,18 +138,19 @@ Applies: [the decisions of the BC design it applies, e.g. D1, D3]
 
 - [ ] **Step 1: Write the failing test**
 
-```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
+```typescript
+test("specific behavior", () => {
+  const result = fn(input);
+  expect(result).toEqual(expected);
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: FAIL with "function not defined"
+Run: `npx vitest run tests/path/file.test.ts -t "specific behavior"`
+Expected: FAIL with "fn is not defined"
 
-- [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
+- [ ] **Step 3: Implement `fn(input: InputType): ResultType` in `exact/path/to/file.ts`**
 
 One line on the approach when the signature and the test leave a choice
 (which library call, which data structure); a code block only for an
@@ -156,13 +158,13 @@ algorithm they do not determine.
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `pytest tests/path/test.py::test_name -v`
+Run: `npx vitest run tests/path/file.test.ts -t "specific behavior"`
 Expected: PASS
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add tests/path/test.py src/path/file.py
+git add tests/path/file.test.ts src/path/file.ts
 git commit -m "<feature-ref>: <outcome>"
 ```
 ````
@@ -216,78 +218,99 @@ The acceptance tests prove the acceptance test scenarios from outside the produc
 
 ### What changes
 
-- **The design and the plan** are the test design, `docs/plans/<feature-id>-acceptance-design.md` in `<repo>`, and the plan, `docs/plans/<feature-id>-acceptance.md`, so that they never collide with the BC design and the implementation plan of a repo that is both a code repo and the acceptance tests repo. Use these paths in the frontmatter and the header. Read the test design and the files its `## Reading material` names: the scenarios, `DEVELOPMENT.md` and the harness, the screens and the API contract documents. Their paths are relative to the feature workspace folder, the parent folder of `<repo>`. The clones of the code repos are listed so that no task changes them: write no test from their code.
-- **The header.** The title is `# [Feature Name] Acceptance Test Plan`. `branch` is the branch the dispatch gives. The frontmatter adds `scenarios-commit: <commit>` after `design`; `create-acceptance-test-plan` fills it when the developer approves the plan. **Tech Stack** names the harness. The **Goal:** line starts with `Acceptance tests`, e.g. `Acceptance tests of the 4 automated scenarios of E12-F03, on the local stack.`
-- **No failing test first.** A task writes its test, runs it and expects a pass. The steps "Write the failing test" and "Run it to make sure it fails" do not apply.
+- **The design** is the test design, `docs/plans/<feature-id>-design.md` in `<repo>`. Read it and the files its `## Reading material` names: the scenarios, `DEVELOPMENT.md` and the harness, the screens and the API contract documents. Their paths are relative to the feature workspace folder, the parent folder of `<repo>`. The clones of the code repos are listed so that no task changes them: write no test from their code.
+- **The header.** The title is `# [Feature Name] Acceptance Test Plan`. `branch` is the branch the dispatch gives. The frontmatter adds `scenarios-commit: <commit>` between `design` and `persona`; `create-acceptance-test-plan` fills it when the developer approves the plan. **Tech Stack** names the harness. The **Goal:** line starts with `Acceptance tests`, e.g. `Acceptance tests of the 4 automated scenarios of E12-F03, on the local stack.`
+- **No failing test first.** A task writes the tests of its batch, runs them and expects a pass. The steps "Write the failing test" and "Run it to make sure it fails" do not apply.
 - **The scenarios are the boundary.** One test per automated scenario, with the values the scenario names, in plain test code in the technology of the harness. No test for a not-automated case, and none beyond the scenarios.
+- **A task per batch, not per scenario.** The test design puts the automated scenarios in batches: 3 to 6 scenarios whose tests share a test file and its fixtures. Fewer than 3 only when no other scenario shares that file. A batch is the unit of "Task Right-Sizing": one implementer writes its tests, one command runs them, one reviewer checks its diff. A task per scenario starts a fresh implementer and a fresh reviewer for each test, and each of them reads the same harness and the same test file again.
 - **Predict no result by running.** Run no test and no tool while writing the plan. An expected result comes from `DEVELOPMENT.md`, the documentation of the tool or a decision of the test design.
 - **No task changes `DEVELOPMENT.md`, the harness, the scenarios or the product.** A command the test design decides is used as the design gives it.
 
 ### Tasks
 
 - **Task 1: The local stack runs the feature.** One step per address of the test design's reading material: the command and the output that means the address answers. Use the health check that `DEVELOPMENT.md` gives for the address, with the result it expects. When it gives none, use `curl -s -o /dev/null -w '%{http_code}\n' <address>`, expected to print a status code other than `000`, which curl prints when nothing answers. It has no `Files:` block and no commit step.
-- **One task per automated scenario,** in the order of the scenarios, in the structure below. The task carries the steps of its scenario and where its entry point is described, so its brief stands alone: an implementer and a reviewer see only the brief.
+- **One task per batch of the test design,** in the structure below. The batches come in the order of their first scenario, and the scenarios of a batch in the order of the scenarios. Each automated scenario is in exactly one task. The task carries the steps of each of its scenarios and where each entry point is described, so its brief stands alone: an implementer and a reviewer see only the brief.
 - **The last task: Final check.** It has no `Files:` block and no commit step. Its three steps:
     1. Run the command that runs the acceptance tests of the feature. Expected: every test of the feature runs, and every test that fails or is skipped is a failing test the plan records. Name no count: one test can give several results.
     2. Run the command `DEVELOPMENT.md` names to check a change. Expected: passes.
     3. Run `git diff --stat <scenarios-commit> -- <scenarios>`, with the placeholder `<scenarios-commit>` left in the command, never replaced by a commit: execution takes it from the plan's frontmatter, the commit of the repo when the plan was last approved, so the step holds after a revisit. Expected: no output, or output that this task records in its own `Scenarios changed (Task <n>):` line. `<scenarios>` is the path of the scenarios from the repo root.
 - `Implements:` of Task 1 and of the last task reads `every automated scenario of the feature`.
 
-A scenario task:
+A batch task, here with two scenarios; a batch holds 3 to 6:
 
 ````markdown
-### Task N: "[Scenario name, exactly as the scenarios write it]"
+### Task N: [Batch name, as the test design names it]
 
-Implements: the scenario "[scenario name]"
+Implements: the scenarios "[scenario name]", "[scenario name]"
 Applies: [the decisions of the test design it applies, e.g. D1 to D6]
 
-**Scenario:** [the steps of the scenario, copied from the scenarios word for word, as a quote]
-
-**Entry point:** [UI or API, with the screen or the operation, and the path of the screens or of the API contract document that describes it]
-
 **Files:**
-- Create: `exact/path/to/new/package/__init__.py` [only what `DEVELOPMENT.md` requires for a new folder or package in the layout of the harness]
-- Test: `exact/path/to/test_file.py`
+- Create: `exact/path/to/new/folder/index.ts` [only what `DEVELOPMENT.md` requires for a new folder or package in the layout of the harness]
+- Test: `exact/path/to/file.spec.ts`
 
 **Interfaces:**
 - Consumes: [the fixtures and helpers of the harness and of earlier tasks — exact names]
 - Produces: [the fixtures and helpers later tasks rely on — exact names, and what each gives]
 
-- [ ] **Step 1: Write the test `test_name` in `exact/path/to/test_file.py`**
+#### Scenario "[scenario name, exactly as the scenarios write it]"
 
-```python
-def test_name(fixture):
-    ...
-    assert ...
+**Scenario:** [the steps of the scenario, copied from the scenarios word for word, as a quote]
+
+**Entry point:** [UI or API, with the screen or the operation, and the path of the screens or of the API contract document that describes it]
+
+- [ ] **Step 1: Write the test `"test name"` in `exact/path/to/file.spec.ts`, after `"test before"`**
+
+```typescript
+test("test name", async ({ fixture }) => {
+  // ...
+  expect(/* ... */);
+});
 ```
 
-[The name of the test, its data, its action through the entry point and its assertions, as code, with the exact values of the scenario. A fixture or a helper that the test needs and the harness lacks is written in this step, in a file of the tests of the feature that the test design decides, never in a file of the harness.]
+[The name of the test, its data, its action through the entry point and its assertions, as code, with the exact values of the scenario. When the test design orders the tests of the file, the step title names where the test goes: after the test that comes just before it in that order, one in the file or written by an earlier step or task, or first in the file. The implementer puts the test there, not at the end of the file. Without that order, the title ends at the file. A fixture or a helper that the test needs and the harness lacks is written in this step, in a file of the tests of the feature that the test design decides, never in a file of the harness.]
 
-- [ ] **Step 2: Run the test**
+#### Scenario "[scenario name]"
 
-Run: `[the command that runs this test only]`
-Expected: PASS. A failure is judged as the Failure judgement block says.
+**Scenario:** [...]
 
-- [ ] **Step 3: Commit**
+**Entry point:** [...]
+
+- [ ] **Step 2: Write the test `"other test name"` in `exact/path/to/file.spec.ts`, after `"test name"`**
+
+[...]
+
+- [ ] **Step 3: Run the tests of the batch**
+
+Run: `[the command that runs the tests of this batch only, from the batch line of the test design]`
+Expected: PASS for each test. A failure is judged as the Failure judgement block says.
+
+- [ ] **Step 4: Check the change**
+
+Run: `[the command DEVELOPMENT.md names to check a change]`
+Expected: passes.
+
+- [ ] **Step 5: Commit**
 
 ```bash
-git add exact/path/to/test_file.py
-git commit -m "<feature-ref>: acceptance tests, [scenario name]"
+git add exact/path/to/file.spec.ts
+git commit -m "<feature-ref>: acceptance tests, [batch name]"
 ```
 ````
+
+The `#### Scenario` headings carry no word "Task": they stay inside the brief of their task.
 
 ### Global Constraints
 
 Global Constraints hold, in this order: the `Constraints` of the test design, one line each; the commit message line; `Contract: None.`; and the six blocks below. Copy the blocks with their wording. Replace only the `{{...}}` placeholders. A placeholder in angle brackets is filled by execution, and stays.
 
 ```markdown
-Commit messages: `{{feature-id}}: acceptance tests, <scenario name>`, for the commit of a task. Stage files by path.
+Commit messages: `{{feature-id}}: acceptance tests, <batch name>`, for the commit of a task. Stage files by path.
 
 Contract: None.
 
 Baseline commands: `{{the command DEVELOPMENT.md names to check a change}}`. Execution runs only this command before Task 1. The acceptance tests run in the tasks.
 
-Test cycle: a task writes the test of its scenario, runs it and expects a pass. No failing run comes first: the product is expected to hold the behavior. A task runs only its own test, never the whole suite: the tests of the feature run together in the last task. A fix, in a task or after a review, changes the test and runs it again. A test that fails for a reason other than its own code is recorded, not fixed: this plan writes and runs the tests, and the analysis of what fails is a later step. Wherever the methods ask for a green suite, e.g. in a fix after the final review, a green suite means no failure outside the failing tests the plan records.
+Test cycle: a task writes the tests of the scenarios of its batch, runs them with one command and expects a pass. No failing run comes first: the product is expected to hold the behavior. A task runs only the tests of its batch, never the whole suite: the tests of the feature run together in the last task. While it writes the tests, a task checks only the files it changes, with `{{the commands DEVELOPMENT.md gives to lint and format one file, or "no check per file" when it gives none}}`. It runs `{{the command DEVELOPMENT.md names to check a change}}` itself once, after the tests of its batch ran and before its commit, never once per test. A fix, in a task or after a review, changes the test, runs the tests it changed again, and runs the check of a change again before its commit. A test that fails for a reason other than its own code is recorded, not fixed: this plan writes and runs the tests, and the analysis of what fails is a later step. Wherever the methods ask for the whole suite or a green suite, e.g. in a fix after the final review, the suite is the tests of the feature, run with the command of the first step of the last task, never the tests of other features, and a green suite means no failure outside the failing tests the plan records.
 
 Check tasks: Task 1 and the last task change no file and have no commit. In both methods the executor runs their steps itself and compares each output with its `Expected:` line, with no implementer, no reviewer and no `task-done`. `<scenarios-commit>` in a step is the `scenarios-commit` of the plan's frontmatter. When every step matches, it writes `Task <n>: complete (checks: <command> → <result>; <command> → <result>)` to the ledger, one pair per step. A wrong test that the last task finds is fixed as the Failure judgement block says: by the executor in the inline method, by one implementer with its task review in the subagent method. The last task then runs again from its first step.
 
@@ -296,14 +319,14 @@ Scenarios: the tests prove the scenarios of `{{the path of the scenarios from th
 Failure judgement: a failing test is judged once, to tell a wrong test from every other failure. The test is ruled out first: its locators, waits and data hold, and the evidence shows the answer of the product at the entry point, on the screen or in the request and the response. When the harness keeps neither, repeat the action of the test through the harness and record the request and the response. The code of the product is not read. Take the first case that fits:
 
 - A wrong test, e.g. a locator, a wait or its own data: fixed in its task and run again, before its commit. A test that an earlier task committed: fixed with a ruling, in a commit `{{feature-id}}: acceptance tests, fix <scenario name>`. A test fix that needs a choice: a ruling, when the choice leaves what the scenario asserts unchanged. One test gets at most three attempts: a third attempt without progress makes it the last case below.
-- The local stack, the harness or the test data out of reach: nothing answers, e.g. a refused connection, a timeout, or a step of Task 1 whose output differs from its `Expected:` line. An answer the scenario does not expect, an error status included, is the last case below: `Stop: local stack — <what does not answer> — <the command and its result>`. Execution never starts, stops or changes the local stack. Settled by the developer, who brings the local stack up as `DEVELOPMENT.md` says. Execution then runs again. A task that stopped with a WIP commit keeps its WIP test, runs it again and skips its commit step when nothing is left to commit.
+- The local stack, the harness or the test data out of reach: nothing answers, e.g. a refused connection, a timeout, or a step of Task 1 whose output differs from its `Expected:` line. An answer the scenario does not expect, an error status included, is the last case below: `Stop: local stack — <what does not answer> — <the command and its result>`. Execution never starts, stops or changes the local stack. Settled by the developer, who brings the local stack up as `DEVELOPMENT.md` says. Execution then runs again. A task that stopped with a WIP commit keeps its WIP tests, runs them again and skips its commit step when nothing is left to commit.
 - Any other failure: the product does not do what the scenario says or answers other than its API contract, the scenario contradicts the screens or the API contract or cannot run through its entry point as written, the scenario depends on behavior the scenarios and the screens leave open, or a third attempt at the test made no progress. No stop and no ruling: the test stays as the scenario says, failing. The task records it as the Failing test report block says, commits and is complete, and the run goes on. The test of a recorded failing test that still fails gets no new number: it gets a `still fails` line, as the Failing test report block says, and its task names that failing test in its completion line or its `checks:` line. Which of these it is, and its fix, belong to the analysis of the results.
 
 The last task runs every step. A test that fails or is skipped in its first step and is not a recorded failing test (Failing test report) is judged as above, a skipped test as a failing one: a wrong test is fixed and the last task runs again from its first step; any other failure is recorded, and the step then matches. Output from its git check means the scenarios changed since the plan was approved: the executor writes `Scenarios changed (Task <n>): <the output>`, with `<n>` the number of the last task, to the ledger and to the plan's `## Evidence` in the same message, and the step then matches.
 
-An implementer subagent reports a failing test as DONE_WITH_CONCERNS, with the line of the Failing test report block in its report file, and a stop as BLOCKED, with its reason. It writes neither to the ledger nor to the plan.
+An implementer subagent reports failing tests as DONE_WITH_CONCERNS, with one line of the Failing test report block per failing test in its report file, and a stop as BLOCKED, with its reason. It writes neither to the ledger nor to the plan.
 
-Failing test report: the executor writes a failing test to the ledger and to the plan's `## Evidence` in the same message, numbered in the plan: `Failing test <k>: "<scenario name>". Test: <the test and its file>. Entry point: <UI and the screen, or API and the operation>. Expected: <what the scenario says, with its values>. Actual: <what the product did, or what each attempt tried>. Evidence: <a screenshot, or the request and the response>.` In the subagent method the executor writes the line when the implementer reports it, then goes on to the task review, which checks that the test is not wrong. The evidence step puts it after the completion line of its task. No commit stages the plan. The completion line of its task names it. In the inline method the executor appends that line itself, since `task-done` records only a passing run: `Task <n>: complete (commits <base7>..<head7>, tests: <command> → 1 failed, failing test <k>)`. In the subagent method the line reads `Task <n>: complete (commits <base7>..<head7>, review clean, failing test <k>)`. A failing test found outside its own task, in the last task or in a fix after the final review, is recorded the same way, with no completion line of its own: the last task names it in its `checks:` line. A recorded failing test is a `Failing test <k>:` line of `## Evidence` with no later closing line for it. A new failing test takes the next number after the highest, also when its test failed before under a number that is closed now. When a later run finds the test of a recorded failing test still failing, the executor writes `Failing test <k>: still fails (Task <n>). Test: <the test and its file>. Actual: <what the product did in this run>. Evidence: <...>` the same way: it does not close the failing test, and its analysis reads its first line with its latest `still fails` line. A closing line is written the same way: `Failing test <k>: passes (<command> → <result>)`, when any later run finds the test of a recorded failing test passing; `Failing test <k>: removed (Task <n>)`, when Task <n>, whose `Implements:` line names failing test <k>, removes its test. A task whose `Implements:` line names failing test <k> and that changes or renames its test closes it with `passes` once its test passes. The hand-over lists, by number and scenario, every recorded failing test, and the `Scenarios changed (Task <n>):` line of the last task, when it wrote one. While a failing test is recorded or that line is there, its `Next:` line names as the next step the analysis of the failing tests and the changed scenarios that `## Evidence` of the plan records, in place of the push and the PR, which come after the analysis.
+Failing test report: the executor writes a failing test to the ledger and to the plan's `## Evidence` in the same message, numbered in the plan: `Failing test <k>: "<scenario name>". Test: <the test and its file>. Entry point: <UI and the screen, or API and the operation>. Expected: <what the scenario says, with its values>. Actual: <what the product did, or what each attempt tried>. Evidence: <a screenshot, or the request and the response>.` In the subagent method the executor writes each line when the implementer reports it, then goes on to the task review, which checks that the test is not wrong. The evidence step puts it after the completion line of its task. No commit stages the plan. The completion line of its task names each failing test of the batch. In the inline method the executor appends that line itself, since `task-done` records only a passing run: `Task <n>: complete (commits <base7>..<head7>, tests: <command> → 2 failed, failing tests <k>, <m>)`. In the subagent method the line reads `Task <n>: complete (commits <base7>..<head7>, review clean, failing tests <k>, <m>)`. With one failing test it reads `failing test <k>`. A failing test found outside its own task, in the last task or in a fix after the final review, is recorded the same way, with no completion line of its own: the last task names it in its `checks:` line. A recorded failing test is a `Failing test <k>:` line of `## Evidence` with no later closing line for it; a `Product bug <k>:` line, from a plan written with an earlier version, counts the same. A new failing test takes the next number after the highest of both, also when its test failed before under a number that is closed now. When a later run finds the test of a recorded failing test still failing, the executor writes `Failing test <k>: still fails (Task <n>). Test: <the test and its file>. Actual: <what the product did in this run>. Evidence: <...>` the same way: it does not close the failing test, and its analysis reads its first line with its latest `still fails` line. A closing line keeps the prefix of the line it closes, e.g. `Product bug <k>: passes (...)`, and is written the same way: `Failing test <k>: passes (<command> → <result>)`, when any later run finds the test of a recorded failing test passing; `Failing test <k>: removed (Task <n>)`, when Task <n>, whose `Implements:` line names failing test <k>, removes its test; a `fixed` line, from an earlier version, closes too. A task whose `Implements:` line names failing test <k> and that changes or renames its test closes it with `passes` once its test passes. The hand-over lists, by number and scenario, every recorded failing test, and the `Scenarios changed (Task <n>):` line of the last task, when it wrote one. While a failing test is recorded or that line is there, its `Next:` line names as the next step the analysis of the failing tests and the changed scenarios that `## Evidence` of the plan records, in place of the push and the PR, which come after the analysis.
 ```
 
 ### Review Focus
@@ -323,20 +346,19 @@ No test is added for a line of this section.
 
 The checks of "Self-Review" hold, with these changes:
 
-- **Design coverage** reads the scenarios too: each automated scenario has exactly one task, in the order of the scenarios, and no not-automated case has one.
+- **Design coverage** reads the scenarios too: each automated scenario is in exactly one task, the batch the test design gives it, and no not-automated case is in one. A batch holds 3 to 6 scenarios, fewer only when no other scenario shares its test file. The batches come in the order of their first scenario.
 - **Review Focus:** no test was added for a line of the section.
-- **Format:** Global Constraints hold `Contract: None.` and the six blocks, with every `{{...}}` placeholder replaced. Task 1 checks each address. The last task is the final check.
+- **Format:** Global Constraints hold `Contract: None.` and the six blocks, with every `{{...}}` placeholder replaced. Task 1 checks each address. Each batch task has one run step for its tests, one check step and one commit. When the test design orders the tests of a file, each step that writes a test names where it goes. The last task is the final check.
 
 ### A revisit
 
 "A revisit" holds, with these changes:
 
-- A scenario added by the test design gets a new task.
-- A changed, renamed or removed scenario whose task is complete gets a new task: it changes the test to the scenario as written, renames it after the scenario or removes it, as the test design decides.
-- A committed test that the test design decides to fix gets a new task that makes the fix.
+- New work goes into new batch tasks, as the test design batches it: a scenario the test design adds; a changed, renamed or removed scenario whose task is complete, whose test changes to the scenario as written, is renamed after it or is removed; a committed test that the test design decides to fix. One task can hold several of these when their tests share a test file.
+- A task of a plan written with an earlier version, one task per scenario, counts as a batch of one scenario. A complete one stays as it is. One that is not complete gets the step "Check the change" before its commit.
 - A task that changes, renames or removes the test of a recorded failing test (Failing test report) names it in its `Implements:` line, e.g. `Implements: the scenario "A new credit limit is saved"; failing test 2`.
 - Failing tests to run again, with no change of the test design, add no task other than the final check of the last bullet.
-- In Global Constraints, the six blocks take the wording of this section, with their placeholders replaced. The Constraints lines follow the test design, the commit message line and `Contract: None.` stay, and a Baseline block that execution wrote (`These tests fail on the base branch: ...`) stays as it is.
+- In Global Constraints, the six blocks take the wording of this section, with their placeholders replaced, also in a plan written with an earlier version. The Constraints lines follow the test design, the commit message line and `Contract: None.` stay, and a Baseline block that execution wrote (`These tests fail on the base branch: ...`) stays as it is.
 - The final check stays the last task, in the wording of this section. When the earlier final check is complete, add a new one after the new tasks. A final check that is not complete is written again in that wording, moves after the new tasks and takes the next number: the one exception to "Renumber nothing".
 
 ## A revisit

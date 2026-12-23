@@ -1,6 +1,6 @@
 # Reporting Dialogue
 
-Guidelines for reporting a bug with the reporter. How to work with the reporter (play back, ask, challenge, checkpoints) is in [collaboration.md](collaboration.md). What a bug pack is and what it holds is in [bug-pack-standard.md](bug-pack-standard.md). This file holds the process.
+Guidelines for reporting a bug with the reporter. How to work with the reporter (play back, ask, challenge, checkpoints) is in [collaboration.md](collaboration.md). What a bug pack is and what it holds is in [bug-pack-rules.md](bug-pack-rules.md). This file holds the process.
 
 ## Impact order
 
@@ -49,7 +49,7 @@ Depth fits the bug ("Proportionality" in collaboration.md): a wrong label needs 
 
 ## Redaction
 
-What the pack must not hold is in "Personal data and secrets" of the standard. How to keep it out:
+What the pack must not hold is in "Personal data and secrets" of bug-pack-rules.md. How to keep it out:
 
 - **Text files** (logs, HAR files, sample files): copy the file, then replace in the copy each personal data value, secret, token, cookie, API key and `Authorization` header value with `[REDACTED]`. The original stays as it is. Show the reporter what was replaced.
 - **Images and recordings:** the skill cannot edit them. When one shows personal data or a secret, ask the reporter for a redacted version, and leave it out of the pack until then.
@@ -60,4 +60,4 @@ What the pack must not hold is in "Personal data and secrets" of the standard. H
 
 ## Proposals
 
-Whatever the reporter has not given yet is a proposal: it goes into the draft and stays an open point, as the standard says, until the reporter confirms it.
+Whatever the reporter has not given yet is a proposal: it goes into the draft and stays an open point, as the rules say, until the reporter confirms it.

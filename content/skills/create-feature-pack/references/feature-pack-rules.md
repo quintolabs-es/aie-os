@@ -1,6 +1,6 @@
-# Feature Pack
+# Feature pack rules
 
-The standard for a feature pack: the product definition of one feature, as the user experiences it. The `create-feature-pack` skill follows it; no other skill loads it.
+The rules of a feature pack: the product definition of one feature, as the user experiences it.
 
 ## The golden rule
 
@@ -28,9 +28,9 @@ The standard for a feature pack: the product definition of one feature, as the u
     - `mockup.html` comes first: the main description of the behavior and the look and feel.
     - `feature.md` adds what the mockup cannot show.
     - `assets/` holds the files both use: images for the mockup, sample files, screenshots of the current product.
-- Start each artifact from its template in this skill, and replace every `{{...}}` placeholder:
-    - `mockup.html` from the mockup starter, `assets/mockup-starter.html`.
-    - `feature.md` from the `feature.md` template, `assets/feature.md`.
+- Start each artifact from its template, and replace every `{{...}}` placeholder:
+    - `mockup.html` from the mockup starter, [mockup-starter.html](../assets/mockup-starter.html).
+    - `feature.md` from the `feature.md` template, [feature.md](../assets/feature.md).
 - Put each kind of content where it belongs:
     - **Screens the feature adds or changes, and their states:** every screen and state in the mockup, named in the "Mockup" section of `feature.md`.
     - **Labels, field names, sample values, messages, error texts that a person sees:** in the mockup, exactly as the person sees them. In `feature.md` only when the mockup does not show them.
@@ -51,7 +51,7 @@ The standard for a feature pack: the product definition of one feature, as the u
 - Show every state the screen can show: populated, empty, loading, error, validation, success, no permission.
 - Show the intended look and feel.
 
-The mockup shows what the feature changes against the product as it is assumed when the feature ships: the screens of an earlier feature pack, of the prototype, or of the current product. The rest of the screen is that assumed product.
+The mockup shows what the feature changes against the product as it is assumed when the feature ships: the screens of an earlier feature pack or of the current product. The rest of the screen is that assumed product.
 
 - Every element the feature adds or changes MUST carry `data-feature="<feature-id>"`, except in a gallery; a changed text is wrapped in `<span data-feature="<feature-id>">`. Everything else carries no mark.
 - The mockup bar has the toggle "Highlight what this feature adds", on by default: every marked element shows a dashed outline. The toggle is there only when the page has marked elements.
@@ -62,7 +62,7 @@ The mockup shows what the feature changes against the product as it is assumed w
 
 ## `feature.md`
 
-- The frontmatter MUST hold `id` and `title` as agreed, `epic` as the epic names itself, and `status`: `draft` until the Product Manager says the pack is done, then `agreed`.
+- The frontmatter MUST hold `id` and `title` as agreed, and `epic` as the epic names itself. It holds no status: `FEATURE-STATE.md` of the feature workspace folder records where the pack stands. The `status` field of an older pack may stay; nothing reads it.
 - Each item under "Requirements not in the mockup" MUST be one requirement, `- R-<n>: <requirement>`, numbered from 1. Once merged, IDs stay stable: a new requirement gets a new number.
 - Each requirement MUST be testable, with concrete values: numbers with unit and currency, texts in quotes, exact limits and what happens at the limit:
     - "Handle zero limits." becomes "A limit of 0 shows 'No credit' and blocks new orders."

@@ -1,6 +1,6 @@
 # Fix Guide
 
-Guidelines for fixing a bug with the developer. How to work with the developer (play back, ask, challenge, checkpoints) is in [collaboration.md](collaboration.md). The testing rules, the regression test of a bug fix included, are in "Testing Standards" of the universal coding rules of the agent context. This file holds the process.
+Guidelines for fixing a bug with the developer. How to work with the developer (play back, ask, challenge, checkpoints) is in [collaboration.md](collaboration.md). The testing rules, the regression test of a bug fix included, are in "Testing" of the universal coding rules of the agent context. This file holds the process.
 
 ## What a report needs
 
@@ -17,13 +17,13 @@ It helps to have: the time of an occurrence in UTC with its correlation ID, how 
 
 ## Baseline
 
-Before anything changes, run once every test, lint and scan the repo names in `DEVELOPMENT.md`, or in `README.md`, `CLAUDE.md` or `AGENTS.md` when it has none, or, failing those, in its tool and CI configuration, e.g. the package manifest, a `Makefile`, the pipeline files. Record each command and what fails. The check after the fix compares with this record: a failure already there is not the fix's, and the fix never touches it. When the repo names no test command, that is a question for the developer.
+Before anything changes, run once every test, lint and scan the repo names in `DEVELOPMENT.md`, or in `README.md`, `CLAUDE.md` or `AGENTS.md` when it has none, or, failing those, in its tool and CI configuration, e.g. `package.json`, a `Makefile`, the pipeline files. Record each command and what fails. The check after the fix compares with this record: a failure already there is not the fix's, and the fix never touches it. When the repo names no test command, that is a question for the developer.
 
 A baseline that runs only part of the tests, or on an environment the repo does not support, e.g. an older interpreter, is recorded with what it left out and why, and shown at the gate: the developer approves the fix knowing what was not checked. So is each static check the repo or the rules name that cannot run here.
 
 ## Test level
 
-"Testing Standards" of the agent context sets the rule. To choose:
+"Testing" of the agent context sets the rule. To choose:
 
 | Where the report observes the bug | First test |
 |---|---|
@@ -67,7 +67,7 @@ The fix stays in scope only when it meets every condition. The developer approve
 | Changes no schema and adds no migration | Data changes are hard to undo | The developer and the architect |
 | Changes no authentication, authorization or tenant isolation code | A mistake there is a security breach | The developer and the security owner |
 | Changes no architecture | A design change needs its record | The architect |
-| Changes no existing test: one committed before the bug branch | A change to a committed test is the developer's decision | The developer |
+| Keeps every existing test, one committed before the bug branch, covering its scenario: a fix or an adjustment of such a test, when it no longer fits the code or the requirements, is part of the proposed fix, shown at the gate with its reason; never one that weakens, skips or deletes it | A test that no longer covers its scenario hides the bug it should find | The developer |
 
 The regression test of the bug branch is not an existing test: a change to it is part of the proposed fix, shown at the gate with its reason.
 

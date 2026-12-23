@@ -90,7 +90,7 @@ Typical change: a data store or container with its `[technology]`, or a third-pa
 
 ## 5. Exception to an architecture rule
 
-Yes when the design that supports the feature breaks a MUST or SHOULD of the architecture rules of the agent context, for example:
+Yes when the design that supports the feature breaks a MUST or SHOULD of the architecture design rules or the build conventions, for example:
 
 - a context reads another context's database instead of its interface;
 - two contexts own or write the same entity;
@@ -98,16 +98,16 @@ Yes when the design that supports the feature breaks a MUST or SHOULD of the arc
 - a retried state change without idempotency;
 - a change that breaks an existing version of a public API.
 
-How to find it: check each proposed relationship and owner against the architecture rules.
+How to find it: check each proposed relationship and owner against the architecture design rules.
 
 Ask when: the developer prefers a call, a shared table or a direct read, or the design retries a state change.
 
 Questions:
 
-- Which requirement needs immediate consistency? Without one, the architecture rules prefer an event.
+- Which requirement needs immediate consistency? Without one, the architecture design rules prefer an event.
 - Is the operation retried? What makes it idempotent?
 
-Typical change: an ADR, always: the "ADRs" rules of the "Solution Architecture" rules count a departure from an architecture rule as controversial, and the architect decides it in the PR.
+Typical change: an ADR, always: the "ADRs" rules of the architecture standard count an exception as controversial, and the architect decides it in the PR.
 
 ## Assessment
 
@@ -119,7 +119,7 @@ E71-F01 assessment
 2. Relationship between contexts: yes. R-2 checks orders (Subscriptions) against the limit (Customers); the Subscriptions page has no relationship to Customers.
 3. Responsibility or data ownership: unsure. Q1: who calculates the exposure on the credit limit card?
 4. Data store or technology: no. The limit is stored with the customer, in the Customers data store.
-5. Architecture rule exception: no.
+5. Handbook exception: no.
 ```
 
 When the developer agrees five no's, the result is one line:

@@ -7,7 +7,16 @@ const skillsRoot = path.join(__dirname, "..", "content", "skills");
 
 // The references several skills share. Each skill holds its own copy, so that a skill folder is
 // self-contained; every copy must stay the same.
-const sharedReferences = ["builder-check.md", "collaboration.md", "conventions.md", "plan-format.md"];
+const sharedReferences = [
+  "builder-check.md",
+  "collaboration.md",
+  "conventions.md",
+  "feature-state-format.md",
+  "plan-format.md",
+  "review-report.md",
+  "review-target.md",
+  "rules-review-categories.md",
+];
 
 function filesUnder(directory) {
   return fs.readdirSync(directory, { recursive: true, withFileTypes: true })
@@ -55,4 +64,18 @@ test("Every relative link in a skill, outside its templates, resolves inside tha
   }
 
   assert.deepEqual(broken, []);
+});
+
+test("Every skill has its name, a description within the spec limit and its Codex interface", () => {
+  for (const directory of skillDirectories()) {
+    const name = path.basename(directory);
+    const skill = fs.readFileSync(path.join(directory, "SKILL.md"), "utf8");
+    const interfaceFile = path.join(directory, "agents", "openai.yaml");
+
+    assert.match(skill, new RegExp(`^---\\nname: ${name}\\n`, "u"), `${name}/SKILL.md names another skill`);
+    const description = skill.match(/^description: (.*)$/mu);
+    assert.ok(description && description[1].length <= 1024, `${name}: the description must be 1 to 1024 characters`);
+    assert.ok(fs.existsSync(interfaceFile), `${name} has no agents/openai.yaml`);
+    assert.match(fs.readFileSync(interfaceFile, "utf8"), new RegExp(`\\$${name}\\b`, "u"), `${name}/agents/openai.yaml`);
+  }
 });

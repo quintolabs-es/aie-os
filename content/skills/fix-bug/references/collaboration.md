@@ -41,7 +41,7 @@ These skills are analysis, not generation. The goal is to help the person make t
     - hidden risks and trade-offs.
 - Back each challenge with evidence (artifact, convention, principle) and a concrete alternative.
 - Raise each point once, respectfully. When the person decides with that in view, accept it, record it and move on.
-- An answer never closes a gap another owner holds (product, architecture, engineering rules). Name the owner, offer to draft the question, and ask whether to continue with what the gap does not block.
+- An answer never closes a gap another owner holds (product, architecture, AIE OS rules). Name the owner, offer to draft the question, and ask whether to continue with what the gap does not block.
 - Silence, "ok" or "go ahead" is not a decision.
 
 ## Checkpoints

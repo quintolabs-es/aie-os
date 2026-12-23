@@ -32,10 +32,10 @@ One block per repo, before any proposal:
 ```text
 customers (provides the Customer API)
   Lands here    store and return the credit limit; "Credit limit cannot be negative."; customers without a limit
-  Found         Customer model customers/models.py; field checks customers/serializers.py; last migration 0011
-  Commands      test: make test ARGS=<path>; lint: make lint (DEVELOPMENT.md)
+  Found         Customer entity src/customers/customer.entity.ts; field checks src/customers/customer.schema.ts; last migration 0011
+  Commands      test: npm test -- <path>; lint: npm run lint (DEVELOPMENT.md)
   Architecture  Customers owns Customer; the frontend calls the Customer API (given paths)
-  Rules         the python, django and rest-api coding rules of the agent context
+  Rules         the TypeScript and REST API coding rules of the agent context
   Questions     Q1 Product Manager: is a limit of exactly 0 "no credit" or "no limit"?
   Decisions     Q2 the change to the Customer API; Q3 the value for existing customers; Q4 who may change a limit
 ```
@@ -100,9 +100,9 @@ Walk the areas the feature touches. Each one is a topic to decide with the devel
 | Repos and split | Which repo does which part of the feature | "The credit limit card shows a limit that Customers owns. `customers` stores and serves it, `frontend` shows and edits it. Agree?" |
 | Contract | What each consumer needs, and its shape under the conventions of the agent context | "The frontend reads and changes the limit. An optional field on Customer, or a resource of its own? Recommended: the field, the smaller change." |
 | Data | Type, storage, the value of existing records, the migration | "What do existing customers hold after the migration? The pack shows 'No limit' for a customer without one. Recommended: no limit." |
-| Components | Where each part lives, what is reused, new dependencies | "The limit uses the account currency, which `customers/services.py` already loads. Check it there, or next to the other field checks in `customers/serializers.py`?" |
+| Components | Where each part lives, what is reused, new dependencies | "The limit uses the account currency, which `src/customers/customer.service.ts` already loads. Check it there, or next to the other field checks in `src/customers/customer.schema.ts`?" |
 | Errors and edge cases | The outcome of each error path and edge case | "The pack shows 'Credit limit cannot be negative.' Which repo rejects the value, and which one shows the message?" |
-| Security | Which check guards each operation | "Who may change a limit: the role check in `customers/permissions.py`, or a new permission? A new one is a product question." |
+| Security | Which check guards each operation | "Who may change a limit: the role check in `src/customers/customer.guard.ts`, or a new permission? A new one is a product question." |
 | Concurrency | Two changes at once, retries | "Two people save the same customer at once. The other fields keep the last write. Same for the limit?" |
 | Operations | Rollout, configuration, logs, metrics | "Feature flag or straight release? `DEVELOPMENT.md` names no flag mechanism." |
 | Tests | How each task is proven, and the command | "The 'No limit' state shows only in the browser. A component test in `CustomerDetails.spec.ts`, run with the test command of `DEVELOPMENT.md`?" |
@@ -131,13 +131,13 @@ Challenge the proposals, the developer's included. Record the outcome as a decis
 
 | Look for | Example |
 |---|---|
-| An assumption about the code | "This assumes Customer has a currency. `customers/models.py` shows none; the account has one. Use the account currency?" |
+| An assumption about the code | "This assumes Customer has a currency. `src/customers/customer.entity.ts` shows none; the account has one. Use the account currency?" |
 | Something the pack does not ask for | "Nothing in the pack needs a limit history. Leave it out, or ask the Product Manager?" |
 | A change that breaks a consumer | "A new value of `status` looks additive, but `src/customers/status.ts` has no branch for unknown values. A separate field instead?" |
-| A choice against the rules of the agent context | "The coding rules for this framework put field checks in the serializer; this puts it in the view. Follow the rule, or record why not?" |
-| A missing path | "Nothing covers an unknown customer on the change. Answer as the other operations in `customers/views.py` do?" |
+| A choice against the rules of the agent context | "The coding rules for this framework put field checks in the request schema; this puts it in the controller. Follow the rule, or record why not?" |
+| A missing path | "Nothing covers an unknown customer on the change. Answer as the other operations in `src/customers/customer.controller.ts` do?" |
 | Scope creep | "Refactoring the customer service serves nothing in the pack. Leave it out?" |
-| Something that already exists | "The `Money` type in `common/money.py` holds amount and currency. Reuse it?" |
+| Something that already exists | "The `Money` type in `src/common/money.ts` holds amount and currency. Reuse it?" |
 | A hidden risk | "The migration rewrites every customer row. A column without a default avoids it. Which one?" |
 | A proof that proves nothing | "The lint command does not show the limit is saved. Which test does?" |
 | A choice left to execution | "Task 3 does not say where the check goes or what the response is. Decide it now?" |

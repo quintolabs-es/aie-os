@@ -6,9 +6,9 @@ Everything else in the skill holds as written: its steps, its checks, its format
 
 ## Inputs
 
-An input the skill asks for, e.g. a path, an ID, a title or a clone, comes from the dispatch or from a search of the feature workspace folder, e.g. the title of a feature and its epic from the epic's list of features, and the folder of a new feature pack from where the packs next to it are. It is not a question. One that cannot be found is a stop ("Stops"), except a repo: a repo that is not in the folder is cloned or created ("Missing repos").
+An input the skill asks for, e.g. a path, an ID, a title or a clone, comes from the inputs of the step, from `FEATURE-STATE.md` or from a search of the feature workspace folder, e.g. the title of a feature and its epic from the epic's list of features, and the folder of a new feature pack from where the packs next to it are. It is not a question. One that cannot be found is a stop ("Stops"), except a repo: a repo that is not in the folder is cloned or created ("Missing repos"); and except where the skill says itself what it does with nobody to answer: do that.
 
-The ticket key of the feature is in the dispatch, or `none`: give it where the skill asks for it.
+The ticket key of the feature is in the inputs of the step, or `none`: give it where the skill asks for it.
 
 ## Approvals
 
@@ -30,7 +30,8 @@ A question is anything else the skill would put to a person: a choice between op
     - A technical question, on how it is built or tested. The source is the agent context, its `CLAUDE.md` or `AGENTS.md` and the rules it loads, then the architecture and the code in the clones of the folder. It is one of two kinds:
         - an architecture question, on the components and the bounded contexts: which one owns a behavior or data, a new one, how two of them relate, what gets an ADR;
         - an implementation question: every other technical one, e.g. the design inside a repo, a plan, a test.
-    - Either kind: `FEATURE-DECISIONS.md` of the feature workspace folder, when it is there. It holds every decision the steps before this one took. A question it answers is decided: take the decision as it stands, also where you would have decided otherwise. When two of its decisions differ, take the later one and note the two as conflicting instructions.
+
+    - Either kind: `FEATURE-DECISIONS.md` of the feature workspace folder, and `FEATURE-QUESTIONS.md`, the list of an earlier version, when they are there. They hold every decision the steps before this one took. A question they answer is decided: take the decision as it stands, also where you would have decided otherwise. A decision under "Decided by the person" holds over every other decision on the same point, wherever it stands, and is never noted as conflicting. When two other decisions differ, take the later one and note the two as a conflict.
 
     An answer found there was never a question. Use it, and note nothing.
 
@@ -57,23 +58,39 @@ The owner says who would have decided:
 
 The group says how much the decision needs the person's eye. Five, most critical first; a decision that fits several goes in the first of them only:
 
-1. **Conflicting instructions:** two sources, or two parts of one source, say different things, and you took one side. `why` names both sides and the one that won.
-2. **Rules broken on purpose:** one source is clear, e.g. a rule of the agent context, the architecture, the feature pack or a plan, and you did not follow it, because you judged the case an exception. `why` names the rule, where it lives, and why the case is an exception.
+1. **Conflicts:** two sources, or two parts of one source, say different things, and you took one side. Two rules of the agent context that conflict are a conflict as `rules-review-categories.md` defines it; the same holds for any other two sources, e.g. the feature pack and the architecture. `why` names both sides and the one that won.
+2. **Exceptions:** one source is clear, e.g. a rule of the agent context, the architecture, the feature pack or a plan, and you did not follow it, because you judged the case an exception. For a rule of the agent context, it is an exception as `rules-review-categories.md` defines it, with its strength. `why` names the rule, where it lives, and why the case is an exception.
 3. **Possible errors in the sources:** you believe the feature pack, the architecture or the rules of the agent context are wrong, or should have answered. Signs: the source looks wrong; the pack lists it as an open point; the same gap will come back in other features. `why` names the source and what it misses or gets wrong.
 4. **Worth reviewing:** the sources are sound, but the decision is costly when wrong. Signs: it shows to the user of the product; it is hard to undo, e.g. a contract, a schema or stored data; it touches security, permissions or tenant data.
 5. **The rest:** every other decision.
+
+## The agent context of the skill
+
+The skill builds its own agent context at its start, with the persona it declares, as `conventions.md`, "One skill at a time", says. It runs in this session like the skill, never in a subagent. The build is not a question:
+
+- the selection the skill names is the answer to the persona and its technologies;
+- replacing the agent context already in the folder: yes;
+- anything else the build asks, e.g. the surfaces of the product: a question, decided as "Questions" says, with the feature pack as the source.
+
+When the build replaced the agent context, note it in the group "The rest":
+
+```text
+- [implementation] decision: the agent context of <skill> is persona <persona>, <technologies> why: the persona the skill declares, built from AIE OS
+```
+
+A build that does not finish is a stop ("Stops"): the skill would run under the wrong rules.
 
 ## Missing repos
 
 A repo the skill needs that is not in the feature workspace folder is not a stop and not a question. Get it, then go on as the skill says for a clone that is there.
 
-- **Its name:** as the architecture, the code or the `DEVELOPMENT.md` of a clone names it. The repo of a component that has none yet is named by the pattern of the other code repos of the folder, e.g. `shop-billing` next to `shop-orders`.
+- **Its name:** as the architecture, the code or the `DEVELOPMENT.md` of a clone names it. The repo of a component that has none yet is named by the pattern of the other code repos of the folder, e.g. `shop-<bounded context>` next to `shop-subscriptions`.
 - **Its address:** the address of a clone already in the folder, `git -C <clone> remote get-url origin`, with the repo name replaced. Check it with `git ls-remote <address>`.
 - **It is on the remote:** clone it into the feature workspace folder, `git -C <feature-folder> clone <address>`.
 - **It is nowhere,** and it is the repo of a component the architecture change of this feature adds: create it empty in the feature workspace folder, `git init -b <default> <feature-folder>/<name>`, with `<default>` the default branch of the other code repos of the folder. It gets no remote: the person creates the repo on the remote and names its owner.
 - **Anything else** is a stop ("Stops"): no access, no network, a clone that fails, or a repo not found that is not the repo of a new component.
-- **The branch** is the one the feature already has in its other repos, the feature branch as `conventions.md` names it, the same name in every repo. The branch step of the skill creates or continues it. A created repo has no commits: its branch is created right before the first write, as the skill says for an empty repo.
-- **Report it:** each repo cloned under `Repos cloned:`, with its role, e.g. `code repo`, and each created one under `Repos created:`.
+- **The branch** is the one the feature already has in its other repos, `<feature-branch>` as `conventions.md`, "Version control", names it, the same name in every repo. The branch step of the skill creates or continues it. A created repo has no commits: its branch is created right before the first write, as the skill says for an empty repo.
+- **Report it:** each repo under `Clones` of the feature state, and each created one under `Repos created:`.
 
 ## Architectural changes
 
@@ -86,7 +103,7 @@ A change is architectural when it is structural: it changes the building blocks 
 - **In doubt:** structural.
 - **None:** the architecture supports the feature as it is, or every change is of the second kind. Write `none`.
 
-One line each, e.g. `New bounded context Invoicing, with its API, its database and a jobs worker: the context map gave invoices to no context`.
+One line each, e.g. `New bounded context Cost of Goods Sold, with its API, its database and a jobs worker: the context map gave the margin report to no context`.
 
 The run reads it: when the person chose to validate the architecture, an architectural change ends the run after this skill.
 
@@ -96,7 +113,7 @@ These are not questions, and no best call settles them:
 
 - an input the skill needs is not in the feature workspace folder, e.g. the feature pack. A repo is no such input ("Missing repos");
 - a repo the skill needs cannot be cloned, e.g. no access to it, or it is not found and it is not the repo of a new component;
-- the agent context is missing, or lacks what the skill reads from it, e.g. a rule section or a template. A persona other than the one the skill names is no stop while the agent context holds the rules the skill checks: a recommendation to build it again is not followed here; go on;
+- the agent context of the skill cannot be built, or lacks what the skill reads from it once built, e.g. a standard or a template;
 - a command of the skill fails and the skill gives no path for it;
 - going on would need one of the actions under "Never".
 
@@ -104,28 +121,29 @@ End there, with the outcome `stopped: <why>` in the report.
 
 ## Never
 
-- Never push, open or update a pull request, merge, install a plugin, build the agent context or delete a branch.
+- Never push, open or update a pull request, merge, install a plugin or delete a branch.
 - Never create a repo on a remote, and never give a remote to a repo this run created.
-- Never write outside the feature workspace folder, except a temporary file in the temporary folder of the session, e.g. a script that renders a mockup: no result of the skill depends on it.
-- Never write `FEATURE-DECISIONS.md`. Read it as "Questions" says.
-- Never start, stop or change the local stack. Only the session of the run starts it, before the acceptance tests run.
-- Never start another skill.
+- Never write outside the feature workspace folder, and never install a dependency or a browser: an install fills user-level caches, e.g. the package manager's store or a browser cache. There is one exception to the first: a temporary file in the temporary folder of the session, e.g. a script that renders a mockup: no result of the skill depends on it.
+- While you follow the skill, never write `FEATURE-STATE.md`, `FEATURE-DECISIONS.md` or `FEATURE-QUESTIONS.md`. Read the first as the skill says, and report what the skill would write to it. Read the other two as "Questions" says. The run writes the first two from the report, once the skill has ended.
+- While you follow the skill, never start, stop or change the local stack, except as `plan-execution.md`, "The local stack", says: only the session of the run starts the stack of the feature workspace folder, before the acceptance tests run, and resets it only when the run created it.
+- Never start another skill, except the build of the skill's own agent context ("The agent context of the skill").
 
 ## Report
 
-Your last message, and nothing else:
+When the skill has ended, write this report as the last message of the step, and nothing else. The run records the step from it:
 
 ```text
 Outcome: done | stopped: <why>
 Hand-over:
 <the hand-over of the skill, as it would tell the person>
+Feature state:
+<the work item fields, the output entries and the last outcome the skill would write, in the format of feature-state-format.md>
 Architectural changes: <each structural change, with why it is structural> | none
-Repos cloned: <each repo cloned, with its role> | none
 Repos created: <each repo created empty, with no remote> | none
 Decisions:
-  Conflicting instructions:
+  Conflicts:
   - [<owner>] decision: … why: …
-  Rules broken on purpose:
+  Exceptions:
   - [<owner>] decision: … why: …
   Possible errors in the sources:
   - [<owner>] decision: … why: …
@@ -137,3 +155,4 @@ Decisions:
 
 - A group with no decision reads `None.`
 - `Architectural changes:` is for the skill that changes the architecture ("Architectural changes"). Every other skill writes `none`.
+- A repo cloned or created is under `Clones` of the feature state, with its role, e.g. `code repo`.

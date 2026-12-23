@@ -1,6 +1,6 @@
-# Bug Pack
+# Bug pack rules
 
-The standard for a bug pack: the report of one bug, as the reporter observes it. The `create-bug-pack` skill follows it; no other skill loads it.
+The rules of a bug pack: the report of one bug, as the reporter observes it.
 
 ## The golden rule
 
@@ -12,7 +12,7 @@ The standard for a bug pack: the report of one bug, as the reporter observes it.
 
 ## What a bug is
 
-- The expected behavior MUST name its source: a feature pack and its requirement, e.g. `E12-F03` `R-4`; a contract; the product documentation; a rule of the agent context the system must meet, e.g. the error shape of the REST API rules; or plain correctness: a crash, an unhandled error such as a `500`, data loss or corruption, a security or tenant isolation breach.
+- The expected behavior MUST name its source: a feature pack and its requirement, e.g. `E12-F03` `R-4`; a contract; the product documentation; a rule of the engineering standards the system must meet, e.g. the error shape of the API conventions; or plain correctness: a crash, an unhandled error such as a `500`, data loss or corruption, a security or tenant isolation breach.
 - A bug is behavior that contradicts an agreed source, or plain correctness.
 - Behavior that no source defines is a change request, not a bug: it goes to a feature pack.
 - Report one bug per pack. Symptoms that can occur apart are separate bugs; each pack names the others under "Open points".
@@ -20,7 +20,7 @@ The standard for a bug pack: the report of one bug, as the reporter observes it.
 ## The artifacts
 
 - A bug pack MUST be one folder that holds `bug.md`. `assets/` holds the evidence `bug.md` names: screenshots, screen recordings, logs, HAR files, sample files.
-- Start `bug.md` from the bug pack template in this skill, `assets/bug.md`, replace every `{{...}}` placeholder and delete its comment.
+- Start `bug.md` from the bug pack template, [bug.md](../assets/bug.md), replace every `{{...}}` placeholder and delete its comment.
 
 ## Personal data and secrets
 

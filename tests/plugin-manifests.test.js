@@ -21,12 +21,19 @@ test("Each plugin manifest names the plugin aie-os, at the package.json version"
   }
 });
 
-test("Each plugin manifest exposes only the build skill, which exists", () => {
-  for (const manifest of pluginManifests) {
-    const skills = [readJson(manifest).skills].flat();
-    assert.deepEqual(skills, ["./content/skills/build-workspace-agent"], manifest);
-    assert.ok(fs.existsSync(path.join(repoRoot, skills[0], "SKILL.md")), manifest);
+test("Each plugin manifest exposes every skill folder, and nothing else", () => {
+  const skillsRoot = path.join(repoRoot, "content", "skills");
+  const skillFolders = fs
+    .readdirSync(skillsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+
+  for (const folder of skillFolders) {
+    assert.ok(fs.existsSync(path.join(skillsRoot, folder, "SKILL.md")), `${folder} has no SKILL.md`);
   }
+  assert.deepEqual(readJson(".claude-plugin/plugin.json").skills, skillFolders.map((folder) => `./content/skills/${folder}`));
+  assert.equal(readJson(".codex-plugin/plugin.json").skills, "./content/skills/");
 });
 
 test("The build skill finds build.js three folders above its SKILL.md", () => {

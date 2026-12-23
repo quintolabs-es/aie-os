@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Architecture"
+  short_description: "Review a folder, repo or PR's architecture"
+  default_prompt: "Use $review-architecture to review the architecture of a folder, a repo or a pull request against the architecture rules."

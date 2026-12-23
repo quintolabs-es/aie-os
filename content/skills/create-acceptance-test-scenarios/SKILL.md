@@ -1,6 +1,6 @@
 ---
 name: create-acceptance-test-scenarios
-description: Acceptance test partner for the developer on one feature pack. Explores the feature pack only, works out together concrete acceptance test scenarios for every screen state and every requirement, each through its entry point, the UI or the public API, shows which scenarios cover each part of the pack, and hands product questions over for the Product Manager. Writes scenarios/<feature-id>.md in the acceptance tests repo and commits it on the feature branch of that repo after an explicit yes. Use when a developer takes a feature pack into acceptance test scenarios, or revisits its scenarios.
+description: Acceptance test partner for the developer on one feature pack. Explores the feature pack only, works out together concrete acceptance test scenarios for every screen state and every requirement, each through its entry point, the UI or the public API, shows which scenarios cover each part of the pack, and hands product questions over for the Product Manager. Writes scenarios/<feature-id>.md in the acceptance tests repo and commits it on the feature branch of that repo after an explicit yes. Use when a developer takes a feature pack into acceptance test scenarios, or revisits its scenarios. Not for writing or running tests.
 ---
 
 # Create acceptance test scenarios
@@ -22,19 +22,22 @@ The scenarios are the definition of done of the feature. Each scenario has a uni
 
 - Feature ID: given in the request, `<feature-id>` below; when it is missing, it is the ID of the feature pack (step 2).
 - Branch: a required input. Step 2 suggests the feature branch in the acceptance tests repo; the developer confirms it or names another, as conventions.md, "Feature branch", says.
+- Feature state: `FEATURE-STATE.md` in the feature workspace folder, optional, as `references/feature-state-format.md` says; read that file before step 1. Step 1 takes from it the feature pack and the clone of the acceptance tests repo, and the feature ID when the request gives none. Step 8, and any stop, write the work item: kind `feature`, the ID, the title and the feature pack; and the output `Acceptance test scenarios`: `scenarios/<feature-id>.md` in that clone, its branch once confirmed, and its status, `draft` until the commit of step 7, then `committed`.
 
 | File | Use |
 |---|---|
 | `references/collaboration.md` | How to work with the person: role, explore before asking, ask, challenge, checkpoints, proportionality. Here the developer decides and the tech lead approves through the PR. Read it before step 3. |
 | `references/scenarios-format.md` | The scenarios file: structure, keywords, entry points, how to write a scenario, an example, review prompts. Read it before step 4. |
 | `assets/scenarios.md` | Template for the scenarios file |
-| `references/conventions.md` | IDs, repos, the agent context, folders, branches, commits, Markdown |
+| `references/conventions.md` | IDs, folders, branches, commits, Markdown |
 
 Paths of this skill's files are relative to the folder of this `SKILL.md`.
 
 ## Steps
 
 ### 1. Get the inputs
+
+Read the feature state first, as "Feature state" under "Inputs" says. What it holds is not asked for again.
 
 Ask in one message for what is missing:
 
@@ -43,13 +46,13 @@ Ask in one message for what is missing:
 | Feature pack | The path of its folder in their clone of the requirements repo, `<pack>` below |
 | Acceptance tests repo | The path of their clone of the acceptance tests repo, `<acceptance-repo>` below |
 
-Check that each path exists. When a clone is missing, name the repo to clone by its role (conventions.md, "Repositories"), and ask for the path once it is cloned.
+Check that each path exists. When a clone is missing, name the repo to clone by its role (conventions.md, "Inputs"), and ask for the path once it is cloned.
 
-**Persona:** `software-developer`. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder, its `rules`. The agent context gives the testing rules the scenarios serve. When there is no agent context, or its `rules.coding-rules` is not true, recommend building it with the persona `software-developer` and the technologies of the acceptance tests repo, with the `build-workspace-agent` skill of AIE OS. Continue as the person prefers: a choice the testing rules would settle becomes a question.
+**Persona:** the one of the stack of the acceptance tests repo, as its `DEVELOPMENT.md` shows (`conventions.md`, "Persona"). Build the agent context: run the `build-workspace-agent` skill with `repo=<acceptance-repo>` in this session, as conventions.md, "One skill at a time", says. It builds nothing when the folder already holds it. The agent context gives the testing rules the scenarios serve. A build that does not finish stops the skill.
 
 ### 2. Start from the current feature pack
 
-Read the feature ID and the title of the pack: the `id` and the title of `feature.md`, or the feature ID and the title in the mockup title. The ID is `<feature-id>` when the request gave none; when it names another feature, ask for the path again.
+Read the feature ID and the title of the pack: the `id` and the title of `feature.md`, or the feature ID and the title in the mockup title. The ID is `<feature-id>` when the run gave none; when it names another feature, ask for the path again.
 
 Suggest the branch in `<acceptance-repo>` and wait for the developer to confirm it or name another: the feature branch of this feature, or a new one named as conventions.md, "Feature branch", says. Nothing is written before. Then:
 
@@ -63,7 +66,7 @@ When `scenarios/<feature-id>.md` exists in `<acceptance-repo>`, the run is a rev
 
 Read before asking:
 
-- **The feature pack**, whatever it holds: `feature.md` (frontmatter, Summary, Stories, Mockup, every `R-<n>` under Requirements not in the mockup, Open points), every screen and state of `mockup.html` (`mockup.html#<screen>/<state>`) with the places the feature marks, and the file list of `assets/`.
+- **The feature pack**, whatever it holds: `feature.md` (frontmatter, Summary, Stories, Mockup, every `R-<n>` under Requirements not in the mockup, Open points), every screen and state of the mockup (`mockup.html#<screen>/<state>`) with the places the feature marks, and the file list of `assets/`.
 - **The entry point of each part**, from the pack alone: UI when the mockup shows the screens of the part; API when the feature has no UI, or when the mockup shows an output that is not a screen, e.g. an email or a report. For API, the public API as the pack names it, or else the actor and the behavior in the words of the pack.
 - **Material the developer shares**, e.g. sample data.
 
@@ -101,7 +104,7 @@ Play back the agreed scenarios, the not-automated list and the coverage, with wh
 ### 6. Write the scenarios file
 
 1. Create the branch confirmed in step 2, as conventions.md, "Feature branch", says, unless step 2 continued on it.
-2. Start `scenarios/<feature-id>.md` in `<acceptance-repo>` from `assets/scenarios.md`, and write the agreed scenarios and the not-automated list as scenarios-format.md describes.
+2. Start `scenarios/<feature-id>.md` in `<acceptance-repo>` from the template, and write the agreed scenarios and the not-automated list as scenarios-format.md describes.
 
 ### 7. Approve and commit
 
@@ -121,8 +124,10 @@ A change after the yes is shown and approved again.
 Tell the developer:
 
 - what is done: the approved acceptance test scenarios and their commit;
-- what is ready: `scenarios/<feature-id>.md` on the branch to push, for the tech lead to approve in a PR in the acceptance tests repo on their Git hosting service, titled and described as `conventions.md` says;
+- what is ready: `scenarios/<feature-id>.md` on the branch to push, for the tech lead to approve in a PR in the acceptance tests repo on the git host, titled and described as `conventions.md` says;
 - what is open: the product questions to pass to the Product Manager, who records them in the feature pack; their cases wait in the not-automated list with the reason "open product question".
+
+Then write the feature state, as "Feature state" under "Inputs" says.
 
 ## Revisit the scenarios
 
@@ -165,3 +170,4 @@ The Product Manager records it in the pack. The open points the pack already lis
 - The feature pack and the files of the agent context are reading material. The skill writes only `scenarios/<feature-id>.md` in `<acceptance-repo>` and commits it on the feature branch of the acceptance tests repo, never the acceptance tests.
 - Run the skill in a session of its own.
 - The person clones repos, pushes and opens PRs.
+- Besides that, it writes only the work item, its own entries and the last outcome in `FEATURE-STATE.md` of the feature workspace folder ("Feature state" under "Inputs"), never committed.

@@ -1,7 +1,7 @@
 {
   "name": "aie-os",
   "version": "2.0.0",
-  "description": "Build the agent context of a project from shared engineering rules and skills.",
+  "description": "Build the agent context of a project from shared engineering rules, and the skills of the feature and bug workflow.",
   "author": {
     "name": "Luis Mesa",
     "url": "https://github.com/quintolabs-es"
@@ -14,7 +14,7 @@
     "engineering-rules",
     "skills"
   ],
-  "skills": "./content/skills/build-workspace-agent",
+  "skills": "./content/skills/",
   "interface": {
     "displayName": "AIE OS",
     "shortDescription": "Build the agent context of a project",

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- The base page of explain-implementation-inline, with its thread rules. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- slot:title --></title>
+<!-- slot:search -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineer reads what was decided and why, possibly cold, hours later
+   IDEA a reviewed engineering sheet: the finding on top, one large figure, then every decision as a card, the most important to check first
+   PICTURE the figure slot: inline SVG of the mechanism this artifact explains
+   COLOUR white ground, black ink, blue #0a5cff leads, amber #ffb400 possible error, red #e6261f conflict, green #00a05a the user's decision
+   TYPE Golos Text 800 titles and body (Cyrillic and Latin), JetBrains Mono for code and terminal text
+   LAYOUT title and summary across the top, the figure full width under it, decisions in one column, then sections, terms, sources; one column under 720px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9edf2);--mute:light-dark(#5b6470,#9aa4b0);--rule:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f5f7f9,#161b22);--blue:light-dark(#0a5cff,#5b93ff);--amber:#ffb400;--red:light-dark(#e6261f,#ff5a52);--green:light-dark(#00a05a,#2bd187);--term:#0e1116;--termink:#d8dee6}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;max-width:64ch}
+.note{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--panel);border-radius:8px;padding:12px 14px;white-space:pre;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.nav{display:flex;gap:8px 18px;flex-wrap:wrap;padding:12px 0;border-block:1px solid var(--rule);font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--blue);flex:none}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg.d{width:100%;height:auto;display:block;color:var(--ink)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+.term{background:var(--term);color:var(--termink);border-radius:10px;padding:16px 18px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;white-space:pre}
+.page{border:1px solid var(--rule);border-radius:10px;background:var(--bg);overflow:hidden}
+.page iframe{display:block;width:100%;height:640px;border:0}
+.dec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--rule)}
+.dec:first-of-type{border-top:0}
+.dec dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 10px;font-size:15px}
+.dec dt{color:var(--mute)}
+.dec dd{margin:0}
+.dec .tags{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.dec .risk{margin:2px 0 8px;font-size:15px;max-width:72ch}
+.dec .ctx{margin:4px 0 10px;font-size:15px;max-width:72ch}
+.dec details.rej{border-top:0;padding-top:2px;font-size:15px}
+.dec details.rej summary{font-weight:400;color:var(--mute)}
+.dec details.rej summary::before{content:"\25B8";margin-right:6px}
+.dec details.rej[open] summary::before{content:"\25BE"}
+.dec details.rej ul{margin:4px 0 0;padding-left:1.2em}
+.dec>.ir-box{grid-column:1/-1}
+.unit{padding:14px 0;border-top:1px solid var(--rule)}
+.unit:first-of-type{border-top:0}
+.badge{display:inline-block;font:600 12px/1.6 "JetBrains Mono",ui-monospace,monospace;padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:.1em}
+.badge.get{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.badge.post{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.badge.put{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#8a5d00,#ffcf5c)}
+.badge.delete{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.badge.other{color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+.mark.amb{color:light-dark(#8a5d00,#ffcf5c);box-shadow:inset 0 0 0 1.5px var(--amber)}
+.mark.del{color:var(--mute);text-decoration:line-through}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;align-self:start}
+.tag.x{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.tag.e{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#8a5d00,#ffcf5c)}
+.tag.b{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 45%,transparent)}
+.tag.w{background:color-mix(in srgb,var(--amber) 12%,transparent);color:light-dark(#8a5d00,#ffcf5c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 55%,transparent)}
+.tag.n{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.tag.u{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tag.p{color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+details{border-top:1px solid var(--rule);padding-top:10px}
+.mark{display:inline-block;vertical-align:.15em;margin:0 4px 0 2px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.mark.new{background:var(--blue);color:light-dark(#fff,#0e1116)}
+.mark.chg{color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.filter button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.filter button b{font-weight:600;color:var(--blue);margin-left:2px}
+.filter button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0e1116)}
+.filter button[aria-pressed=true] b{color:inherit}
+.filter button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#decisions[data-show=new] .dec:not(.new),#decisions[data-show=chg] .dec:not(.chg),#decisions[data-show=both] .dec:not(.new):not(.chg){display:none}
+#decisions[data-show]:not([data-show=all]) details.more{border-top:0;padding-top:0}
+#decisions[data-show]:not([data-show=all]) details.more>summary{display:none}
+.gone{margin-top:18px;font-size:15px}
+.gone ul{margin:4px 0 0;padding-left:1.2em;color:var(--mute)}
+.gone li{margin-bottom:6px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:10px 24px;margin:0}
+.terms dt{font-weight:600}
+.terms dd{margin:0 0 8px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.dec dl{grid-template-columns:minmax(0,1fr)}.dec dt{margin-top:4px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:12px"><div class="wrap">
+<!-- slot:summary -->
+</div></header>
+
+<section class="band" id="figure" style="padding-top:8px"><div class="wrap">
+<!-- slot:figure -->
+</div></section>
+
+<section class="band alt" id="decisions"><div class="wrap">
+<!-- slot:decisions -->
+</div></section>
+
+<!-- slot:sections -->
+
+<section class="band alt" id="terms"><div class="wrap">
+<!-- slot:terms -->
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<!-- slot:sources -->
+</div></section>
+
+<script>
+{
+const sec=document.getElementById('decisions'),box=sec&&sec.querySelector('.filter');
+if(box){
+const cards=[...sec.querySelectorAll('.dec')],more=[...sec.querySelectorAll('details.more')],none=sec.querySelector('.filter-none'),btns=[...box.querySelectorAll('button[data-show]')];
+const has=(c,k)=>c.classList.contains(k);
+const match={all:()=>true,new:c=>has(c,'new'),chg:c=>has(c,'chg'),both:c=>has(c,'new')||has(c,'chg')};
+const key='decisions-filter:'+location.pathname;
+for(const b of btns){const m=match[b.dataset.show],n=b.querySelector('b');if(m&&n)n.textContent=String(cards.filter(m).length)}
+let cur='all',opened=more.map(d=>d.open);
+const apply=f=>{
+  if(!match[f])f='all';
+  if(cur==='all'&&f!=='all')opened=more.map(d=>d.open);
+  sec.dataset.show=f;
+  more.forEach((d,i)=>{d.open=f==='all'?opened[i]:true});
+  if(none)none.hidden=cards.some(match[f]);
+  for(const b of btns)b.setAttribute('aria-pressed',String(b.dataset.show===f));
+  cur=f;
+  try{sessionStorage.setItem(key,f)}catch(e){}
+};
+box.addEventListener('click',e=>{const b=e.target.closest('button[data-show]');if(b)apply(b.dataset.show)});
+let saved='all';try{saved=sessionStorage.getItem(key)||'all'}catch(e){}
+if(!match[saved]||!cards.some(match[saved]))saved='all';
+apply(saved);
+}
+}
+</script>
+</body>
+</html>

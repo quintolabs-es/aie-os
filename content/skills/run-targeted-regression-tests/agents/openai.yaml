@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Targeted Regression Tests"
+  short_description: "Run and fix the tests a feature could break"
+  default_prompt: "Use $run-targeted-regression-tests to run the targeted regression tests of a feature."

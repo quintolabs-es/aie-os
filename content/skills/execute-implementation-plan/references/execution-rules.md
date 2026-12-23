@@ -14,11 +14,12 @@ In an agent that cannot start subagents, the developer's session is the executor
     - git: `git -C <repo> ...`;
     - a command that runs in the repo, e.g. the tests: `cd <repo> && <command>`, in one call. The commands of a plan are written for the repo root: run each one this way, except the test command you hand to `task-done`, which runs it in `<repo>` itself;
     - a file: its absolute path.
-- The agent context of the feature workspace folder (`CLAUDE.md` and `.claude/rules/aie/`, or `AGENTS.md`) loads for the session and for every subagent, because all of them start there. No dispatch names the rule files. `DEVELOPMENT.md` of `<repo>` is read by path.
+- The agent context of the feature workspace folder, `CLAUDE.md` and `.claude/rules/aie/`, or `AGENTS.md`, loads for the session and for every subagent, because all of them start there. No dispatch names the rule files. `DEVELOPMENT.md` of `<repo>` is read by path.
 - Every dispatch gives the subagent `<repo>` as an absolute path and the command forms above.
 - The task brief stays the single source of requirements, as the method describes.
 - When a task resumes after a stop, the dispatch names the `Stop:` line of the ledger, the `Decision:` line under it in the plan and the WIP commit of that task.
-- Where this file and the methods write `docs/plans/<feature-id>.md`, a plan with another file name, e.g. the acceptance test plan, `docs/plans/<feature-id>-acceptance.md`, takes its own path.
+- Your context is read again on every turn, so keep it small. Never read an image, e.g. a screenshot, or a large artifact, e.g. an HTML report, a trace or a full log, into it. Refer to such a file by its path, in a ledger line, a ruling or the evidence. When a judgement needs its content, the subagent that judges reads it: the implementer or the reviewer. Read a long command output through `tail` or `grep`, not whole.
+- Where this file and the methods write `docs/plans/<feature-id>.md`, a plan with another file name, e.g. `docs/plans/<feature-id>-harness.md`, takes its own path.
 
 ## The run
 
@@ -26,8 +27,9 @@ In an agent that cannot start subagents, the developer's session is the executor
 2. Read the plan and the design that its frontmatter `design` names. Where these rules and the methods say "the design", they mean this file.
 3. Seed the ledger on a re-run (section "Resume", "No ledger, evidence in the plan").
 4. Record the baseline (section "Baseline").
-5. Read the file of your method, next to this file, `subagent-method.md` or `inline-method.md`, and follow it to its end. When nothing ranks the models the harness offers, the most capable model is the one you run on.
+5. Read the file of your method, next to this file, `subagent-method.md` or `inline-method.md`, and follow it to its end. When nothing ranks the models the harness offers, the most capable model is the one you run on. The executor of an acceptance test plan, the plan whose frontmatter holds `scenarios-commit`, runs on a mid-tier model, e.g. Sonnet in Claude Code: for it, the most capable model is the most capable one the harness offers, not that mid-tier one, e.g. for the final review.
 6. Do the evidence step (section "Evidence"), clean up (section "Clean up") and end with the hand-over (section "Hand-over") as your final message.
+7. When the session sends you the report of a standards check after your hand-over, read [standards-fix.md](standards-fix.md), next to this file, and follow it to its end.
 
 ## Branch and workspace
 
@@ -57,12 +59,12 @@ Four stops hold, and only these:
 
 - an irreversible or destructive operation;
 - a security-sensitive action;
-- a side effect outside the repo, e.g. a push;
+- a side effect outside the repo, e.g. a push, or a change to the architecture of the platform or to the `/architecture/` of the repo, which the `update-architecture` skill settles;
 - a plan so broken that every path forward is a guess.
 
 Deleting the plan's own workspace at Finish is part of the method, not a stop.
 
-A block of the plan's Global Constraints can name further stops (section "Blocks of the plan"), and the end-to-end check of a consumer stops while its provider's change does not run (section "Plans in sequence"). They follow the same procedure.
+A block of the plan's Global Constraints can name further stops (section "Blocks of the plan"), and the end-to-end check of a consumer stops while its provider's change does not run (section "Parallel plans"). They follow the same procedure.
 
 A change to the contract beyond what the Contract section of the design agrees is a side effect outside the repo, because another repo consumes it. The plan's Global Constraints hold the Contract block with this wording:
 
@@ -99,11 +101,11 @@ Everything outside the stops is a ruling: behavior the feature pack does not sta
 
 ## Blocks of the plan
 
-A block in the plan's Global Constraints that names the baseline commands, the test cycle, a stop or a record rule is followed as written. Where it differs from the method or from these rules, the block takes precedence. The commit message line of the Global Constraints names the task commits. The start and work in progress commits keep the messages of "Commits". A line that a block has execution write into the plan is never committed, as a ruling is not. What a task implements is what its `Implements:` line names.
+A block in the plan's Global Constraints that names the baseline commands, the test cycle, a stop or a record rule is followed as written. Where it differs from the method or from these rules, the block takes precedence. Where a block of a plan written with an earlier version says "the session", read "the executor". The commit message line of the Global Constraints names the task commits. The start and work in progress commits keep the messages of "Commits". A line that a block has execution write into the plan is never committed, as a ruling is not. What a task implements is what its `Implements:` line names.
 
 ## Commits
 
-`<feature-ref>` is how the commit messages of the feature start (`conventions.md`, "Ticket key"): `<ticket-key> <feature-id>` when the `branch` of the plan starts with a ticket key, `feature/<ticket-key>-<feature-id>-…`, e.g. `PROJ-123 E12-F03`; `<feature-id>` when it does not.
+`<feature-ref>` is how the commit messages of the feature start, as the version control standard of the agent context says: `<ticket-key> <feature-id>` when the branch of the plan starts with a ticket key, `feature/<ticket-key>-<feature-id>-…`, e.g. `PROJ-123 E12-F03`; `<feature-id>` when it does not. The commit message line of the Global Constraints of a plan written with an earlier version keeps its form.
 
 | Commit | Message |
 |---|---|
@@ -111,6 +113,7 @@ A block in the plan's Global Constraints that names the baseline commands, the t
 | Task | `<feature-ref>: <task outcome>` |
 | Work in progress at a stop | `<feature-ref>: WIP task <n>, <reason>` |
 | Fix after the final review | `<feature-ref>: <fix summary>` |
+| Fix after a standards check | `<feature-ref>: standards fixes` |
 
 Stage files by path. Never stage the design or the plan: they are never committed (`conventions.md`, "Plans").
 
@@ -169,21 +172,23 @@ Final review: clean after one fix pass (2 Important fixed)
 Cleanup: stopped the database and message broker containers the tests started
 Rulings I made:
 - Ruling: reject a negative credit limit with 422 — the pack states no rule; the error format of D4 applies — if wrong: one validator and two tests change. Open point for the Product Manager.
-- Task 4: parked — log line on every limit check — Ruling: the log level follows the logging rule of the agent context — if wrong: noise in the logs.
+- Task 4: parked — log line on every limit check — Ruling: the log level follows the rule of the agent context — if wrong: noise in the logs.
 Deferred minors:
-- Task 2: minor (deferred): long test name in tests/customers/test_api.py
+- Task 2: minor (deferred): long test name in tests/customers/customer-api.test.ts
 Stopped: none
 Decisions of the design:
 - D1: the credit limit is an optional field of Customer — the pack shows one value on the customer card
 - D4: every refusal uses the error format of the API conventions — one shape for every consumer
-Next: push feature/E12-F03-customer-credit-limit and open the PR on the Git hosting service, titled "E12-F03 Customer credit limit: credit limit API". Link the feature pack and the other PRs of the feature, and put the decisions of the design and the rulings in the description. Merge providers before consumers: this PR before the frontend PR.
+Next: push feature/E12-F03-customer-credit-limit and open the PR on the git host, titled "E12-F03 Customer credit limit: credit limit API". Link the feature pack and the other PRs of the feature, and put the decisions of the design and the rulings in the description. Merge providers before consumers: this PR before the frontend PR.
 ```
 
 `Decisions of the design:` lists each decision of the design in one line with its reason, for the PR description: the design is never committed, so the PR is where reviewers read it. Read the design file again when you write the hand-over, and copy every decision it holds, e.g. each `D<n>` line of its decisions section: after every finished run, a re-run and a run resumed after a stop included. Never leave the list out or write `none` while the design holds decisions, and never point to an earlier hand-over instead: the PR takes its description from this hand-over.
 
-`Next:` is the next step. The person pushes the branch and opens the PR on the Git hosting service, titled `<feature-id> <feature title>: <repo change>`. Its description links the feature pack and the other PRs of the feature, and carries the decisions of the design and the rulings of the hand-over (`conventions.md`, "Branches, commits, pull requests"): the design and the plan are never committed. Providers merge before consumers. The feature title is in the heading of the design. `<repo change>` names in a few words what the plan adds to this repo, from its title and its **Goal:** line. A block of the plan can add to `Next:` or change it. The other repos of the feature and their order are in the feature design, `<feature-id>-feature.md` in the feature workspace folder, when it is there; without it, name only this repo's PR.
+`Next:` is the next step. The person pushes the branch and opens the PR on the git host, titled `<feature-id> <feature title>: <repo change>`. Its description links the feature pack and the other PRs of the feature, and carries the decisions of the design and the rulings of the hand-over (`conventions.md`, "PR description"): the design and the plan are never committed. Providers merge before consumers. The feature title is in the heading of the design. `<repo change>` names in a few words what the plan adds to this repo, from its title and its **Goal:** line. A block of the plan can add to `Next:` or change it. The other repos of the feature and their order are in the feature design, `<feature-id>-feature.md` in the feature workspace folder, when it is there; without it, name only this repo's PR.
 
 After a stop, the first line starts with `Stopped at Task <n>:` instead of `Done:`, or with `Stopped before Task 1:` for a red baseline. The task that stopped is listed with the result of each step it ran. `Final review:` reads `not run` when the stop came before it. `Stopped:` holds the `Stop:` line as the plan holds it, then the stop report: what needs a decision, and the evidence. `Next:` names where the decision is settled: in the session, as a `Decision:` line, or by planning, with the run that resumes.
+
+After a standards fix (standards-fix.md), the hand-over adds, after `Final review:`, a line `Standards check: <code|architecture>, round <round>: <n> fixed, <n> kept on purpose`, and after `Deferred minors:` the conflicts and the exceptions of the report, one line each, under `For the person:`, as the report gives them.
 
 What a block of the plan asks the hand-over to list gets a line of its own after `Deferred minors:`, named as the block names it.
 
@@ -191,7 +196,7 @@ What a block of the plan asks the hand-over to list gets a line of its own after
 
 - The session runs the plans of several repos one at a time, one executor per plan, providers before consumers. While you run, no other executor runs: the machine, its ports and its local services are yours, and a consumer's plan runs on the provider's change already built.
 - Each executor writes in its own repo only.
-- The feature workspace folder, the files of the agent context and the other repos are reading material.
-- The agent context does not change while executors run: it is built again before or after a run, never during one.
+- The feature workspace folder, the files of the agent context and the other repos are reading material. The one exception is `FEATURE-STATE.md` of the feature workspace folder, which the session, never an executor or its subagents, writes at the hand-over and at a stop, as the skill's "Feature state" line says. It is not a side effect outside the repo.
+- The agent context does not change while executors run.
 - Tests use the isolation that `DEVELOPMENT.md` defines.
 - The end-to-end check of a consumer against the real provider, when the feature design decided one, is the last task of the consumer's plan. It runs when the provider's change runs. While it does not, the task stops: `Stop: provider — <what does not answer> — <the command and its result>`. The developer's decision says when the provider's change runs.

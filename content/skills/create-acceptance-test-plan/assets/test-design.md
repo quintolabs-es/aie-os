@@ -1,6 +1,6 @@
 ---
 feature: {{feature-id}}
-repo: {{the name of the acceptance tests repo, as the folder of its clone gives it, e.g. acceptance-tests}}
+repo: {{the name of the acceptance tests repo, as its web location and the folder of its clone give it, e.g. acceptance-tests}}
 branch: {{the feature branch the developer confirmed, e.g. feature/E12-F03-customer-credit-limit}}
 scenarios: {{the path of the scenarios from the repo root, e.g. scenarios/E12-F03.md}}
 status: draft
@@ -30,11 +30,15 @@ Paths are relative to the feature workspace folder, the parent folder of this re
 
 ## Scenarios
 
-<!-- Automated: each scenario the tests prove, in the order of the scenarios, with its name exactly as the scenarios write it, its entry point and where its test enters: the screen, or the operation of the API contract. Not automated: each case with its reason. It gets no test. Reads None. when there is none. -->
+<!-- Automated: each scenario the tests prove, in the order of the scenarios, with its name exactly as the scenarios write it, its entry point, where its test enters: the screen, or the operation of the API contract, and its batch. Batches: each batch with its name, its test file and its scenarios, 3 to 6 that share the test file and its fixtures, fewer only when no other scenario shares that file. The plan writes one task per batch. Not automated: each case with its reason. It gets no test. Reads None. when there is none. -->
 
 ### Automated
 
-- "{{scenario name}}": {{UI or API}}, {{the screen or the operation}}.
+- "{{scenario name}}": {{UI or API}}, {{the screen or the operation}}. Batch: B{{n}}.
+
+### Batches
+
+- B{{n}} {{batch name}}: `{{test file}}`, {{the number of scenarios}} scenarios. Run: `{{the command that runs the tests of this batch only}}`. Reason: {{the shared test file and fixtures}}.
 
 ### Not automated
 

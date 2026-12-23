@@ -8,7 +8,7 @@
     {
       "name": "aie-os",
       "source": "./",
-      "description": "Build the agent context of a project from shared engineering rules and skills."
+      "description": "Build the agent context of a project from shared engineering rules, and the skills of the feature and bug workflow."
     }
   ]
 }

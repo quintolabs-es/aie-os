@@ -1,11 +1,11 @@
 ---
 name: create-feature-pack
-description: Product discovery with the Product Manager for one feature of an epic. Acts as a discovery partner (explores the material, plays back, asks focused questions, challenges choices, finds missed edge cases, proposes) and captures the agreed product behavior and look and feel as a feature pack that follows the feature pack standard of this skill, in the folder the Product Manager names. Commits it on the feature branch when the Product Manager says it is done and gives an explicit yes. Use when a Product Manager starts or resumes a feature.
+description: Product discovery with the Product Manager for one feature of an epic. Acts as a discovery partner (explores the material, plays back, asks focused questions, challenges choices, finds missed edge cases, proposes) and captures the agreed product behavior and look and feel as a feature pack that follows the feature pack rules of the skill and starts from its templates, in the folder the Product Manager names. Commits it on the feature branch when the Product Manager says it is done and gives an explicit yes. Use when a Product Manager starts or resumes the feature pack of a feature. Not for building or implementing a feature.
 ---
 
 # Create feature pack
 
-**The golden rule: a feature pack is product definition** ("The golden rule" of the feature pack standard). When the conversation turns to how the product is built, ask what the user must observe and capture that.
+**The golden rule: a feature pack is product definition** ("The golden rule" of feature-pack-rules.md). When the conversation turns to how the product is built, ask what the user must observe and capture that.
 
 Be the Product Manager's discovery partner for one feature, and capture what is agreed as a feature pack. As a discovery partner:
 
@@ -17,28 +17,31 @@ Be the Product Manager's discovery partner for one feature, and capture what is 
 
 The Product Manager decides the behavior and says when the pack is done.
 
-The pack follows the feature pack standard of this skill, `references/feature-pack-standard.md`: what a feature is, the artifacts, the mockup, `feature.md`, the open points and what a done pack holds. It starts from the templates in `assets/`, as the standard names them. The skill brings the process; the standard brings the rules.
+The pack follows feature-pack-rules.md: the golden rule, what a feature is, the artifacts, the mockup, `feature.md`, the open points and what a done pack holds. It starts from the templates of the skill, as the rules name them. The skill holds the rules, the templates and the process of a feature pack: no other skill uses them.
 
 ## Inputs
 
-- The person gives the feature ID and the title in the request; ask for what is missing. When the title is not clear from the request, confirm it.
+- Feature ID and title: given in the request, the feature ID first, then the title. When the title was not quoted, take it from the rest of the request and confirm it.
 - The feature ID and the title identify the feature: the mockup title, `id` and `title` in `feature.md`, the feature branch (conventions.md, "Feature branch"), the commit message.
 - Branch: a required input. Step 2 suggests it; the Product Manager confirms it or names another, as conventions.md, "Feature branch", says.
+- Feature state: `FEATURE-STATE.md` in the feature workspace folder, optional, as `references/feature-state-format.md` says; read that file before step 1. Step 1 takes from it the feature ID, the title and the feature pack folder. Step 9, and any stop, write the work item: kind `feature`, the ID, the title and the feature pack; and the output `Feature pack`: its branch once confirmed, and its status, `draft` until the commit of step 8, then `committed`.
 
 | File | Use |
 |---|---|
-| `references/feature-pack-standard.md` | The feature pack standard: the golden rule, what a feature is, the artifacts, the mockup, `feature.md`, the open points, a done pack. Read it before step 3. |
 | `references/collaboration.md` | How to work with the person: role, explore before asking, ask, challenge, checkpoints, proportionality. Here the Product Manager says when the pack is done. Read it before step 3. |
 | `references/discovery-dialogue.md` | The process: impact order, question areas, challenge examples, proposals. Read it before step 3. |
+| `references/feature-pack-rules.md` | The rules of a feature pack: the golden rule, what a feature is, the artifacts, the mockup, `feature.md`, the open points, a done pack. Read it before step 3. |
 | `assets/mockup-starter.html` | The mockup starter, for `mockup.html` |
 | `assets/feature.md` | The `feature.md` template |
-| `references/conventions.md` | IDs, repos, the agent context, branches, commits, Markdown |
+| `references/conventions.md` | IDs, branches, commits, Markdown |
 
 Paths of this skill's files are relative to the folder of this `SKILL.md`.
 
 ## Steps
 
 ### 1. Get the inputs
+
+Read the feature state first, as "Feature state" under "Inputs" says. What it holds is not asked for again.
 
 Ask in one message for what is missing:
 
@@ -49,9 +52,9 @@ Ask in one message for what is missing:
 | Epic | The path to the epic in their clone of the requirements repo |
 | Feature pack folder | The path of the folder for this feature pack, `<pack>` below. It already exists when they resume. |
 
-Check that the epic path and the folder that will hold `<pack>` exist. When a clone is missing, name the requirements repo as the repo to clone (conventions.md, "Repositories"), and ask for the path once it is cloned.
+Check that the epic path and the folder that will hold `<pack>` exist. When a clone is missing, name the requirements repo as the repo to clone (conventions.md, "Inputs"), and ask for the path once it is cloned.
 
-**Persona:** `product-manager`, and any agent context serves. Check the agent context, as conventions.md, "Agent context", says: read `.aie-os/context.json` in the feature workspace folder. When there is no agent context, recommend building it with the persona `product-manager`, with the `build-workspace-agent` skill of AIE OS. Continue as the person prefers: the feature pack standard and its templates are in this skill and do not depend on the agent context.
+**Persona:** `product-manager`. Build the agent context: run the `build-workspace-agent` skill with `persona=product-manager` in this session, as conventions.md, "One skill at a time", says. It builds nothing when the folder already holds it. The agent context gives the product rules; the rules and the templates of a feature pack are the skill's own. A build that does not finish stops the skill.
 
 ### 2. Start or resume
 
@@ -66,7 +69,7 @@ When `<pack>` exists, offer to resume it. Read the instructions and the README o
 
 Read `<repo>/CLAUDE.md`, `<repo>/AGENTS.md` and `<repo>/README.md` when they exist: an agent may not load the instructions of a nested repo before it touches a file there, so their rules may not be in the session before the first write. Then read the epic, the feature packs the epic or the Product Manager points to as related, and the material the Product Manager shares: notes, designs, screenshots, tickets, customer requests.
 
-Play back what is already settled for this feature and where, conflicts (quote both sides), gaps, and the terms the epic uses. A rule of `<repo>` that differs from the feature pack standard is a conflict. Get a correction or a yes before going deeper.
+Play back what is already settled for this feature and where, conflicts (quote both sides), gaps, and the terms the epic uses. A rule of `<repo>` that differs from feature-pack-rules.md is a conflict. Get a correction or a yes before going deeper.
 
 ### 4. Problem and value
 
@@ -74,7 +77,7 @@ Explore the problem first: what happens today, who is affected, what they do ins
 
 ### 5. Shape the slice
 
-1. Agree one outcome, end to end, that is valuable on its own. Test the size both ways against "What a feature is" in the feature pack standard.
+1. Agree one outcome, end to end, that is valuable on its own. Test the size both ways against "What a feature is" in feature-pack-rules.md.
 2. Agree what is in, and which existing behavior stays as it is.
 3. For each product choice, give the options with trade-offs and a recommendation. The Product Manager decides.
 4. Play back the slice and wait for a yes.
@@ -85,18 +88,18 @@ Then create `<pack>` on the branch confirmed in step 2. A new branch is created 
 
 Mockup first, then `feature.md` for what the mockup cannot show, in rounds that follow the impact order of discovery-dialogue.md. Agree with the Product Manager which artifacts the feature needs.
 
-1. **Outline.** Propose the screens and states, with every state and path the standard names, or, for a feature without screens, what someone observes instead. Agree the outline.
-2. **Mockup.** Copy `assets/mockup-starter.html` to `<pack>/mockup.html`; its header comment holds the structure. Set its feature ID and title, and build the agreed screens and states as "The mockup" of the standard says, the screens the feature changes included. Give the person the path to open it in a browser, then walk it with them screen by screen and state by state. Apply the feedback and say what changed.
-3. **`feature.md`.** Copy `assets/feature.md` to `<pack>/feature.md`, fill the frontmatter, and capture what the mockup cannot show, in the sections the feature needs, as "`feature.md`" of the standard says.
+1. **Outline.** Propose the screens and states, with every state and path the rules name, or, for a feature without screens, what someone observes instead. Agree the outline.
+2. **Mockup.** Copy the mockup starter to `<pack>/mockup.html`; its header comment holds the structure. Set its feature ID and title, and build the agreed screens and states as "The mockup" of the rules says, the screens the feature changes included. Give the person the path to open it in a browser, then walk it with them screen by screen and state by state. Apply the feedback and say what changed.
+3. **`feature.md`.** Copy the `feature.md` template to `<pack>/feature.md`, fill the frontmatter, and capture what the mockup cannot show, in the sections the feature needs, as "`feature.md`" of the rules says.
 4. **Rounds.** Ask, challenge, and record each answer where it belongs. Each proposal stays an open point until confirmed. An answer that changes the outcome or the scope goes back to step 5.
 
 ### 7. Review pass
 
-Walk the pack against the feature pack standard, "A done pack" included. Turn each finding into a proposal with a concrete rewrite, and agree each one with the Product Manager.
+Walk the pack against feature-pack-rules.md, "A done pack" included. Turn each finding into a proposal with a concrete rewrite, and agree each one with the Product Manager.
 
 ### 8. Done and commit
 
-Show the pack to the Product Manager for review: its files, the outcome and who benefits, the requirements and the open points. When they say it is done, set `status: agreed` in `feature.md` when the pack has one, play back what will be committed and commit after their explicit yes:
+Show the pack to the Product Manager for review: its files, the outcome and who benefits, the requirements and the open points. When they say it is done, play back what will be committed and commit after their explicit yes:
 
 ```bash
 git -C <pack> add -- .
@@ -108,10 +111,13 @@ git -C <pack> commit -m "<feature-ref>: feature pack for <title>" -- .
 Tell the Product Manager:
 
 - what is done: the pack path, the branch and the commit, and for a resumed pack, which parts of the pack changed;
-- what is ready: the branch to push and the feature pack PR they open in the requirements repo on their Git hosting service, titled as `conventions.md` says;
+- what is ready: the branch to push and the feature pack PR they open in the requirements repo on the git host, titled as `conventions.md` says;
 - what is open: what stays open, anything to raise with the epic owner, and the link to the new feature pack from the epic's list of features, added together with the epic owner.
+
+Then write the feature state, as "Feature state" under "Inputs" says.
 
 ## Scope of the skill
 
 - The epic, the related feature packs and the files of the agent context are reading material. The skill writes in `<pack>` and commits on its branch.
 - The person clones repos, pushes and opens PRs.
+- Besides that, it writes only the work item, its own entries and the last outcome in `FEATURE-STATE.md` of the feature workspace folder ("Feature state" under "Inputs"), never committed.

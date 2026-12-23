@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Workspace Agent"
+  short_description: "Build the AIE OS agent context of a project"
+  default_prompt: "Use $build-workspace-agent to build the agent context of this project."

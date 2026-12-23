@@ -1,6 +1,6 @@
 # Discovery Dialogue
 
-Guidelines for discovering a feature with the Product Manager. How to work with the Product Manager (play back, ask, challenge, checkpoints) is in [collaboration.md](collaboration.md). What a feature pack is and what it holds is in [feature-pack-standard.md](feature-pack-standard.md). This file holds the process.
+Guidelines for discovering a feature with the Product Manager. How to work with the Product Manager (play back, ask, challenge, checkpoints) is in [collaboration.md](collaboration.md). What a feature pack is and what it holds is in [feature-pack-rules.md](feature-pack-rules.md). This file holds the process.
 
 ## Impact order
 
@@ -52,4 +52,4 @@ Depth fits the change ("Proportionality" in collaboration.md): a wording change 
 
 ## Proposals
 
-Whatever the Product Manager has not given yet is a proposal: it goes into the draft and stays an open point, as the standard says, until the Product Manager confirms it. In a pack without `feature.md`, open points stay in the "Open" list of each checkpoint.
+Whatever the Product Manager has not given yet is a proposal: it goes into the draft and stays an open point, as the rules say, until the Product Manager confirms it. In a pack without `feature.md`, open points stay in the "Open" list of each checkpoint.

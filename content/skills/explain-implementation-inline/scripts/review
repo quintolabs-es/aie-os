@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# explain-implementation-inline: the command line of a review page. It runs review.mjs in a Docker container,
+# so the machine needs Docker and bash only. Same commands and output as review.mjs.
+#
+#   review start <dir> [--wake "<cmd>"]   start the server for <dir>/index.html; prints the page URL
+#   review watch <dir>                    one JSON line per event: what still waits first, then each new one
+#   review threads <dir> [--open]         the threads as JSON (--open: only those waiting for an answer)
+#   review reply <dir> <thread-id> <text> answer in a thread
+#   review resolve <dir> <thread-id>      mark a thread resolved
+#   review summary <dir> <text>           post the list of changes for the person to confirm
+#   review close <dir> <text>             close the review with a last message
+#   review stop <dir>                     stop the server
+#
+# --wake runs a shell command on this machine for every event, with REVIEW_DIR, REVIEW_EVENT,
+# REVIEW_THREAD, REVIEW_ITEM and REVIEW_TEXT in its environment.
+set -u
+
+IMAGE='node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400'
+INNER_PORT=8080
+SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# Git Bash on Windows rewrites arguments that look like paths, e.g. /review; Docker must get them as written.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+
+say() { printf '%s\n' "$*" >&2; }
+fail() { say "$*"; exit 1; }
+usage() { sed -n '5,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 1; }
+
+# A path as Docker on this machine reads it: Windows form under Git Bash, as it is elsewhere.
+host_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+
+need_docker() {
+  command -v docker >/dev/null 2>&1 ||
+    fail "Docker is not installed. Install Docker Desktop from https://docs.docker.com/get-started/get-docker/, start it, then run the review again."
+  docker info >/dev/null 2>&1 ||
+    fail "Docker is installed but not running. Start Docker Desktop, wait until it shows it is running, then run the review again."
+}
+
+container() { [ -f "$DIR/container.id" ] && cat "$DIR/container.id"; }
+running() {
+  local id; id=$(container) || return 1
+  [ "$(docker inspect -f '{{.State.Running}}' "$id" 2>/dev/null)" = true ]
+}
+inner() { docker exec -i "$(container)" node /app/review.mjs "$@"; }
+need_server() {
+  running || fail "The review server of $DIR is not running. Start it with: review start $DIR"
+}
+
+start() {
+  local wake='' port tries out id
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --wake) wake=${2-}; shift 2 ;;
+      *) usage ;;
+    esac
+  done
+  [ -f "$DIR/index.html" ] || fail "There is no index.html in $DIR."
+  need_docker
+  if running; then
+    printf 'Review page: http://127.0.0.1:%s/\n' "$(cat "$DIR/.last-port")"
+    return
+  fi
+  docker rm -f "$(container)" >/dev/null 2>&1
+  rm -f "$DIR/container.id" "$DIR/server.json"
+
+  # Docker runs as root by default; on Linux the files of the page folder must stay the person's.
+  local user=()
+  [ "$(uname -s)" = Linux ] && user=(--user "$(id -u):$(id -g)")
+
+  # The port of the last run of this folder first, so the link stays the same; then any free one.
+  local ports=()
+  [ -f "$DIR/.last-port" ] && ports+=("$(cat "$DIR/.last-port")")
+  for tries in 1 2 3 4 5 6 7 8 9 10; do ports+=($((49152 + RANDOM % 16000))); done
+  for port in "${ports[@]}"; do
+    rm -f "$DIR/container.id"
+    if out=$(docker run -d --cidfile "$(host_path "$DIR/container.id")" ${user[@]+"${user[@]}"} \
+        --label explain-implementation-inline="$DIR" \
+        -p "127.0.0.1:$port:$INNER_PORT" \
+        -v "$(host_path "$SCRIPTS"):/app:ro" -v "$(host_path "$DIR"):/review" \
+        "$IMAGE" node /app/review.mjs serve /review --port "$INNER_PORT" --listen 0.0.0.0 --public-port "$port" 2>&1); then
+      break
+    fi
+    id=$(container); [ -n "$id" ] && docker rm -f "$id" >/dev/null 2>&1
+    rm -f "$DIR/container.id"
+    case $out in
+      *'port is already allocated'*|*'address already in use'*|*'ports are not available'*) continue ;;
+      *'pull access denied'*|*'manifest unknown'*|*'TLS handshake'*|*'i/o timeout'*|*'no such host'*|*'Error response from daemon: Get'*)
+        fail "Docker could not download the image $IMAGE. Check the network, and a proxy or registry login Docker needs, then run the review again. Docker said: $out" ;;
+      *'mounts denied'*|*'not shared from the host'*|*'file sharing'*)
+        fail "Docker cannot reach $DIR or $SCRIPTS. In Docker Desktop, open Settings, Resources, File sharing, add the folder, then run the review again. Docker said: $out" ;;
+      *) fail "The review server did not start. Docker said: $out" ;;
+    esac
+  done
+  [ -f "$DIR/container.id" ] || fail "No free local port was found for the review page. Close some local servers, then run the review again."
+
+  # The server writes server.json when it listens.
+  for tries in $(seq 1 100); do
+    [ -f "$DIR/server.json" ] && break
+    running || break
+    sleep 0.1
+  done
+  if [ ! -f "$DIR/server.json" ]; then
+    id=$(container)
+    out=$(docker logs --tail 20 "$id" 2>&1)
+    docker rm -f "$id" >/dev/null 2>&1; rm -f "$DIR/container.id"
+    case $out in
+      # The folder exists here but the container sees it empty: Docker Desktop does not share it.
+      *'no index.html in /review'*)
+        fail "Docker cannot see the files of $DIR. In Docker Desktop, open Settings, Resources, File sharing, add the folder or one above it, then run the review again." ;;
+      *) fail "The review server did not start. Its last lines: $out" ;;
+    esac
+  fi
+
+  # The wake command runs on this machine, not in the container, so it can start any program here.
+  # Its own process group keeps it alive after this command ends; review stop ends it.
+  if [ -n "$wake" ]; then
+    rm -f "$DIR/wake.pid"
+    ( set -m
+      REVIEW_WAKE=$wake nohup bash "$SCRIPTS/wake-relay.sh" "$DIR" "$(container)" >/dev/null 2>&1 &
+      echo $! >"$DIR/wake.pid" )
+  fi
+  printf 'Review page: http://127.0.0.1:%s/\n' "$port"
+}
+
+watch() {
+  need_server
+  inner watch /review "$@"
+  # The watch ends with the container; say so as the server does when it stops.
+  running || printf '{"type":"server-stopped","dir":"%s"}\n' "$DIR"
+}
+
+stop() {
+  if [ -f "$DIR/wake.pid" ]; then
+    kill "$(cat "$DIR/wake.pid")" 2>/dev/null
+    rm -f "$DIR/wake.pid"
+  fi
+  if ! running; then
+    rm -f "$DIR/container.id"
+    echo 'not running'
+    return
+  fi
+  local id; id=$(container)
+  # review.mjs waits for the open page to fetch a last message, then stops the server, which ends the container.
+  docker exec "$id" node /app/review.mjs stop /review >/dev/null 2>&1
+  docker rm -f "$id" >/dev/null 2>&1
+  rm -f "$DIR/container.id"
+  echo 'stopped'
+}
+
+[ $# -ge 2 ] || usage
+CMD=$1
+[ -d "$2" ] || fail "There is no folder $2."
+DIR=$(cd "$2" && pwd)
+shift 2
+
+case $CMD in
+  start) start "$@" ;;
+  watch) watch "$@" ;;
+  threads|reply|resolve|summary|close) need_server; inner "$CMD" /review "$@" ;;
+  stop) stop ;;
+  *) usage ;;
+esac
