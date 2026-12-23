@@ -14,15 +14,16 @@ npm test
 
 - `build.js` is the whole tool: `list-options`, `build`, `show-context` and `get-context`. Keep it one file with no dependencies and no compile step.
 - `tests/build-script.test.js` runs the script as a user does, in temporary projects. A test that needs content this repo does not ship copies the script next to its own `content/` folder.
-- `tests/skills-content.test.js` checks the skills in `content/skills/`: every copy of a shared reference is the same, and every relative link resolves inside its skill.
+- `tests/skills-content.test.js` checks the skills in `content/skills/`: every copy of a shared reference is the same, every relative link resolves inside its skill, and every skill has its `agents/openai.yaml`.
+- `tests/plugin-manifests.test.js` checks the plugin manifests: their version, and that they ship every skill folder.
 
 ## Build this repo's own agent context
 
 ```bash
-node build.js build --persona software-developer --agents codex --languages typescript --application-types cli
+node build.js build --persona developer --agents codex --languages typescript
 ```
 
-At the repo root, `build.js` builds AIE OS's own context from the working-copy `content/` folder, so the generated `AGENTS.md` reflects local content changes. Its project-local rules are in `.aie-os/project-coding-rules/`. Never edit `AGENTS.md`, `.agents/skills/` or `.aie-os/context.json` by hand. Build again after every content change and commit the result with it.
+At the repo root, `build.js` builds AIE OS's own context from the working-copy `content/` folder, so the generated `AGENTS.md` reflects local content changes. Never edit `AGENTS.md` or `.aie-os/context.json` by hand. Build again after every content change and commit the result with it.
 
 ## Versioning
 
@@ -37,7 +38,7 @@ Releases are git tags `vX.Y.Z` that equal the `package.json` version. People who
 ```bash
 npm pkg set version=<X.Y.Z>
 node -e 'const fs = require("fs"); for (const f of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]) { const m = JSON.parse(fs.readFileSync(f)); m.version = require("./package.json").version; fs.writeFileSync(f, JSON.stringify(m, null, 2) + "\n"); }'
-node build.js build --persona software-developer --agents codex --languages typescript --application-types cli
+node build.js build --persona developer --agents codex --languages typescript
 npm test
 git commit -am "Release v<X.Y.Z>"
 git tag v<X.Y.Z>
