@@ -1,6 +1,6 @@
 ---
 name: build-feature-autonomously
-description: Runs the skills of the "Build a feature" flow for one feature, in order, with no person in the dialogue, from the feature pack to the acceptance tests. Runs each skill as written, in this session, one at a time, in the developer's place. Asks first how far the run goes alone, fully autonomous or with a stop after the product, after an architectural change, or both, and the ticket key when not given; nothing after. Builds the agent context of the persona engineering-manager for itself; each skill builds its own. Answers by one rule: a product question from the feature pack, a technical one from the agent context, the architecture and the code, a best call where neither answers. Clones a repo a step needs, creates a new component's repo empty and local, starts the local stack before the acceptance tests. Lists every decision with its owner and why in FEATURE-DECISIONS.md; on request, explains the work in a local page. Never pushes or merges. Use to run the feature flow, or part of it, unattended.
+description: Runs the skills of the "Build a feature" flow for one feature, in order, with no person in the dialogue, from the feature pack, or the requirements of a feature of no epic, to the acceptance tests. Runs each skill as written, in this session, one at a time, in the developer's place. Asks first how far the run goes alone, fully autonomous or with a stop after the product, after an architectural change, or both, and the ticket key, the feature ID and the requirements when not given; nothing after. Builds its own agent context, engineering-manager; each skill builds its own. Answers by one rule: a product question from the feature pack, a technical one from the agent context, the architecture and the code, a best call where neither answers. Clones a repo a step needs, creates a new component's repo locally, starts the local stack before the acceptance tests. Lists every decision in FEATURE-DECISIONS.md; explains the work in a page on request. Never pushes or merges. Use to run the feature flow unattended.
 ---
 
 # Build feature autonomously
@@ -11,12 +11,14 @@ description: Runs the skills of the "Build a feature" flow for one feature, in o
 
 ## Inputs
 
-- Feature ID: given in the request, `<feature-id>` below. When it is missing, say so and stop.
+- Feature ID: given in the request, `<feature-id>` below. When it is missing, step 1 asks for it. If the person gives none, make sure the requirements are available in some way, and step 2 creates it. What the person gives in its place is the requirements.
 - Ticket: optional, in the request after the feature ID: `ticket <ticket-key>`, e.g. `ticket PROJ-123`, the ticket of the feature in the issue tracker; `<ticket>` below. When it is missing, step 1 asks for it. `ticket none` says the feature has none. The ticket never replaces the feature ID.
+- Requirements: optional, in the request after the feature ID: `input <path | "text">`, once or more, `<input>` below. A file, a folder or text with the requirements as collected, in any form, e.g. notes, a requirements document, a customer request. The feature pack is written from them when no epic names the feature, and its ID is then `E0-F<nn>`, as the version control standard says; with an epic, they are material below it. When they are missing for a feature of `E0`, step 1 asks for them.
 - Range: optional, in the request after the feature ID: `from <step>`, `to <step>` or both. A step is named by its skill, e.g. `from update-architecture to create-implementation-plan`, or by its number in "The steps".
 - How far the run goes by itself, `<stops>` below: fully autonomous, or with a stop after the product, after an architectural change, or both. A required input: step 1 asks for it, as the first action of the skill.
 - Working directory: the feature workspace folder, `<feature-folder>` below, as an absolute path. It holds the agent context and the clones.
 - `references/answering-rule.md`: how a skill is answered in the person's place, and the report each step ends with. Read it before step 4, and follow it in every step.
+- `references/decisions-list.md`: `FEATURE-DECISIONS.md`, the list of decisions. Read it before step 4.
 - `references/plan-execution.md`: how this session runs a step that executes plans. Read it before the first such step.
 - `references/feature-state-format.md`: `FEATURE-STATE.md`, which this session reads and writes for the skills it runs.
 - `references/conventions.md`, "One skill at a time": one agent context and one skill at a time in the feature workspace folder.
@@ -52,7 +54,7 @@ Each skill builds the agent context it needs at its start: `product-manager` for
 
 ## Step 1: Ask how far the run goes
 
-The first action of the skill. It is a required input with fixed text, like an argument: read no file, search nothing and work nothing out before it. When the feature ID is missing, say so and stop. Otherwise ask the question as written, with the agent's question tool when it has one, and wait:
+The first action of the skill. It is a required input with fixed text, like an argument: read no file, search nothing and work nothing out before it. Ask the question as written, with the agent's question tool when it has one, and wait:
 
 ```text
 How far does this run go by itself?
@@ -68,11 +70,24 @@ When the request holds no `ticket`, ask in the same message, as a second questio
 The ticket of this feature in your issue tracker: its key, e.g. PROJ-123, or none.
 ```
 
+When the feature ID is missing, ask for it in the same message, as one more question with fixed text, and wait:
+
+```text
+The ID of this feature, e.g. E12-F03, or none.
+```
+
+When the feature ID starts with `E0-`, or there is none, and the request holds no `input`, ask in the same message, as one more question with fixed text, and wait:
+
+```text
+The requirements of this feature, as collected: a path to a file or a folder, or the text, or none.
+```
+
 - The answer is `<stops>`: none, `product`, `architecture`, or both. Step 4 says where the run ends.
 - The answer to the second question is `<ticket>`: a key, or `none`. It is asked on every start without `ticket`, whatever the range: the feature branch and the commit messages of every step carry it.
 - Ask it on every start, whatever the range. A stop whose step is not in the range changes nothing.
+- The answer to the question on the requirements is `<input>`, or none. With none, a run that writes the feature pack stops at it: it has nothing to write it from.
 - An architectural change is a structural one, as the agent judges it while `update-architecture` runs (answering-rule.md, "Architectural changes"): e.g. a new API, a new background job, a new database, and not a new endpoint, queue or table in a component that exists.
-- **Nobody to answer,** e.g. a session with no person: fully autonomous, and `<ticket>` is `none`, with one line that says so.
+- **Nobody to answer,** e.g. a session with no person: fully autonomous, `<ticket>` is `none`, and `<input>` is none when it was not given, with one line that says so.
 
 ## Step 2: Build the agent context and read the state
 
@@ -80,6 +95,7 @@ Right after the answer of step 1, and before the range is taken. It asks nothing
 
 - **Persona:** `engineering-manager`, the persona of this session: it holds the principles and the common rules and no rules of a kind of work, since the skill of every step builds its own. Run the `build-workspace-agent` skill with `persona=engineering-manager` in this session, as `conventions.md`, "One skill at a time", says, and answer what it asks as answering-rule.md, "The agent context of the skill", says. The build does nothing when the folder already holds it. A build that does not finish ends the run.
 - Read `FEATURE-STATE.md` when it is there, as feature-state-format.md, "Read", says.
+- **No feature ID** from the request or step 1: create it, `E0-F<nn>`, the number `create-feature-pack` suggests for a feature of no epic, from the requirements repo, cloned when the folder lacks it (answering-rule.md, "Missing repos"). Note it in `FEATURE-DECISIONS.md` under "Worth reviewing", with the owner `product`, as decisions-list.md says.
 
 ## Step 3: Take the range
 
@@ -92,11 +108,11 @@ For each step of the range, in order:
 1. **A step that executes plans.** When the skill of the step is `execute-implementation-plan`, run it as `plan-execution.md` says. It builds the agent context of each plan itself. Then go to item 3.
 2. **Any other step: run its skill in this session.**
     - No person is in this run. Apply answering-rule.md at every point where the skill, or a file the skill reads, has you ask the person, wait for an answer or a yes, or hand a gap to an owner.
-    - Read the `SKILL.md` of the step's skill in full, again at each step, and follow it as written, to its end. It builds its own agent context at its start, as answering-rule.md, "The agent context of the skill", says. Its inputs: the feature ID `<feature-id>` and the ticket key `<ticket>`; the working directory is the feature workspace folder, `<feature-folder>`. The paths of the skill's own files are relative to the folder of its `SKILL.md`.
+    - Read the `SKILL.md` of the step's skill in full, again at each step, and follow it as written, to its end. It builds its own agent context at its start, as answering-rule.md, "The agent context of the skill", says. Its inputs: the feature ID `<feature-id>` and the ticket key `<ticket>`, and, for a skill that takes `input`, each of `<input>` as `input`; the working directory is the feature workspace folder, `<feature-folder>`. The paths of the skill's own files are relative to the folder of its `SKILL.md`.
     - When the skill has ended, write the report the answering rule describes.
 3. **Record the report.**
     - Write `FEATURE-STATE.md` with the entries under `Feature state:` of the report, as feature-state-format.md, "Write", says.
-    - Add the decisions of the report to `FEATURE-DECISIONS.md` ("The list of decisions").
+    - Add the decisions of the report to `FEATURE-DECISIONS.md`, as decisions-list.md says.
 4. **Outcome `stopped`:** the run ends. Go to step 5.
 5. **Before the step of `create-acceptance-test-scenarios`, when `<stops>` holds `product` and the step of `create-feature-pack` ran in this run:** the run ends here, for the feature pack to be validated: go to step 5.
 6. **After the step of `update-architecture`, when `<stops>` holds `architecture`:** read `Architectural changes:` of its report. With `none`, the architecture stays as it is or changes in no structural way: go on. With one or more, the run ends here, to be validated: go to step 5.
@@ -136,7 +152,7 @@ Only when the person asks for it after the hand-over, in any words, e.g. "explai
 1. **Run the explanation.** Run the `explain-implementation-inline` skill in this session: read its `SKILL.md` in full and follow it as written, to its end, with the feature workspace folder. At a stop before any code exists, e.g. after the product, the page explains what the folder holds so far: the feature pack, the architecture change and the decisions.
 
     The person is here: ask and wait wherever it says so. The answering rule does not apply. Each answer in a thread comes from what the run knows: the line of the decision, the source it rests on, and the files of the step that took it.
-2. **Record the person's decisions.** Before its step 8, "Close", when the person confirmed a list with changes: add each change of that list, as confirmed, to `FEATURE-DECISIONS.md`, under "Decided by the person" ("The list of decisions"). Read the file again right before the write.
+2. **Record the person's decisions.** Before its step 8, "Close", when the person confirmed a list with changes: add each change of that list, as confirmed, to `FEATURE-DECISIONS.md`, under "Decided by the person", as decisions-list.md says. Read the file again right before the write.
 3. **Give the next step.** In its step 8, the `Next:` line of the last message comes from here, in plain text:
     - **No changes:** the `Next:` of the hand-over.
     - **With changes:** each output a change touches that exists already, with what changes it: a `product` change, the feature pack, by hand or with the `create-feature-pack` skill for `<feature-id>`; an `architecture` change, the architecture change of the feature, by hand or with the `update-architecture` skill for `<feature-id>`; an `implementation` change, the plan or the code it lives in, by hand or with the skill that wrote it. A step that has not run yet takes the decisions of the person by itself. When the run stopped, or its range ended before the last step, give the request that takes the rest, as the hand-over gave it. A run that ran to its end gives no request: the skills of the flow do not rework an output that exists.
@@ -145,50 +161,10 @@ The explanation changes no other file: the page folder holds the threads and `ch
 
 ## The list of decisions
 
-`FEATURE-DECISIONS.md`, at the root of the feature workspace folder, holds every decision the run took in the person's place, one line each, with its owner and why. It is local: outside every repo, never committed and never part of a pull request. The person reads it after the run and decides whether a decision changes, or a source: the feature pack, the architecture or the rules of the agent context. Nothing follows from it by itself.
-
-Five groups, most critical first, so the person reads them in the order they matter. The groups and the owners are as answering-rule.md, "The note", defines them. Above them, "Decided by the person" holds what the person decided on the page of step 6.
-
-```markdown
-# Feature decisions
-
-## Decided by the person
-
-- [product] decision: … why: the person, in the review of 2026-12-21; replaces: …
-
-## Conflicts
-
-- [product] decision: … why: …
-
-## Exceptions
-
-- [implementation] decision: … why: …
-
-## Possible errors in the sources
-
-- [architecture] decision: … why: …
-
-## Worth reviewing
-
-- [product] decision: … why: …
-
-## The rest
-
-- [implementation] decision: … why: …
-```
-
-- When the file is missing, create it with "Decided by the person" and the five groups. A file of an earlier version, with the groups "Conflicting instructions" and "Rules broken on purpose", takes the names "Conflicts" and "Exceptions" at its next write, with its lines as they are. A file that lacks "Decided by the person" gets it before its first group, with the first decision of a review.
-- A decision of the person is one line: `- [<owner>] decision: <the change, in plain words> why: the person, in the review of <YYYY-MM-DD>; replaces: <the decision it changes, in short, or "nothing" for a new one>`. Its owner is the owner of the decision it replaces; a new one takes its owner as answering-rule.md, "The note", says. Only step 6 writes this group, never the report of a step.
-- A decision of the person holds over every decision of the run on the same point, wherever it stands in the file (answering-rule.md, "Questions").
-- Add each decision of a report under its group, as the report holds it, after the lines the group already holds. Read the file again right before the write. A decision the list already holds is not added again.
-- Each step reads the list before it decides: a decision the run already took holds (answering-rule.md, "Questions").
-- Never change or remove a line it holds: the person may have marked it.
-- A group of the five with no decision holds `None.` until its first decision.
-- `FEATURE-QUESTIONS.md`, the list of an earlier version, stays as it is: the run reads it as decisions already taken and writes nothing to it.
+`FEATURE-DECISIONS.md`, at the root of the feature workspace folder, as `references/decisions-list.md` says: every decision the run took in the person's place, and above them what the person decided on the page of step 6.
 
 ## Stop conditions
 
-- The feature ID is missing.
 - A name or a number of the range names no step of the run.
 - The agent context `engineering-manager` cannot be built.
 

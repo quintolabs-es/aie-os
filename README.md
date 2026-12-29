@@ -42,7 +42,7 @@ node <aie-os>/build.js build --persona <persona> --agents <claude,codex> [--lang
 Check [docs/readme.getting-started.md](docs/readme.getting-started.md) for every command, option and exit code.
 
 ## Feature flow
-The plugin's skills run the AI SDLC: from a feature pack to acceptance-tested local commits across several repos, and from a bug pack to a tested fix. `build-feature-autonomously` runs the feature steps unattended and lists every decision it took for review. Check [docs/readme.feature-flow.md](docs/readme.feature-flow.md) for the steps and who runs each one.
+The plugin's skills run the AI SDLC: from a feature pack to acceptance-tested local commits across several repos, and from a bug pack to a tested fix. `build-feature-autonomously` runs the feature steps unattended, and `fix-bug-autonomously` the bug steps; each lists every decision it took for review. Check [docs/readme.feature-flow.md](docs/readme.feature-flow.md) for the steps and who runs each one.
 
 ## Create content
 The content structure is intentionally simple: add clear, direct, reusable files under the appropriate folders, so `list-options` discovers the values from file and folder names and `build` resolves them deterministically.

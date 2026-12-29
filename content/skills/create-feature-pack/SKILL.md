@@ -1,6 +1,6 @@
 ---
 name: create-feature-pack
-description: Product discovery with the Product Manager for one feature of an epic. Acts as a discovery partner (explores the material, plays back, asks focused questions, challenges choices, finds missed edge cases, proposes) and captures the agreed product behavior and look and feel as a feature pack that follows the feature pack rules of the skill and starts from its templates, in the folder the Product Manager names. Commits it on the feature branch when the Product Manager says it is done and gives an explicit yes. Use when a Product Manager starts or resumes the feature pack of a feature. Not for building or implementing a feature.
+description: Product discovery with the Product Manager for one feature, of an epic or from requirements as collected in any form (notes, a document, a ticket), the epic preferred. Acts as a discovery partner (explores the material, plays back, asks focused questions, challenges choices, finds missed edge cases, proposes) and captures the agreed product behavior and look and feel as a feature pack that follows the feature pack rules of the skill and starts from its templates, in the folder the Product Manager names. Commits it on the feature branch when the Product Manager says it is done and gives an explicit yes. Use when a Product Manager starts or resumes the feature pack of a feature. Not for building or implementing a feature.
 ---
 
 # Create feature pack
@@ -9,7 +9,7 @@ description: Product discovery with the Product Manager for one feature of an ep
 
 Be the Product Manager's discovery partner for one feature, and capture what is agreed as a feature pack. As a discovery partner:
 
-- explore the epic and the material before asking, and play back what is understood;
+- explore the epic, or the requirements as collected when there is no epic, and the material before asking, and play back what is understood;
 - ask focused questions, a few at a time, each with options and a recommendation;
 - challenge choices with evidence and an alternative;
 - find what is missing: states, paths, edge cases, existing data, permissions;
@@ -22,6 +22,7 @@ The pack follows feature-pack-rules.md: the golden rule, what a feature is, the 
 ## Inputs
 
 - Feature ID and title: given in the request, the feature ID first, then the title. When the title was not quoted, take it from the rest of the request and confirm it.
+- Requirements: optional, in the request after the title: `input <path | "text">`, once or more. A file, a folder or text with the requirements as collected, in any form, e.g. notes, a requirements document, a customer request. Step 1 asks for them when the feature has no epic and none were given. They are material: below the epic when there is one, the source of the pack when there is none ("A feature without an epic" of feature-pack-rules.md). They are read where they are and never committed.
 - The feature ID and the title identify the feature: the mockup title, `id` and `title` in `feature.md`, the feature branch (conventions.md, "Feature branch"), the commit message.
 - Branch: a required input. Step 2 suggests it; the Product Manager confirms it or names another, as conventions.md, "Feature branch", says.
 - Feature state: `FEATURE-STATE.md` in the feature workspace folder, optional, as `references/feature-state-format.md` says; read that file before step 1. Step 1 takes from it the feature ID, the title and the feature pack folder. Step 9, and any stop, write the work item: kind `feature`, the ID, the title and the feature pack; and the output `Feature pack`: its branch once confirmed, and its status, `draft` until the commit of step 8, then `committed`.
@@ -47,12 +48,13 @@ Ask in one message for what is missing:
 
 | Input | What the person gives |
 |---|---|
-| Feature ID | The ID they chose, e.g. `E71-F01` |
+| Feature ID | The ID they chose, e.g. `E71-F01`. A feature that belongs to no epic takes `E0`, e.g. `E0-F07`, as the version control standard says: suggest the next number no pack of a feature of no epic in the requirements repo uses. |
 | Title | The working title |
-| Epic | The path to the epic in their clone of the requirements repo |
-| Feature pack folder | The path of the folder for this feature pack, `<pack>` below. It already exists when they resume. |
+| Epic | The path to the epic in their clone of the requirements repo, or `none` for a feature of `E0`. The epic is the preferred source: offer `none` only when no epic fits. |
+| Requirements | Only for a feature of no epic, when none were given: a path to a file or a folder, or the text, with the requirements as collected. |
+| Feature pack folder | The path of the folder for this feature pack, `<pack>` below. It already exists when they resume. For a feature of no epic, suggest the folder where the requirements repo keeps the features of no epic, next to the packs already there, e.g. `epics/epic-0-no-epic/features/<nn>-<slug>/`, `<nn>` the number of the feature ID. |
 
-Check that the epic path and the folder that will hold `<pack>` exist. When a clone is missing, name the requirements repo as the repo to clone (conventions.md, "Inputs"), and ask for the path once it is cloned.
+A feature of no epic with no requirements has nothing to start from: ask again. Check that the epic path, when there is one, the requirements and the folder that will hold `<pack>` exist. When a clone is missing, name the requirements repo as the repo to clone (conventions.md, "Inputs"), and ask for the path once it is cloned.
 
 **Persona:** `product-manager`. Build the agent context: run the `build-workspace-agent` skill with `persona=product-manager` in this session, as conventions.md, "One skill at a time", says. It builds nothing when the folder already holds it. The agent context gives the product rules; the rules and the templates of a feature pack are the skill's own. A build that does not finish stops the skill.
 
@@ -61,15 +63,15 @@ Check that the epic path and the folder that will hold `<pack>` exist. When a cl
 `<repo>` is the root of the git repo that holds `<pack>`: `git -C <parent> rev-parse --show-toplevel`, `<parent>` being the folder that holds `<pack>`. Suggest the branch in `<repo>` and wait for the Product Manager to confirm it or name another, as conventions.md, "Feature branch", says. Nothing is written before. Then:
 
 - **The branch exists:** continue on it as "Feature branch" says.
-- **A new branch:** read the epic and the related feature packs on the up-to-date default branch, as "Feature branch" says. The branch is created right before the first write: in step 5, or before the first change to a resumed pack.
+- **A new branch:** read the epic, when there is one, and the related feature packs on the up-to-date default branch, as "Feature branch" says. The branch is created right before the first write: in step 5, or before the first change to a resumed pack.
 
 When `<pack>` exists, offer to resume it. Read the instructions and the README of `<repo>` as step 3 says, then the pack, play back its state with any conflict, and continue from the first step that is still open.
 
 ### 3. Explore and play back
 
-Read `<repo>/CLAUDE.md`, `<repo>/AGENTS.md` and `<repo>/README.md` when they exist: an agent may not load the instructions of a nested repo before it touches a file there, so their rules may not be in the session before the first write. Then read the epic, the feature packs the epic or the Product Manager points to as related, and the material the Product Manager shares: notes, designs, screenshots, tickets, customer requests.
+Read `<repo>/CLAUDE.md`, `<repo>/AGENTS.md` and `<repo>/README.md` when they exist: an agent may not load the instructions of a nested repo before it touches a file there, so their rules may not be in the session before the first write. Then read the epic, the feature packs the epic or the Product Manager points to as related, the requirements given, and the material the Product Manager shares: notes, designs, screenshots, tickets, customer requests. With no epic, the requirements take its place in this step. What the requirements say that the epic contradicts is a conflict.
 
-Play back what is already settled for this feature and where, conflicts (quote both sides), gaps, and the terms the epic uses. A rule of `<repo>` that differs from feature-pack-rules.md is a conflict. Get a correction or a yes before going deeper.
+Play back what is already settled for this feature and where, conflicts (quote both sides), gaps, and the terms the epic uses. Requirements that hold more than one feature are a cue for step 5: the pack covers one slice, and the rest are later features. A rule of `<repo>` that differs from feature-pack-rules.md is a conflict. Get a correction or a yes before going deeper.
 
 ### 4. Problem and value
 
@@ -112,12 +114,12 @@ Tell the Product Manager:
 
 - what is done: the pack path, the branch and the commit, and for a resumed pack, which parts of the pack changed;
 - what is ready: the branch to push and the feature pack PR they open in the requirements repo on the git host, titled as `conventions.md` says;
-- what is open: what stays open, anything to raise with the epic owner, and the link to the new feature pack from the epic's list of features, added together with the epic owner.
+- what is open: what stays open, anything to raise with the epic owner, and the link to the new feature pack from the epic's list of features, added together with the epic owner. For a feature of no epic: the epic it joins, to settle with the Product Manager, and the later features the requirements hold beyond this pack.
 
 Then write the feature state, as "Feature state" under "Inputs" says.
 
 ## Scope of the skill
 
-- The epic, the related feature packs and the files of the agent context are reading material. The skill writes in `<pack>` and commits on its branch.
+- The epic, the requirements given, the related feature packs and the files of the agent context are reading material. The skill writes in `<pack>` and commits on its branch.
 - The person clones repos, pushes and opens PRs.
 - Besides that, it writes only the work item, its own entries and the last outcome in `FEATURE-STATE.md` of the feature workspace folder ("Feature state" under "Inputs"), never committed.

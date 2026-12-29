@@ -7,6 +7,8 @@ bug ID.
 ## IDs
 
 - An epic ID is `E<n>`, e.g. `E12`. A feature ID is `<epic-id>-F<nn>`, two or more digits, e.g. `E12-F03`.
+- A feature that belongs to no epic takes the epic ID `E0`, with the next number no feature of `E0` uses,
+    e.g. `E0-F07`. It keeps its ID when it joins an epic later.
 - A bug ID is the ID the bug was reported with, e.g. its key in a tracker, `PROJ-1234`: letters, digits and `-`
     only, so it fits a branch name.
 - The ticket key is the key of the work item's ticket in the team's issue tracker, e.g. `PROJ-123`. A work item MAY have none.

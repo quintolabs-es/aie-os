@@ -21,11 +21,11 @@
     "./content/skills/execute-implementation-plan",
     "./content/skills/explain-implementation-inline",
     "./content/skills/fix-bug",
+    "./content/skills/fix-bug-autonomously",
     "./content/skills/review-architecture",
     "./content/skills/review-code",
     "./content/skills/review-feature",
     "./content/skills/run-targeted-regression-tests",
-    "./content/skills/show-steps",
     "./content/skills/update-architecture"
   ]
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fix Bug Autonomously"
+  short_description: "Run the bug flow without a person in the dialogue"
+  default_prompt: "Use $fix-bug-autonomously to run the bug flow for a bug."

@@ -183,13 +183,21 @@ Use for: anything that happened, happens or will happen to one object in order: 
 - **Form** (up to about 10 fields): the page title "Create <object>", with no actions → one card without a title → the fields, short pairs in two columns, long fields across the full width → Cancel and Create at the bottom right.
 - **Sections** (a long form): each section has a title, then its fields as in a form, with a separator between sections. A section description only when the feature pack gives its text.
 - **Wizard**: only when a later step depends on an earlier choice, or the user must review before the object is created. A stepper on top: each step with its number and title, a check on a done step, the current step marked → the step title and "Step N of M" → the fields → Cancel, Back (disabled on step 1) and "Next: <step>". The last step is a review of the values with Create.
-- A field is required by default and has no mark: no "Required", no asterisk. A control that always has a value (a radio group, a select with a default, a switch, a checkbox) has no mark either. Only a field that may stay empty says "(optional)" after its label.
+- A field is required by default and has no mark: no "Required", no asterisk. A control that always has a value (a radio group, a select with a default, a checkbox) has no mark either. Only a field that may stay empty says "(optional)" after its label.
 - A choice whose options have descriptions in the feature pack shows each option with its title and description. A value that the product sets (a name made from other fields) is shown as text, never as a disabled input.
 - An option that the user turns on is one control with the name of the option right beside it, at its right. The name is the label of the control: a click on it turns the option on or off, and no other label ("On", "Active") stands there. The explanation, only when the feature pack gives it, stands under the name. A field that belongs to the option (its level) stands under it and shows only while the option is on. The control is a checkbox where a button saves the change: a create form, an edit dialog, a setting with "Save". It is a switch where the change applies at once: a setting with no "Save".
 - A choice from a fixed list of values (a country, a currency) is a select. On a phone it is the system's own picker.
 - A choice of existing objects depends on what the user needs to tell them apart:
     - by the name and the ID only (assign customers): a select with a search on the server, single or multiple. A multiple select shows each chosen value as a tag; the tags wrap, and the field grows;
     - by more, so the user filters (catalog items by their type): a dialog with a search, the filters and a list with checkboxes.
+- The value decides the control. A form uses only the controls that its fields need:
+    - a short text is a text field; a long text is a text area across the full width;
+    - a number is a field with minus and plus buttons. A number with a unit or a currency is a field without these buttons: the unit or the currency code stands in the field, and the user does not type it;
+    - a date is chosen in the calendar of the design system, which opens from the field, never in the calendar of the browser, also on a phone. The field shows the date in the format of "General" ("Dec 31, 2026");
+    - several choices from a short fixed list are a group of checkboxes, all visible. From a long list, they are a multiple select;
+    - several values that the user makes up are tags typed into one field. When the values exist already, the control is a multiple select;
+    - a list that the user builds is a set of rows: each row has the same fields and a button that removes it. The button that adds a row stands under the last one.
+- A form has no switch and no slider. It has no file field until the design system has one.
 - An error shows on its field, with the message under the control. The message says what to do: "Enter the legal name.". Errors show after the first Create or Save, then follow what the user types.
 
 ## Import

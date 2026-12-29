@@ -18,7 +18,7 @@ Ask about open items in this order. Earlier items change more of the pack.
 
 ## Question areas
 
-Ask what the epic, the related feature packs and the Product Manager's material leave open.
+Ask what the epic, or the requirements as collected when there is no epic, the related feature packs and the Product Manager's material leave open.
 
 | Area | Questions |
 |---|---|

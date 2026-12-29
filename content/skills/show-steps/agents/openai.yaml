@@ -1,4 +1,0 @@
-interface:
-  display_name: "Show Steps"
-  short_description: "Print the skills of each AI SDLC flow in order"
-  default_prompt: "Use $show-steps to print the skills of every flow of the AI SDLC, in order."

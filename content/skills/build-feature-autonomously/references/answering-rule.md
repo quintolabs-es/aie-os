@@ -6,15 +6,26 @@ Everything else in the skill holds as written: its steps, its checks, its format
 
 ## Inputs
 
-An input the skill asks for, e.g. a path, an ID, a title or a clone, comes from the inputs of the step, from `FEATURE-STATE.md` or from a search of the feature workspace folder, e.g. the title of a feature and its epic from the epic's list of features, and the folder of a new feature pack from where the packs next to it are. It is not a question. One that cannot be found is a stop ("Stops"), except a repo: a repo that is not in the folder is cloned or created ("Missing repos"); and except where the skill says itself what it does with nobody to answer: do that.
+An input the skill asks for, e.g. a path, an ID, a title or a clone, comes from the inputs of the step, from `FEATURE-STATE.md` or from a search of the feature workspace folder, e.g. the title of a feature and its epic from the epic's list of features, and the folder of a new feature pack from where the packs next to it are. A feature of `E0` has no epic: its title is a short name of the outcome its requirements give, and its folder is the one the skill suggests. A feature whose epic does not name it takes its title from its requirements the same way. Each of these is noted in "Worth reviewing", with the owner `product`.
 
-The ticket key of the feature is in the inputs of the step, or `none`: give it where the skill asks for it.
+For a bug:
+
+- **Its title,** when the material gives none: a short name of the symptom, e.g. "A credit limit of 0 cannot be saved". Noted in "Worth reviewing", with the owner `product`.
+- **Its bug pack folder:** the one `FEATURE-STATE.md` names, or `bug-pack/` at the root of the feature workspace folder.
+- **Its report,** for `fix-bug`: the bug pack, or, with none, the material given to the run with `input`.
+- **Its code repo,** the repo where the bug shows: the one clone with the role `code repo` in `FEATURE-STATE.md`; otherwise the repo the evidence points to, e.g. the paths of a stack trace, or the service, the API or the screen the report names, cloned when the folder lacks it ("Missing repos"). Noted in "Worth reviewing", with the owner `implementation`. Evidence that points to no repo, or to more than one, is a stop.
+- **The sources of the expected behavior:** the ones the bug pack or the material names, e.g. a feature pack, a contract, documentation.
+
+An input is not a question. One that cannot be found is a stop ("Stops"), except a repo: a repo that is not in the folder is cloned or created ("Missing repos"); and except where the skill says itself what it does with nobody to answer: do that.
+
+The ticket key of the feature or the bug is in the inputs of the step, or `none`: give it where the skill asks for it.
 
 ## Approvals
 
 A play back, a branch to confirm, a yes before a write or a commit, and the approval of a feature pack, scenarios, a design or a plan are not questions.
 
 - Take the branch the skill suggests.
+- The yes at the gate of `fix-bug` is given only when the fix meets every condition of the gate. A fix out of scope is the skill's own stop: hand over as it says. The developer's override for a bug that cannot be tested is never taken: it is a stop.
 - Before each yes the skill needs, run every check the skill sets before it, e.g. its readiness list or its coverage check, on the result as you would show it. When a check fails, fix the result first. When the checks hold, the yes is given: go on.
 - A round with the person becomes a pass of your own: propose, challenge the proposal as the skill has you challenge the person's, settle it, go on.
 - The clones are the input as they are. When the skill asks how to continue because a feature pack, scenarios or an architecture change is not merged yet, go on with what the clone holds.
@@ -26,7 +37,8 @@ Approvals are not noted.
 A question is anything else the skill would put to a person: a choice between options, a gap, an open point, a product question for the Product Manager, a decision of the developer or the architect.
 
 1. **Look again in the source.**
-    - A product question, on what the product does: its behavior, texts, rules, permissions and states. The source is the feature pack: `feature.md`, every screen and state of the mockup, the assets. For the skill that writes the feature pack, the source is what the pack is written from: the epic, the feature packs it names as related and the rest of the requirements repo.
+    - A product question, on what the product does: its behavior, texts, rules, permissions and states. The source is the feature pack: `feature.md`, every screen and state of the mockup, the assets. For the skill that writes the feature pack, the source is what the pack is written from, in this order: the epic, the feature packs it names as related and the rest of the requirements repo; then the requirements given to the run with `input`. Either one is enough. Where the two differ, the first holds, and the difference is a contradiction. A pack written with no epic is noted once in "Worth reviewing", with the owner `product`: the epic it joins is open.
+    - For the skills of a bug, a product question is a question on the expected behavior. The source is the bug pack and the sources of the expected behavior it names; for the skill that writes the bug pack, the material given to the run with `input`, then those sources. What the observed behavior was is never decided: a gap there that reproduction needs is a stop.
     - A technical question, on how it is built or tested. The source is the agent context, its `CLAUDE.md` or `AGENTS.md` and the rules it loads, then the architecture and the code in the clones of the folder. It is one of two kinds:
         - an architecture question, on the components and the bounded contexts: which one owns a behavior or data, a new one, how two of them relate, what gets an ADR;
         - an implementation question: every other technical one, e.g. the design inside a repo, a plan, a test.
@@ -115,6 +127,7 @@ These are not questions, and no best call settles them:
 - a repo the skill needs cannot be cloned, e.g. no access to it, or it is not found and it is not the repo of a new component;
 - the agent context of the skill cannot be built, or lacks what the skill reads from it once built, e.g. a standard or a template;
 - a command of the skill fails and the skill gives no path for it;
+- a bug that cannot be tested, or that does not reproduce;
 - going on would need one of the actions under "Never".
 
 End there, with the outcome `stopped: <why>` in the report.

@@ -22,6 +22,13 @@ The rules of a feature pack: the product definition of one feature, as the user 
 - A feature that relies on a later feature of the epic states what the user sees when it is released first, or is merged with it.
 - When a feature is split, note the parts it does not cover as later features, under "Open points" or with the epic owner.
 
+## A feature without an epic
+
+- A feature SHOULD come from an epic. A feature that no epic names yet is written from the requirements as collected, in any form: notes, a requirements document, a ticket. They take the place of the epic in every rule of this file.
+- Its ID is `E0-F<nn>`, and its pack lives where the requirements repo keeps the features of no epic, e.g. `epics/epic-0-no-epic/features/<nn>-<slug>/`.
+- The requirements are not committed. "Stories" names the needs of the requirements the feature covers, with where each comes from, e.g. "the customer request of 2026-12-10, point 3", or is left out.
+- "Open points" MUST hold the epic it joins, with the Product Manager as owner, and the later features the requirements hold beyond this pack.
+
 ## The artifacts
 
 - A feature pack MUST be one folder with the artifacts the feature needs, and hold `mockup.html`, `feature.md`, or both:
@@ -62,7 +69,7 @@ The mockup shows what the feature changes against the product as it is assumed w
 
 ## `feature.md`
 
-- The frontmatter MUST hold `id` and `title` as agreed, and `epic` as the epic names itself. It holds no status: `FEATURE-STATE.md` of the feature workspace folder records where the pack stands. The `status` field of an older pack may stay; nothing reads it.
+- The frontmatter MUST hold `id` and `title` as agreed, and `epic` as the epic names itself, or `none` for a feature without an epic. It holds no status: `FEATURE-STATE.md` of the feature workspace folder records where the pack stands. The `status` field of an older pack may stay; nothing reads it.
 - Each item under "Requirements not in the mockup" MUST be one requirement, `- R-<n>: <requirement>`, numbered from 1. Once merged, IDs stay stable: a new requirement gets a new number.
 - Each requirement MUST be testable, with concrete values: numbers with unit and currency, texts in quotes, exact limits and what happens at the limit:
     - "Handle zero limits." becomes "A limit of 0 shows 'No credit' and blocks new orders."
@@ -91,7 +98,7 @@ The mockup shows what the feature changes against the product as it is assumed w
 
 The Product Manager decides when the pack is done, also with open points left for later. A done pack meets every rule above, and:
 
-- Every term means one thing, and matches the epic and the related feature packs.
+- Every term means one thing, and matches the epic, or the requirements of a feature without one, and the related feature packs.
 - Every screen covers each path that applies: no permission, empty, loading, failure, validation, at the limit, existing data on release day, two people at once, a deleted or suspended reference.
 - Two readers understand the same behavior from each line.
 - When the pack has both, the mockup and `feature.md` tell the same story.

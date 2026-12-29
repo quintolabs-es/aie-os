@@ -1,7 +1,7 @@
 ---
 id: {{feature-id, e.g. E71-F01}}
 title: {{title, e.g. Customer credit limit}}
-epic: {{the epic this feature belongs to, e.g. epic-71-credit-limit}}
+epic: {{the epic this feature belongs to, e.g. epic-71-credit-limit, or none}}
 ---
 
 # {{feature-id}} — {{title}}
@@ -14,7 +14,7 @@ epic: {{the epic this feature belongs to, e.g. epic-71-credit-limit}}
 
 ## Stories
 
-{{The epic's user stories this feature covers, with a relative link to the epic, e.g. "US-71-10, US-71-20 — [epic](<relative link to the epic>)"}}
+{{The epic's user stories this feature covers, with a relative link to the epic, e.g. "US-71-10, US-71-20 — [epic](<relative link to the epic>)"; with no epic, the needs of the requirements it covers and where each comes from}}
 
 ## Mockup
 
