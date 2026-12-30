@@ -25,7 +25,7 @@ The skill brings the process. The rules come from the inputs:
 
 The tests know the product only through the scenarios, the screens, the API contracts and the running feature. The code repos are reading material of the design, so no task changes the product.
 
-When two inputs disagree, e.g. a scenario and the screens, it is a challenge for the owner of the scenarios ("Check each scenario"), not a decision of the design.
+When two inputs disagree, e.g. a scenario and the screens, it is a challenge to the scenarios ("Check each scenario"), not a decision of the design.
 
 ## Read the scenarios
 
@@ -105,16 +105,16 @@ Scenario check: E12-F03
   Not automated                                                        2 cases, each with its reason
 ```
 
-A challenged scenario goes to the developer, who owns the scenarios, drafted with its evidence:
+A challenged scenario goes to the developer, drafted with its evidence:
 
 ```text
 Scenario to change, E12-F03:
-- "A negative credit limit is rejected" expects "Limit must be positive."; the validation state of the credit limit dialog in mockup.html shows "Credit limit cannot be negative." instead. Owner: developer.
+- "A negative credit limit is rejected" expects "Limit must be positive."; the validation state of the credit limit dialog in mockup.html shows "Credit limit cannot be negative." instead.
 Why it matters: the test checks the text the scenario names; as written, it fails against the screens.
 Options: a) the scenario names the text of the mockup, b) a product question for the Product Manager, when the mockup looks wrong.
 ```
 
-The test design tracks it under `## Open questions`, e.g. `- Q4: "A negative credit limit is rejected" contradicts mockup.html on the message. Owner: developer. Blocks: its scenario.` Once the scenarios hold the answer, the scenario is ready and the line goes.
+The test design tracks it under `## Open questions`, e.g. `- Q4: "A negative credit limit is rejected" contradicts mockup.html on the message. Blocks: its scenario.` Once the scenarios hold the answer, the scenario is ready and the line goes.
 
 ## Depth
 
@@ -170,7 +170,7 @@ Challenge the proposals, the developer's included. Record the outcome as a decis
 | A fixed sleep | "A 10-second sleep before reading the card. Wait for the text the scenario expects?" |
 | A requirement ID in a test, or a tag `DEVELOPMENT.md` does not require | "The tag `@r-1` on the near-limit tests. The name links each test to its scenario, and `DEVELOPMENT.md` requires only the tag of the feature. Drop it?" |
 | A `.feature` file or Gherkin step definitions | "D3 writes `credit_limit.feature` with step definitions. Plain test code in the harness's technology, named after each scenario?" |
-| A decision that changes the product or the harness | "D7 adds a test ID to `CustomerDetails.vue` in `frontend`. The code repos are reading material. Find the element by its label, or take the change to the owner of `frontend`?" |
+| A decision that changes the product or the harness | "D7 adds a test ID to `CustomerDetails.vue` in `frontend`. The code repos are reading material. Find the element by its label, or propose the change in `frontend`?" |
 | A not-automated case with a test | "The automated list holds a credit limit of exactly 0, an open product question. Leave it out while the scenarios keep it not automated?" |
 | A scenario with no test | "The automated list leaves out "A customer without a credit limit shows No limit". Add it, or does the developer move the case to the not-automated list?" |
 | A choice left open | "No decision says how the test of "A negative credit limit is rejected" reads the message of the dialog. Decide it now?" |
@@ -199,12 +199,12 @@ Then check the design as a whole:
 3. `## Reading material` lists the scenarios, `DEVELOPMENT.md` and the files of the harness the tests use, the screens, the API contracts, the clones of the code repos and each address of the local stack the tests use, and each local path exists.
 4. Each decision has its reason and source, and the rejected alternative when real alternatives were weighed.
 5. `## Constraints` holds the testing rules and the commands the plan follows.
-6. Each question for another owner is answered in its artifact, and `## Open questions` reads `None.`.
+6. Each question for another artifact is answered in that artifact, and `## Open questions` reads `None.`.
 7. The developer agrees.
 
-## Questions for other owners
+## Questions for other artifacts
 
-The skill reads the scenarios, the interfaces and the harness, and writes only the test design and the plan. A question they hold goes to their owner, drafted for the developer to pass on:
+The skill reads the scenarios, the interfaces and the harness, and writes only the test design and the plan. A question one of them cannot answer goes to the artifact that can, drafted for the developer to pass on:
 
 - A scenario that misses what its test needs, or contradicts its interface: the developer, who owns the scenarios, for a change of the scenarios ("Check each scenario").
 - Product behavior that the scenarios and the screens leave open: the Product Manager, as an open point for the feature pack.
@@ -212,9 +212,9 @@ The skill reads the scenarios, the interfaces and the harness, and writes only t
 
 ```text
 Open point for the E12-F03 feature pack:
-- Does a lowered credit limit apply to the orders placed before it? Owner: Product Manager.
+- Does a lowered credit limit apply to the orders placed before it?
 Why it matters: it decides the exposure a lowered limit is compared with, and so whether the credit limit card shows "Near limit".
 Options: a) only to new orders, b) to every open order.
 ```
 
-The test design tracks each one under `## Open questions` with its owner and what it blocks. Once the answer is in the owner's artifact, it becomes a decision or a scenario of the design, and the line goes.
+The test design tracks each one under `## Open questions` with what it blocks. Once the answer is in its artifact, it becomes a decision or a scenario of the design, and the line goes.

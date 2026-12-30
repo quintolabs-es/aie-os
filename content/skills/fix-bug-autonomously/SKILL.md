@@ -1,6 +1,6 @@
 ---
 name: fix-bug-autonomously
-description: Runs the skills of the bug flow for one bug, in order, with no person in the dialogue, from the bug report as received, in any form, to the bug pack and a local fix proven by a regression test. Runs each skill as written, in this session, one at a time, in the person's place. Asks first how far the run goes alone, fully autonomous or with a stop after the bug pack, at the fix gate of fix-bug, or both, and the material and the bug ID when not given; nothing after. Builds the agent context of the persona engineering-manager for itself; each skill builds its own. Answers by one rule, with the bug pack and the sources of the expected behavior as the product source; gives the yes at the fix gate only when the fix meets every condition of the gate. Lists every decision with its owner and why in FEATURE-DECISIONS.md; on request, explains the fix in a local page. Never pushes or merges. Use to fix a bug, or part of its flow, unattended.
+description: Runs the skills of the bug flow for one bug, in order, with no person in the dialogue, from the bug report as received, in any form, to the bug pack and a local fix proven by a regression test. Runs each skill as written, in this session, one at a time, in the person's place. Asks first how far the run goes alone, fully autonomous or with a stop after the bug pack, at the fix gate of fix-bug, or both, and the material and the bug ID when not given; nothing after. Builds the agent context of the persona engineering-manager for itself; each skill builds its own. Answers by one rule, with the bug pack and the sources of the expected behavior as the product source; gives the yes at the fix gate only when the fix meets every condition of the gate. Lists every solution decision with its part and why in FEATURE-DECISIONS.md; on request, explains the fix in a local page. Never pushes or merges. Use to fix a bug, or part of its flow, unattended.
 ---
 
 # Fix bug autonomously
@@ -38,7 +38,7 @@ Each skill builds the agent context it needs at its start.
 
 - Run each skill as it is written, from its `SKILL.md`, with the values of its inputs and the answering rule: no summary of the skill and no instruction of this session's own, except the stop at the fix gate (step 4).
 - One step at a time, in order, each in this session: never two skills at once and never a skill in a subagent (`conventions.md`, "One skill at a time"). A step that stops ends the run.
-- The fix gate of `fix-bug` keeps its scope: the yes is given only when the fix meets every condition of the gate, as answering-rule.md, "Approvals", says. A fix out of scope ends the run with the diagnosis, for its owner.
+- The fix gate of `fix-bug` keeps its scope: the yes is given only when the fix meets every condition of the gate, as answering-rule.md, "Approvals", says. A fix out of scope ends the run with the diagnosis.
 - Never push, open or update a pull request, merge, install a plugin or delete a branch. The agent context is built only by this skill at its start, for `engineering-manager`, and by the skill of each step, for its own persona.
 - A repo a step needs that the folder lacks is cloned, as answering-rule.md, "Missing repos", says. Never create a repo on a remote.
 - `FEATURE-STATE.md` and `FEATURE-DECISIONS.md` are written by this skill only, from the report of each step, never by the skill of a step.
@@ -79,7 +79,7 @@ Right after the answers of step 1, and before the range is taken. It asks nothin
 
 - **Persona:** `engineering-manager`, the persona of this session: it holds the principles and the common rules and no rules of a kind of work, since the skill of every step builds its own. Run the `build-workspace-agent` skill with `persona=engineering-manager` in this session, as `conventions.md`, "One skill at a time", says, and answer what it asks as answering-rule.md, "The agent context of the skill", says. The build does nothing when the folder already holds it. A build that does not finish ends the run.
 - Read `FEATURE-STATE.md` when it is there, as feature-state-format.md, "Read", says. A work item of another kind or ID, e.g. a feature, is left as it is: the run is for `<bug-id>`.
-- **No bug ID** from the request or step 1: create it, the ID the ticket or the material gives the bug, otherwise `BUG-<yyyymmdd>-<slug>`, with today's date and the slug of its symptom, as the version control standard says for a slug. Note it in `FEATURE-DECISIONS.md` under "Worth reviewing", with the owner `product`, as decisions-list.md says.
+- **No bug ID** from the request or step 1: create it, the ID the ticket or the material gives the bug, otherwise `BUG-<yyyymmdd>-<slug>`, with today's date and the slug of its symptom, as the version control standard says for a slug. It is the ID of the work item in `FEATURE-STATE.md`; it is not noted in `FEATURE-DECISIONS.md`.
 - With `<ticket>`, write it as `Ticket` of the work item, kind `bug` and ID `<bug-id>`, as feature-state-format.md, "Write", says, so the bug branch carries it.
 
 ## Step 3: Take the range
@@ -91,9 +91,9 @@ From the step `from` names, or the first; to the step `to` names, or the last. W
 For each step of the range, in order:
 
 1. **Run its skill in this session.**
-    - No person is in this run. Apply answering-rule.md at every point where the skill, or a file the skill reads, has you ask the person, wait for an answer or a yes, or hand a gap to an owner.
+    - No person is in this run. Apply answering-rule.md at every point where the skill, or a file the skill reads, has you ask the person, wait for an answer or a yes, or hand a gap on.
     - Read the `SKILL.md` of the step's skill in full, again at each step, and follow it as written, to its end. It builds its own agent context at its start, as answering-rule.md, "The agent context of the skill", says. Its inputs: the bug ID `<bug-id>`; the material `<input>` is the material the skill asks for, and for `fix-bug` with no bug pack, its bug report; the working directory is the feature workspace folder, `<feature-folder>`. The paths of the skill's own files are relative to the folder of its `SKILL.md`.
-    - **At the fix gate, when `<stops>` holds `gate` and this run committed the failing test of `fix-bug`:** once the skill has found the root cause and checked the fix against the gate, and the fix is in scope, give no yes. End the skill there, as it ends at a stop: its hand-over says where it stopped and why, "at the fix gate, to validate", and gives everything the gate shows the developer; its feature state has the status `stopped`. The failing test commit stays on the bug branch. Note the root cause and the proposed fix in "Worth reviewing", with the owner `implementation`. A run that starts at `fix-bug` on a branch whose failing test an earlier run committed gives the yes: the person validated the diagnosis by starting it.
+    - **At the fix gate, when `<stops>` holds `gate` and this run committed the failing test of `fix-bug`:** once the skill has found the root cause and checked the fix against the gate, and the fix is in scope, give no yes. End the skill there, as it ends at a stop: its hand-over says where it stopped and why, "at the fix gate, to validate", and gives everything the gate shows the developer; its feature state has the status `stopped`. The failing test commit stays on the bug branch. Note the root cause and the proposed fix in "Worth reviewing", with the part `implementation`. A run that starts at `fix-bug` on a branch whose failing test an earlier run committed gives the yes: the person validated the diagnosis by starting it.
     - When the skill has ended, write the report the answering rule describes.
 2. **Record the report.**
     - Write `FEATURE-STATE.md` with the entries under `Feature state:` of the report, as feature-state-format.md, "Write", says.
@@ -114,14 +114,17 @@ Print, and nothing else:
 Steps:
 - <title> (<skill>): done | stopped: <why> | not run: <why>
 Decisions of this run: <n> conflicts, <n> exceptions, <n> possible errors in the sources, <n> worth reviewing, <n> the rest; <n> product, <n> architecture, <n> implementation (FEATURE-DECISIONS.md)
+Notes:
+- <each line under Notes: of the reports of the steps>
 Next: <what the person does now>
 ```
 
+- `Notes:` is left out when no report has one.
 - A step is named by its title and its skill, never by its number: `Fix the bug (fix-bug)`.
-- **Fixed:** `Next:` gives, from the hand-over of `fix-bug`, the bug branch and its commits, local, the PR title and description, the follow-ups and their owners, and what was not checked; the person pushes the branch and opens the PR.
+- **Fixed:** `Next:` gives, from the hand-over of `fix-bug`, the bug branch and its commits, local, the PR title and description, the follow-ups, and what was not checked; the person pushes the branch and opens the PR.
 - **Ended to validate the bug pack:** it reads `Write the bug pack (create-bug-pack): done, to validate`, and `Fix the bug (fix-bug): not run: the bug pack is validated first`. `Next:` names the bug pack; says that the person validates it, with the `[product]` decisions of the list, and changes it by hand or with the `create-bug-pack` skill for `<bug-id>`; and gives the request that takes the rest: `fix-bug-autonomously <bug-id> from fix-bug`.
 - **Ended at the fix gate:** it reads `Fix the bug (fix-bug): stopped at the fix gate, to validate`. `Next:` gives the bug branch with its failing test commit, the root cause and the proposed fix from the hand-over of the step; says that the person validates them; and gives the two ways on: the `fix-bug` skill, by hand, which continues at the gate and asks for the yes, or `fix-bug-autonomously <bug-id> from fix-bug`, which gives it.
-- **Stopped by its skill,** e.g. a change request, a bug that does not reproduce, or a fix out of scope: `Next:` gives the hand-over of the skill: where it stopped and why, the evidence, and the owner of each next step.
+- **Stopped by its skill,** e.g. a change request, a bug that does not reproduce, or a fix out of scope: `Next:` gives the hand-over of the skill: where it stopped and why, the evidence, and each next step.
 - A request of this skill that `Next:` gives carries `ticket <ticket>` after the bug ID when the bug has a ticket, so the next run takes it.
 - The counts are of this run, not of the file.
 - `Next:` names the persona the agent context of the folder now holds, the one of the last step that ran.

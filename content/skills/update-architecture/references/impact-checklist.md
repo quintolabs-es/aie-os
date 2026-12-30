@@ -130,7 +130,7 @@ E71-F02: the current architecture supports the feature as it is. The badge on th
 
 ## Readiness
 
-Walk this list before the changes are agreed. Raise only what is unmet; each item goes back to the design dialogue or to its owner.
+Walk this list before the changes are agreed. Raise only what is unmet; each item goes back to the design dialogue or to the artifact that holds its answer.
 
 1. Every yes maps to an agreed change, and every change maps to a yes.
 2. Every new or moved entity and capability has one owning context.

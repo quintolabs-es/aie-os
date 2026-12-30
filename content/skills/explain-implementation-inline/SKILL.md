@@ -123,7 +123,7 @@ The person ends with the "Finish review" button (a `finish` event), or says so i
 
     - what the page explained, with the number of threads;
     - the agreed changes, as a count with the most important one named, and the path of `<out>/changes.md`;
-    - a last line that starts with `Next:` and gives the step the person takes now. With changes: the owner of the work applies them, then a run of this skill again shows what changed. With none: the implementation is accepted as it is.
+    - a last line that starts with `Next:` and gives the step the person takes now. With changes: whoever continues the work applies them, then a run of this skill again shows what changed. With none: the implementation is accepted as it is.
 
 2. Post it as the last message of the page with `review close <out> "<paragraph>"`, and give it in the session too.
 3. Stop the watch, then the server: `review stop <out>`. The page keeps showing the last message; the threads stay in the folder.

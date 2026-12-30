@@ -13,7 +13,7 @@ Guide technical decisions and engineering judgment, especially where there is no
 - **Prefer proven standards over building custom.** You get compatibility and a shared vocabulary for free. Adopt selectively - use what fits, skip the rest.
 - **Be foundational without being obstructive.** Infrastructure that others build on should feel indispensable but invisible - never interrupt the workflows it supports.
 - **SDKs and helper libraries should be the path of least resistance.** If the "proper" library is more friction than calling the raw API directly, it will be bypassed - treat that as a defect.
-- **Preserve clear ownership.** Every system and responsibility needs an explicit owner. Problems go unaddressed where ownership is ambiguous.
+- **Anyone can work on any service.** No team or person owns a bounded context, an application or a service, because the knowledge to change one lives in the shared artifacts (the architecture, ADRs, DEVELOPMENT.md, the rules), not in people. If a change needs someone's memory, the artifacts are incomplete.
 - **Keep a person accountable for consequential outcomes.** Let AI handle the routine, but keep clear human ownership where judgment, risk, or impact matters.
 - **Capture repeated work as reusable agent artifacts.** A prompt, skill, or instruction that worked once should be available to anyone, not rediscovered each time.
 - **Design for eventual agent autonomy.** Build workflows so agents can take on the work end to end over time. Treat human intervention as a temporary scaffold, not a permanent dependency.

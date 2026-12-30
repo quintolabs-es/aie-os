@@ -92,4 +92,4 @@ A runtime adapter implements this contract without introducing a different captu
     correlation. Use disposable resources or mocked transports in automated tests. Mark unsupported
     streaming, async or broker lifecycle coverage explicitly; a synthetic worker is not a broker test.
 - Record the event catalogue, outcomes, approved fields, adapters, destination, access/retention,
-    loss monitoring, owners and evidence in the service's operational documentation.
+    loss monitoring and evidence in the service's operational documentation.

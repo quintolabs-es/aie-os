@@ -50,4 +50,4 @@ Start: {{the role, the tenant or account type and the data that must exist, e.g.
 
 ## Open points
 
-- {{a question still open and its owner, e.g. "Does the bug also occur on staging? Owner: reporter."}}
+- {{a question still open, e.g. "Does the bug also occur on staging?"}}

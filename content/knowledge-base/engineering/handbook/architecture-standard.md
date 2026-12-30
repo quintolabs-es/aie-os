@@ -14,7 +14,7 @@ Add a topic heading only once it has real rules under it.
 
 ### Where it lives
 
-A change goes where its owner reviews it:
+Each change goes to the page or folder where it is reviewed:
 
 - A component, data store or relationship inside one context: that context's C4 level 2 page.
 - An interface a context provides to others (an API, a queue that receives commands, a topic that publishes events): the provider's page, as an interface element.
@@ -43,12 +43,12 @@ The other rules of the elements:
 
 - The shape says what an element is: a rectangle for a component, a process shape (`shape=process`) for a queue or topic, a cylinder (`shape=cylinder3`) for a data store, stacked copies for several instances of one element.
 - A data store is always internal: the context owns it.
-- The boundary of the bounded context is a rectangle around everything the context owns. Its label: `{Context} bounded context` in bold, then `Owner:`, `Entities:`, `Capabilities:` and `Context map:` with a link to the context map.
+- The boundary of the bounded context is a rectangle around everything the context owns. Its label: `{Context} bounded context` in bold, then `Entities:`, `Capabilities:` and `Context map:` with a link to the context map.
 - The text of an element is its name in bold, its technology in brackets and what it does: `<b>Credit Limit Worker</b><br>[{technology}]<br>Checks new orders against the credit limit`.
 - An interface element names its contract: the OpenAPI document, or the names of its events or commands, formed as the rules of its messaging technology say. The sample names of the template show where the names go, not their form. Operations, fields and schemas belong to the contract, not to the diagram.
 - An outside element names its owner: `<b>Customer API</b><br>[REST]<br>Owned by Customers`.
 - A yellow note (`shape=note`, `fillColor=#fff2cc`) holds a remark, next to the element it explains, only where the diagram needs one: for example the reason of an agreed decision that needs no ADR, `Call, not event: R-3 needs the current limit.`
-- A red note (`shape=note`, `fillColor=#f8cecc`) holds an open question, with its owner.
+- A red note (`shape=note`, `fillColor=#f8cecc`) holds an open question.
 - Elements inside a context MAY be grouped in a dashed rectangle (`dashed=1`) named after the group.
 
 ### Arrows

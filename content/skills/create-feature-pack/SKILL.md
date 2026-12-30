@@ -1,11 +1,13 @@
 ---
 name: create-feature-pack
-description: Product discovery with the Product Manager for one feature, of an epic or from requirements as collected in any form (notes, a document, a ticket), the epic preferred. Acts as a discovery partner (explores the material, plays back, asks focused questions, challenges choices, finds missed edge cases, proposes) and captures the agreed product behavior and look and feel as a feature pack that follows the feature pack rules of the skill and starts from its templates, in the folder the Product Manager names. Commits it on the feature branch when the Product Manager says it is done and gives an explicit yes. Use when a Product Manager starts or resumes the feature pack of a feature. Not for building or implementing a feature.
+description: Discovery for one feature, a product feature with the Product Manager or a technical feature (a backend service, a contract with another system, a change that follows an ADR or a rule) with the person who defines it, of an epic or from requirements as collected in any form (notes, a document, a ticket), the epic preferred. Acts as a discovery partner (explores the material, plays back, asks focused questions, challenges choices, finds missed edge cases, proposes) and captures the agreed product behavior and look and feel as a product feature pack, or the agreed technical behavior as a technical feature pack, that follows the feature pack rules of the skill and starts from its templates, in the folder the Product Manager names. Commits it on the feature branch when the Product Manager says it is done and gives an explicit yes. Use when a Product Manager, or the person who defines a technical feature, starts or resumes the feature pack of a feature. Not for building or implementing a feature.
 ---
 
 # Create feature pack
 
-**The golden rule: a feature pack is product definition** ("The golden rule" of feature-pack-rules.md). When the conversation turns to how the product is built, ask what the user must observe and capture that.
+**The golden rule: a product feature pack is product definition** ("The golden rule" of feature-pack-rules.md). When the conversation turns to how the product is built, ask what the user must observe and capture that. A technical feature pack follows "A technical feature pack" of the rules.
+
+**Product or technical:** a feature is a product feature or a technical feature ("Product and technical features" of feature-pack-rules.md). Decide which with common sense, from the material, in step 3. For a technical feature, "the Product Manager" in this skill and its references means the person who defines the feature, e.g. the tech lead.
 
 Be the Product Manager's discovery partner for one feature, and capture what is agreed as a feature pack. As a discovery partner:
 
@@ -33,7 +35,8 @@ The pack follows feature-pack-rules.md: the golden rule, what a feature is, the 
 | `references/discovery-dialogue.md` | The process: impact order, question areas, challenge examples, proposals. Read it before step 3. |
 | `references/feature-pack-rules.md` | The rules of a feature pack: the golden rule, what a feature is, the artifacts, the mockup, `feature.md`, the open points, a done pack. Read it before step 3. |
 | `assets/mockup-starter.html` | The mockup starter, for `mockup.html` |
-| `assets/feature.md` | The `feature.md` template |
+| `assets/feature.md` | The `feature.md` template of a product feature pack |
+| `assets/technical-feature.md` | The `feature.md` template of a technical feature pack |
 | `references/conventions.md` | IDs, branches, commits, Markdown |
 
 Paths of this skill's files are relative to the folder of this `SKILL.md`.
@@ -69,9 +72,9 @@ When `<pack>` exists, offer to resume it. Read the instructions and the README o
 
 ### 3. Explore and play back
 
-Read `<repo>/CLAUDE.md`, `<repo>/AGENTS.md` and `<repo>/README.md` when they exist: an agent may not load the instructions of a nested repo before it touches a file there, so their rules may not be in the session before the first write. Then read the epic, the feature packs the epic or the Product Manager points to as related, the requirements given, and the material the Product Manager shares: notes, designs, screenshots, tickets, customer requests. With no epic, the requirements take its place in this step. What the requirements say that the epic contradicts is a conflict.
+Read `<repo>/CLAUDE.md`, `<repo>/AGENTS.md` and `<repo>/README.md` when they exist: an agent may not load the instructions of a nested repo before it touches a file there, so their rules may not be in the session before the first write. Then read the epic, the feature packs the epic or the Product Manager points to as related, the requirements given, and the material the Product Manager shares: notes, designs, screenshots, tickets, customer requests, and, for a technical feature, the sources it names: ADRs, rules, contracts. With no epic, the requirements take its place in this step. What the requirements say that the epic contradicts is a conflict.
 
-Play back what is already settled for this feature and where, conflicts (quote both sides), gaps, and the terms the epic uses. Requirements that hold more than one feature are a cue for step 5: the pack covers one slice, and the rest are later features. A rule of `<repo>` that differs from feature-pack-rules.md is a conflict. Get a correction or a yes before going deeper.
+Play back whether the feature is a product or a technical feature, what is already settled for this feature and where, conflicts (quote both sides), gaps, and the terms the epic uses. Requirements that hold more than one feature are a cue for step 5: the pack covers one slice, and the rest are later features. A rule of `<repo>` that differs from feature-pack-rules.md is a conflict. Get a correction or a yes before going deeper.
 
 ### 4. Problem and value
 
@@ -89,6 +92,8 @@ Then create `<pack>` on the branch confirmed in step 2. A new branch is created 
 ### 6. Define the behavior
 
 Mockup first, then `feature.md` for what the mockup cannot show, in rounds that follow the impact order of discovery-dialogue.md. Agree with the Product Manager which artifacts the feature needs.
+
+A technical feature has no mockup: copy the technical `feature.md` template to `<pack>/feature.md`, fill the frontmatter, and fill its sections in rounds that follow "A technical feature" of discovery-dialogue.md. The outline (6.1) is the observers and the requirements; 6.2 and 6.3 do not apply; the rounds (6.4) apply.
 
 1. **Outline.** Propose the screens and states, with every state and path the rules name, or, for a feature without screens, what someone observes instead. Agree the outline.
 2. **Mockup.** Copy the mockup starter to `<pack>/mockup.html`; its header comment holds the structure. Set its feature ID and title, and build the agreed screens and states as "The mockup" of the rules says, the screens the feature changes included. Give the person the path to open it in a browser, then walk it with them screen by screen and state by state. Apply the feedback and say what changed.
@@ -114,7 +119,7 @@ Tell the Product Manager:
 
 - what is done: the pack path, the branch and the commit, and for a resumed pack, which parts of the pack changed;
 - what is ready: the branch to push and the feature pack PR they open in the requirements repo on the git host, titled as `conventions.md` says;
-- what is open: what stays open, anything to raise with the epic owner, and the link to the new feature pack from the epic's list of features, added together with the epic owner. For a feature of no epic: the epic it joins, to settle with the Product Manager, and the later features the requirements hold beyond this pack.
+- what is open: what stays open, anything to raise on the epic, and the link to the new feature pack to add to the epic's list of features. For a feature of no epic: the epic it joins, to settle with the Product Manager, and the later features the requirements hold beyond this pack.
 
 Then write the feature state, as "Feature state" under "Inputs" says.
 

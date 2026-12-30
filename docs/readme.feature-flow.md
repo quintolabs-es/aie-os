@@ -28,13 +28,13 @@ The recommended way. `build-feature-autonomously` runs the steps below that have
 
 - **At the start** it asks how far it goes by itself: fully autonomous, or with a stop after the feature pack, after an architectural change, or both, for the person to validate. It also asks for the ticket key, the feature ID and, for a feature of no epic, the requirements, when they were not given. With no feature ID it creates one, `E0-F<nn>`. It asks nothing after that.
 - **During the run** each skill runs as it is written, in the run's session, one at a time, and builds its own agent context. The run answers in the person's place: a product question from the feature pack, a technical question from the agent context, the architecture and the code, and a best call where neither answers. It clones a repo a step needs, creates the repo of a new component empty and local, and starts the local stack before the acceptance tests.
-- **After the run** `FEATURE-DECISIONS.md` in the feature workspace folder lists every decision it took, with its owner and why, most critical first. The person reviews it, then pushes and opens the pull requests. The run never decides a stop of an execution, pushes, opens a pull request, merges or creates a repo on a remote.
+- **After the run** `FEATURE-DECISIONS.md` in the feature workspace folder lists every product, architecture and implementation decision it took in your place, with its part and why, most critical first; choices about how the run went are printed in its hand-over under `Notes:`. The person reviews it, then pushes and opens the pull requests. The run never decides a stop of an execution, pushes, opens a pull request, merges or creates a repo on a remote.
 
 ##### By hand
 
 Each step names the persona its skill builds.
 
-1. **Write the feature pack:** `create-feature-pack`, `product-manager`. `mockup.html` and `feature.md` in the requirements repo, from the epic, or from the requirements as collected, in any form, for a feature that no epic names yet: its ID is then `E0-F<nn>`. Then push, open the pull request, merge.
+1. **Write the feature pack:** `create-feature-pack`, `product-manager`. `mockup.html` and `feature.md` in the requirements repo, from the epic, or from the requirements as collected, in any form, for a feature that no epic names yet: its ID is then `E0-F<nn>`. A technical feature, e.g. a backend service, a contract with another system or a change that follows an ADR or a rule, gets a technical feature pack: `feature.md` alone, from its own template, written with the person who defines it. Then push, open the pull request, merge.
 2. **Write the acceptance test scenarios:** `create-acceptance-test-scenarios`, the persona of the stack of the acceptance tests repo. `scenarios/<feature-id>.md` in the acceptance tests repo. Then push, open the pull request, merge.
 3. **Update the architecture:** `update-architecture`, `architect`. Diagram and ADR changes in the architecture repo or in `/architecture/` of a code repo, the diagrams through `create-architecture-diagram`, checked by `review-architecture`.
 4. **Plan the implementation:** `create-implementation-plan`, `stack-agnostic-tech-lead` for the feature design, then the persona of the stack of each repo. `<feature-id>-feature.md` in the feature workspace folder, and `docs/plans/<feature-id>-design.md` and `docs/plans/<feature-id>.md` in each code repo, never committed. A fresh subagent checks each design as the builder who works from it.
@@ -57,12 +57,12 @@ The recommended way. `fix-bug-autonomously` runs the two steps below that have a
 
 - **At the start** it asks how far it goes by itself: fully autonomous, or with a stop after the bug pack, at the fix gate of `fix-bug` before any code changes, or both. It also asks for the bug's material, the report as received in any form, and the bug ID, when they were not given. With no bug ID it creates one, `BUG-<yyyymmdd>-<slug>`.
 - **During the run** each skill runs as it is written and builds its own agent context. The run answers in the person's place, with the bug pack and the sources of the expected behavior as the product source, and gives the yes at the fix gate only when the fix meets every condition of the gate. A fix out of scope, a bug that does not reproduce or cannot be tested, and a change request end the run.
-- **After the run** `FEATURE-DECISIONS.md` lists every decision it took. The person reviews it, then pushes the bug branch and opens the pull request.
+- **After the run** `FEATURE-DECISIONS.md` lists every product, architecture and implementation decision it took. The person reviews it, then pushes the bug branch and opens the pull request.
 
 ##### By hand
 
 1. **Write the bug pack:** `create-bug-pack`, product manager or developer. The bug as observed: observed and expected behavior with the source of the expected one, steps to reproduce, environment, impact and redacted evidence. A report with no source is a change request for the product manager.
-2. **Fix the bug:** `fix-bug`, the persona of the stack of the repo. Reproduces the bug with a failing regression test, finds the root cause, and waits for the developer's yes before it changes the code. A fix beyond one repo, or one that touches a contract, the architecture or security, goes to its owner. Commits on the bug branch: the failing test, then the fix, with the fix record as its body.
+2. **Fix the bug:** `fix-bug`, the persona of the stack of the repo. Reproduces the bug with a failing regression test, finds the root cause, and waits for the developer's yes before it changes the code. A fix beyond one repo, or one that touches a contract, the architecture or security, stops and hands over the diagnosis with what the change needs. Commits on the bug branch: the failing test, then the fix, with the fix record as its body.
 3. **Open the pull request:** push the bug branch and open its pull request; the fix record is its description.
 
 #### Review a pull request

@@ -30,4 +30,4 @@ epic: {{the epic this feature belongs to, e.g. epic-71-credit-limit, or none}}
 
 ## Open points
 
-- {{a question still open and its owner, e.g. "Does a limit change apply to orders already placed? Owner: Product Manager."}}
+- {{a question still open, e.g. "Does a limit change apply to orders already placed?"}}

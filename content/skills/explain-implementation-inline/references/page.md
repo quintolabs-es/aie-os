@@ -31,15 +31,16 @@ The server puts a thread under every element with `data-review-id`. The person a
 
 `<h2>`, then one `<p class="note">` of one or two sentences in the page language: the decisions follow the groups of the decision list, the person's own first, then the most critical group first, and the number of a card is its place in the list. Then every decision of the page in one list, in the order below. No `<h3>` and no wrapper for a part, a level or a group.
 
-Read `FEATURE-DECISIONS.md`: `# Feature decisions`, then `## Decided by the person` when the file has it, then five groups, most critical first, `## Conflicts`, `## Exceptions`, `## Possible errors in the sources`, `## Worth reviewing`, `## The rest`. A file of an earlier version names the first two `## Conflicting instructions` and `## Rules broken on purpose`: read them as Conflicts and Exceptions. Each line is `- [<owner>] decision: … why: …`; the owner is `product`, `architecture` or `implementation`, and it is the part of the line. The line states the decision; the question it answers is yours to name from the decision and the files. `why` is the reason. A group that reads `None.` has no decisions.
+Read `FEATURE-DECISIONS.md`: `# Feature decisions`, then `## Decided by the person` when the file has it, then five groups, most critical first, `## Conflicts`, `## Exceptions`, `## Possible errors in the sources`, `## Worth reviewing`, `## The rest`. A file of an earlier version names the first two `## Conflicting instructions` and `## Rules broken on purpose`: read them as Conflicts and Exceptions. Each line is `- [<part>] decision: … why: …`, with the part `product`, `architecture` or `implementation`; a file of an earlier version writes the same tag as `[<owner>]`. The line states the decision; the question it answers is yours to name from the decision and the files. `why` is the reason. A group that reads `None.` has no decisions.
 
 - **The person's decisions:** every line under `## Decided by the person`. Its `why` ends with `replaces: <the decision it replaces>`. The decision it replaces is not a card of its own: the person's card shows it in a row `<dt>Was</dt>`. A line of the run whose subject a decision of the person covers is left out the same way.
+- **A line about how the work ran,** not about the solution, e.g. the agent context of a skill, an ID, a title, a clone or a branch, which a list of an earlier version can hold: left out. The page shows product, architecture and implementation decisions only.
 - **`FEATURE-QUESTIONS.md`,** the list of an earlier version, when there is no `FEATURE-DECISIONS.md`: each line `- question: … solution: …`, in the groups it has.
 - **No decision list:** remove the decisions band (`<section … id="decisions">`) and its link in the section links, and the summary says that the folder holds no decision list.
 
 The order is the order of the file: the decisions of the person first, then the five groups, from Conflicts to The rest, and within a group the order of its lines. The group is the criterion: it says how much a decision needs the person's eye. The page never moves a decision to another place or another group.
 
-- When the files you read disagree with a decision, for example code that does another thing than the decision says, the decision keeps its place: say it in its context and in its "If wrong:" line.
+- When the files you read disagree with a decision, for example code that does another thing than the decision says, the decision keeps its place: say it in its context.
 
 The part: when the page has decisions of more than one part, each card gets a second tag with its part (product, architecture or implementation) in the page language: `<span class="tag p">…</span>` after the group tag.
 
@@ -52,9 +53,9 @@ Markup, one per decision:
   <div class="tags"><span class="tag x">conflict</span></div>
   <div>
     <h3>1. <the question, in short></h3>
-    <p class="risk"><b>If wrong:</b> …</p>
     <p class="ctx">…</p>
     <dl>
+      <dt>Conflict</dt><dd>…one side, where it lives… / …the other side, where it lives…</dd>
       <dt>Decision</dt><dd>…</dd>
       <dt>Reason</dt><dd>…</dd>
       <dt>Source</dt><dd>…</dd>
@@ -69,9 +70,15 @@ Markup, one per decision:
 
 - The short question keeps the subject: name each thing so that a reader with no context knows it. Not "Where does the ADR go?" but "Where does the new ADR on the archive check go?".
 - The tag: `tag x` conflict, `tag b` exception, `tag e` possible error in the sources, `tag w` worth reviewing, `tag n` the rest, `tag u` decided by the person (this tag replaces the group tag). Write the tag text in the page language. The tags of a card go in one `<div class="tags">`.
-- The risk line, `<p class="risk">`, comes right under the `<h3>`: "If wrong:" in the page language, then one sentence in plain words. It says what breaks, and for whom, when the decision is wrong. Name the concrete harm, not a level: "customers lose their data, and the migration cannot be undone", not "high risk". When the harm is small, say so and why: "only the folder of the code; it is easy to move later".
-- The context, `<p class="ctx">`, comes before the decision: one to seven sentences in plain words. A reader with no context must see what the question is about and what is at stake: the thing, the situation, and what each answer changes. Define each term or link it to its entry in the terms. When the question is abstract, add a concrete example: a Customer, a Subscription, a date, a request, and what the system does with each answer. Mark it as an example and take its facts from the files you read. When the question uses a thing that another decision or a file gives, say in one sentence what it is and link to that decision or name the file. For a conflict, quote both sides. For an exception, quote the rule and say where it lives.
-- Decision is the decision of the line. Reason is its `why`, without `replaces:`. Reason and Source come from the line or from the files you read. Leave out a row that they do not give. Never invent one.
+- The context, `<p class="ctx">`, comes before the decision: one to seven sentences in plain words. A reader with no context must see what the question is about and what is at stake: the thing, the situation, and what each answer changes. Define each term or link it to its entry in the terms. When the question is abstract, add a concrete example: a Customer, a Subscription, a date, a request, and what the system does with each answer. Mark it as an example and take its facts from the files you read. When the question uses a thing that another decision or a file gives, say in one sentence what it is and link to that decision or name the file.
+- The group row comes first in the `<dl>`: it says why the decision is in its group. Its label is the group, in the page language, and its text comes from the `why` of the line or from the files you read:
+  - **Conflict:** the two things that conflict, e.g. a rule of the agent context and a requirement, each quoted in short with where it lives, separated by ` / `. Example: `feature.md, R-3: a limit of 0 blocks new orders / the universal coding rules, "Errors": a missing limit is not an error`.
+  - **Exception:** the rule the decision does not follow, quoted in short, with where it lives.
+  - **Possible error:** the source, where it lives, and what it misses or gets wrong.
+  - **Worth reviewing:** why the decision needs the person's eye, in concrete words for this case: what the user of the product sees, what is hard to undo, e.g. a contract, a schema or stored data, or what it touches of security, permissions or tenant data.
+  - The rest and the decisions of the person have no group row.
+  When the line and the files do not give it, the row says that the decision list does not say. Never invent it.
+- Decision is the decision of the line; for a conflict, it names which of the two it follows. Reason is its `why`, without `replaces:` and without what the group row already says; for an exception, it says why the case is an exception. Reason and Source come from the line or from the files you read. Leave out a row that they do not give. Never invent one.
 - The rejected options go in `<details class="rej">`, closed, with their count in the `<summary>`: the answers to the question other than the decision, each with why it was not taken, from the line or the files. When no file gives the why, say what the option would change. Leave out the `<details>` only when the question has no other answer.
 - More than 15 decisions: show the first 15 of the list, and fold the others into one `<details class="more">` after them, with a `<summary>` that gives their count and says that they go on in the order of the list. The filter opens it.
 

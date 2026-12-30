@@ -66,7 +66,7 @@ When the evidence leaves one option, state it with its evidence and ask for agre
 
 | Trigger | Evidence to cite | Simpler alternative |
 |---|---|---|
-| A new container | Handbook Distribution: a separate deployable for independent ownership, evolution, scaling, reliability or deployment | A module or background task in the existing container |
+| A new container | Handbook Distribution: a separate deployable for independent evolution, scaling, reliability or deployment | A module or background task in the existing container |
 | A call between contexts | Handbook: synchronous coordination only for a business invariant | An event, and the requirement that tolerates the delay |
 | Two contexts write the same entity, or a copy treated as authoritative | Handbook: one system of record per entity | One owner; the others keep a read copy fed by events |
 | A read of another context's database | Handbook: another context's data comes through its contract | The provider's API or event |
@@ -81,7 +81,7 @@ Example:
 
 ```text
 The developer proposes a Credit Limit Worker. Handbook Distribution: a separate deployable
-needs independent ownership, evolution, scaling, reliability or deployment. Saving a limit
+needs independent evolution, scaling, reliability or deployment. Saving a limit
 (US-71-10) is one request to the Customer API. What needs its own scaling or schedule? If
 nothing, it stays in the Customer API.
 ```
@@ -100,11 +100,11 @@ During the conversation, agreed and open items live in the checkpoints. Open ite
 
 ## Product gaps
 
-A gap in the feature pack that decides an architecture choice belongs to the Product Manager. The skill reads the pack and writes only in the architecture, so it drafts the gap as an open point for the developer to pass on:
+A gap in the feature pack that decides an architecture choice is a product question. The skill reads the pack and writes only in the architecture, so it drafts the gap as an open point for the developer to pass on:
 
 ```text
 Open point for the E71-F01 feature pack:
-- Does a lowered credit limit also stop orders already accepted and not yet completed? Owner: Product Manager.
+- Does a lowered credit limit also stop orders already accepted and not yet completed?
 Why it matters: if yes, Subscriptions re-checks accepted orders when a limit drops.
 Options: a) only new orders, b) also accepted orders not yet completed.
 ```

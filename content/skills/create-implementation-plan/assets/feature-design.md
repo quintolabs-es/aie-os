@@ -47,7 +47,7 @@ status: draft
 
 <!-- Open points for the Product Manager, with the answer once given. None. when there are none. -->
 
-- {{question}}. Owner: Product Manager. Answer: {{answer or open}}.
+- {{question}}. Answer: {{answer or open}}.
 
 ## Left to the builder
 

@@ -39,4 +39,4 @@ The `create-architecture-diagram` skill writes every agreed page change, in plac
 - for a page in an older notation, the developer's decision ("Older notation");
 - for a new page, its file and its name, after the context.
 
-An open question that holds back part of the change on the page, e.g. a product gap, gets a red note with its owner, as the standard says; the change that answers it removes the note. Every other open item stays in the conversation. On the context map, a new context is a rectangle in the style of the others.
+An open question that holds back part of the change on the page, e.g. a product gap, gets a red note, as the standard says; the change that answers it removes the note. Every other open item stays in the conversation. On the context map, a new context is a rectangle in the style of the others.

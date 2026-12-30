@@ -80,7 +80,10 @@
       if (!panel.hidden) field.focus();
     });
     field.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) form.requestSubmit();
+      // Enter sends, Shift+Enter adds a line; Enter that confirms an IME candidate does neither.
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      form.requestSubmit();
     });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

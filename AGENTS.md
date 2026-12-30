@@ -48,7 +48,7 @@ Guide the structural qualities and trade-offs systems should embody, providing d
 - **Prefer an event-driven extension mechanism over bespoke integrations.** Webhooks, callbacks, and workflow triggers let external parties extend the system without owning custom infrastructure per integration.
 - **Design data models to absorb new shapes without a migration project.** New entities, event types, or attributes should be addable without a schema rewrite.
 - **Stay cloud agnostic; build on portable standards, not provider-specific services.** The platform must run on any cloud or on-premises without re-architecture. Use a managed service only behind an interface that a portable alternative can implement.
-- **Avoid copies of another context's data; read it from its owner, where possible.** A copy (replica, read model, cache) drifts from its source and needs its own owner, backfill and deletion. Keep one only where calling the owner cannot meet the need, such as a hot path. This governs where data is read, not how contexts integrate: events remain the way to react to what happened in another context.
+- **Avoid copies of another context's data; read it from its owner, where possible.** A copy (replica, read model, cache) drifts from its source and needs its own backfill, deletion and a way to keep it in step. Keep one only where calling the owner cannot meet the need, such as a hot path. This governs where data is read, not how contexts integrate: events remain the way to react to what happened in another context.
 - **Capture architecture in one standard way.** Every solution describes its architecture with the same artifacts, so people, reviewers and agents can read any of them without learning a new format.
 
 ### Engineering Principles
@@ -66,7 +66,7 @@ Guide technical decisions and engineering judgment, especially where there is no
 - **Prefer proven standards over building custom.** You get compatibility and a shared vocabulary for free. Adopt selectively - use what fits, skip the rest.
 - **Be foundational without being obstructive.** Infrastructure that others build on should feel indispensable but invisible - never interrupt the workflows it supports.
 - **SDKs and helper libraries should be the path of least resistance.** If the "proper" library is more friction than calling the raw API directly, it will be bypassed - treat that as a defect.
-- **Preserve clear ownership.** Every system and responsibility needs an explicit owner. Problems go unaddressed where ownership is ambiguous.
+- **Anyone can work on any service.** No team or person owns a bounded context, an application or a service, because the knowledge to change one lives in the shared artifacts (the architecture, ADRs, DEVELOPMENT.md, the rules), not in people. If a change needs someone's memory, the artifacts are incomplete.
 - **Keep a person accountable for consequential outcomes.** Let AI handle the routine, but keep clear human ownership where judgment, risk, or impact matters.
 - **Capture repeated work as reusable agent artifacts.** A prompt, skill, or instruction that worked once should be available to anyone, not rediscovered each time.
 - **Design for eventual agent autonomy.** Build workflows so agents can take on the work end to end over time. Treat human intervention as a temporary scaffold, not a permanent dependency.
@@ -214,7 +214,7 @@ Add a topic heading only once it has real rules under it.
 
 ### Distribution
 
-- Components SHOULD be distributed when a domain boundary benefits from independent ownership, evolution, scaling, reliability, or deployment. A bounded context does not need to become a separate process or service merely because the boundary exists.
+- Components SHOULD be distributed when a domain boundary benefits from independent evolution, scaling, reliability, or deployment. A bounded context does not need to become a separate process or service merely because the boundary exists.
 - Service size or a target number of services MUST NOT be used as an architectural goal. Distribution should follow domain needs, not an arbitrary definition of a microservice.
 - Deployment boundaries SHOULD be kept aligned with domain boundaries when components are distributed. Avoid deployments that combine unrelated contexts or split one cohesive context across multiple independently evolving services without a concrete reason.
 - A bounded context SHOULD live in one repository. It MAY be split across repositories when its complexity grows and the parts can evolve independently.
@@ -779,7 +779,7 @@ A runtime adapter implements this contract without introducing a different captu
     correlation. Use disposable resources or mocked transports in automated tests. Mark unsupported
     streaming, async or broker lifecycle coverage explicitly; a synthetic worker is not a broker test.
 - Record the event catalogue, outcomes, approved fields, adapters, destination, access/retention,
-    loss monitoring, owners and evidence in the service's operational documentation.
+    loss monitoring and evidence in the service's operational documentation.
 
 ## Language: typescript
 

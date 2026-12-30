@@ -1,6 +1,6 @@
 ---
 name: fix-bug
-description: Fixes one bug with the developer, in one code repo, test first. Reads the bug report at the path given, whatever its structure, and asks for the information that is missing, not for a format. Reproduces the bug with a regression test at the lowest level that shows it, seen failing for the reason the report states, then finds the root cause with evidence. A gate after the diagnosis keeps the fix in scope (one repo, no contract, schema or migration change, no authentication, authorization or tenant isolation code, no architecture change, no existing test weakened, skipped or deleted); the developer approves the fix there, or the skill stops and hands over its diagnosis to the owner. Then it makes the smallest fix, runs every test and check, and commits the failing test and the fix, with a fix record as the body of the fix commit, on the bug branch the developer confirmed. Use when a developer takes a bug into a fix, or resumes one.
+description: Fixes one bug with the developer, in one code repo, test first. Reads the bug report at the path given, whatever its structure, and asks for the information that is missing, not for a format. Reproduces the bug with a regression test at the lowest level that shows it, seen failing for the reason the report states, then finds the root cause with evidence. A gate after the diagnosis keeps the fix in scope (one repo, no contract, schema or migration change, no authentication, authorization or tenant isolation code, no architecture change, no existing test weakened, skipped or deleted); the developer approves the fix there, or the skill stops and hands over its diagnosis. Then it makes the smallest fix, runs every test and check, and commits the failing test and the fix, with a fix record as the body of the fix commit, on the bug branch the developer confirmed. Use when a developer takes a bug into a fix, or resumes one.
 ---
 
 # Fix bug
@@ -69,7 +69,7 @@ Check the reported version against `<repo>`: that it exists there, and that the 
 
 Play back in a few lines: the observed behavior, the expected behavior and its source, the steps and their start, the environment and version, what is missing, and conflicts (quote both sides). Ask for what reproduction needs and the report does not give, as fix-guide.md, "What a report needs", says: the information, never a format. Get a correction or a yes before going deeper.
 
-When the expected behavior has no source and is not plain correctness, it is a change request, not a bug: say so, name its owner, e.g. the Product Manager, and stop.
+When the expected behavior has no source and is not plain correctness, it is a change request, not a bug: say so, and stop.
 
 ### 4. Reproduce with a failing test
 
@@ -77,7 +77,7 @@ When the expected behavior has no source and is not plain correctness, it is a c
 2. Choose the test level as "Testing" of the agent context says and fix-guide.md, "Test level", explains. When the level is not obvious, propose it with a recommendation; the developer decides.
 3. Create the branch when it is new, as conventions.md, "Bug branch", says. Write the regression test, named after the behavior that must hold: it follows the steps to reproduce through the chosen interface and asserts the expected behavior.
 4. Run it. It must fail, and its failure must show the observed behavior of the report (fix-guide.md, "Evidence"). A setup failure, an import error or a missing fixture reproduces nothing: correct the test, not the code.
-5. When it passes, this test does not reproduce the bug: try another start, or the next level up within `<repo>`. When the report lacks what reproduction needs, ask for it. When the bug shows only on the whole system, across repos, it needs an acceptance test: stop and hand over (step 9) to the owner of the acceptance tests. When nothing reproduces the bug, stop and hand over (step 9) what was tried, at which level, with which result, and what is missing, for the reporter. A test that did not reproduce the bug is not committed: remove it, and name it in the hand-over.
+5. When it passes, this test does not reproduce the bug: try another start, or the next level up within `<repo>`. When the report lacks what reproduction needs, ask for it. When the bug shows only on the whole system, across repos, it needs an acceptance test: stop and hand over (step 9), as an acceptance test the bug needs. When nothing reproduces the bug, stop and hand over (step 9) what was tried, at which level, with which result, and what is missing, for the reporter. A test that did not reproduce the bug is not committed: remove it, and name it in the hand-over.
 6. Show the developer the test and its failure. Apply their changes, and commit the test alone after their explicit yes, as conventions.md, "Bug failing test commit", says.
 
 When the developer decides the bug cannot be tested, as "Testing" of the agent context allows, record the override with its justification for the fix record, and continue at step 5 with the evidence the report gives: there is no regression test and no failing test commit. The gate shows the override.
@@ -94,12 +94,12 @@ Check the fix the cause needs against the gate (fix-guide.md, "The gate"). Then 
 - the unit test that pins the cause, or why there is none (fix-guide.md, "Test level");
 - the blast radius (fix-guide.md, "Blast radius");
 - what the baseline could not run, and the static checks that cannot run here (fix-guide.md, "Baseline");
-- the follow-ups found so far, each with its owner;
+- the follow-ups found so far;
 - the gate: each condition and whether the fix meets it.
 
 **In scope:** settle every open choice of the proposal first, e.g. between two ways to handle a message or the text of a log line, each as a question with options and a recommendation. Then wait for the developer's explicit yes on the proposed fix. A change to the proposal is shown again.
 
-**Out of scope:** stop and hand over the diagnosis (step 9), with what puts the fix out of scope and the owner of the change, as fix-guide.md, "The gate", names it.
+**Out of scope:** stop and hand over the diagnosis (step 9), with what puts the fix out of scope and what the change needs, as fix-guide.md, "The gate", names it.
 
 ### 6. Fix
 
@@ -124,14 +124,14 @@ git -C <repo> commit -F - -- <files of the fix>
 
 Tell the developer:
 
-- **When fixed:** the branch and its commits, local; the regression test and its level, or the override; the PR title and description, as conventions.md, "Bug PR title" and "Bug PR description", say; the follow-ups and the gaps for other owners, each with its owner; what was not checked.
-- **When stopped:** where it stopped and why, the evidence, the root cause when found, what puts the fix out of scope, and the owner of each next step. A failing test commit stays on the branch: it is the reproduction, for the owner who takes the fix on.
+- **When fixed:** the branch and its commits, local; the regression test and its level, or the override; the PR title and description, as conventions.md, "Bug PR title" and "Bug PR description", say; the follow-ups and the gaps of other artifacts; what was not checked.
+- **When stopped:** where it stopped and why, the evidence, the root cause when found, what puts the fix out of scope, and each next step. A failing test commit stays on the branch: it is the reproduction, for whoever takes the fix on.
 
 Then write the feature state, as "Feature state" under "Inputs" says.
 
 ## Scope of the skill
 
-- The report, the sources of the expected behavior, the architecture and the files of the agent context are reading material: the skill never changes them. A correction they need goes to their owner.
+- The report, the sources of the expected behavior, the architecture and the files of the agent context are reading material: the skill never changes them. A correction they need is listed as a follow-up.
 - The skill writes only in `<repo>`, on the bug branch: the regression test, a unit test that pins the cause, and the fix. A test committed before the bug branch is changed only as the gate allows: it keeps covering its scenario.
 - The person clones repos, pushes and opens PRs.
 - Besides that, it writes only the work item, its own entries and the last outcome in `FEATURE-STATE.md` of the feature workspace folder ("Feature state" under "Inputs"), never committed.

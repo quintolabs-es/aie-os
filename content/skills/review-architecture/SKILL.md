@@ -37,7 +37,7 @@ When the target is missing, ask for the folder, the repo URL or the PR link to r
 
 **Persona:** `architect`. Run the `build-workspace-agent` skill with `persona=architect` in this session, as "One skill at a time" of `conventions.md` says: it builds nothing when the folder already holds that agent context. When the build stops, stop with what it reports.
 
-When the agent context has no architecture standard with a "Solution Architecture" section, or no platform structure rules, even after the build, say so and stop: it is a gap of AIE OS, for its owners.
+When the agent context has no architecture standard with a "Solution Architecture" section, or no platform structure rules, even after the build, say so and stop: it is a gap of AIE OS, to fix there by pull request.
 
 ### 3. Work out what the folder is
 

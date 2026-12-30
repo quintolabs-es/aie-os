@@ -37,7 +37,7 @@ A baseline that runs only part of the tests, or on an environment the repo does 
 - Start where the report observes the bug, so the test proves the symptom.
 - Add a unit test to pin the cause once it is found, when that helps: seen failing before the fix, and committed as a failing test commit. It never replaces the first test.
 - When the first test does not reproduce the bug, try another start before another level.
-- A bug that shows only on the whole system, across repos, needs an acceptance test: that is outside one repo, so the skill stops at the reproduction and hands the bug over to the owner of the acceptance tests.
+- A bug that shows only on the whole system, across repos, needs an acceptance test: that is outside one repo, so the skill stops at the reproduction and hands the bug over, as an acceptance test it needs.
 
 ## Evidence
 
@@ -58,20 +58,20 @@ The failure of the regression test is the evidence of the reproduction. It must 
 
 ## The gate
 
-The fix stays in scope only when it meets every condition. The developer approves an in-scope fix; an out-of-scope fix is handed over, with the diagnosis, to the owner of the change.
+The fix stays in scope only when it meets every condition. The developer approves an in-scope fix; an out-of-scope fix is handed over, with the diagnosis and what the change needs.
 
-| Condition | Why | Owner when not met |
+| Condition | Why | Needed when not met |
 |---|---|---|
-| Changes only `<repo>` | Several repos need a contract and a merge order | The owner of each other repo |
-| Changes no contract | Every consumer is affected | The provider's developer, with a plan for the contract change |
-| Changes no schema and adds no migration | Data changes are hard to undo | The developer and the architect |
-| Changes no authentication, authorization or tenant isolation code | A mistake there is a security breach | The developer and the security owner |
-| Changes no architecture | A design change needs its record | The architect |
-| Keeps every existing test, one committed before the bug branch, covering its scenario: a fix or an adjustment of such a test, when it no longer fits the code or the requirements, is part of the proposed fix, shown at the gate with its reason; never one that weakens, skips or deletes it | A test that no longer covers its scenario hides the bug it should find | The developer |
+| Changes only `<repo>` | Several repos need a contract and a merge order | A change in each repo, with a merge order |
+| Changes no contract | Every consumer is affected | A plan for the contract change, in the provider |
+| Changes no schema and adds no migration | Data changes are hard to undo | A planned schema change, checked against the architecture |
+| Changes no authentication, authorization or tenant isolation code | A mistake there is a security breach | A security review |
+| Changes no architecture | A design change needs its record | An architecture change first |
+| Keeps every existing test, one committed before the bug branch, covering its scenario: a fix or an adjustment of such a test, when it no longer fits the code or the requirements, is part of the proposed fix, shown at the gate with its reason; never one that weakens, skips or deletes it | A test that no longer covers its scenario hides the bug it should find | A change of the test, with its reason, outside the fix |
 
 The regression test of the bug branch is not an existing test: a change to it is part of the proposed fix, shown at the gate with its reason.
 
-An acceptance test the bug needs, or a data repair for records the bug already wrote, is also outside the fix: it is a follow-up for its owner.
+An acceptance test the bug needs, or a data repair for records the bug already wrote, is also outside the fix: it is a follow-up.
 
 ## Blast radius
 
@@ -94,9 +94,9 @@ Blast radius:
 Not checked:
 - <what was not run or not covered, and why>
 Follow-ups:
-- <a gap, e.g. an acceptance scenario that misses the case, a data repair, a second bug>. Owner: <owner>.
+- <a gap, e.g. an acceptance scenario that misses the case, a data repair, a second bug>.
 ```
 
 When the developer decided the bug cannot be tested, the first line is `Override: <the justification>.` in place of `Reproduction:`.
 
-A bug against a requirement with acceptance test scenarios shows that the scenarios miss a case: name it under `Follow-ups:` for the owner of the acceptance tests.
+A bug against a requirement with acceptance test scenarios shows that the scenarios miss a case: name it under `Follow-ups:`.

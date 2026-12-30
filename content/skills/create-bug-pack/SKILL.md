@@ -72,8 +72,8 @@ Play back in a few lines: what is observed, what is expected and the source the 
 Find the source of the expected behavior, as "What a bug is" of the rules says, and read it: the requirement of a feature pack, a contract, documentation, a rule of the engineering standards, or plain correctness. When no source gives the exact expected result, agree what must hold, as "`bug.md`" of the rules says.
 
 - **The source contradicts the observed behavior:** it is a bug. Cite the source.
-- **The source leaves the case open,** e.g. the feature pack does not say what a limit of 0 shows: an open point for the owner of the source, e.g. the Product Manager. Continue with the rest.
-- **No source, and not plain correctness:** it is a change request. Say so, with the evidence, and recommend that its owner, e.g. the Product Manager, takes it as a feature. Stop, unless the person names a source.
+- **The source leaves the case open,** e.g. the feature pack does not say what a limit of 0 shows: an open point. Continue with the rest.
+- **No source, and not plain correctness:** it is a change request. Say so, with the evidence, and recommend taking it as a feature. Stop, unless the person names a source.
 
 ### 5. Define the report
 
@@ -98,7 +98,7 @@ When the reporter says the pack is done, set `status: agreed` in `bug.md`, show 
 Tell the reporter:
 
 - what is done: the pack path, its status and its files;
-- what is open: each open point with its owner, and a second bug found, with its working title.
+- what is open: each open point, and a second bug found, with its working title.
 
 Then write the feature state, as "Feature state" under "Inputs" says.
 

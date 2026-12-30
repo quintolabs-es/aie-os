@@ -39,7 +39,7 @@ The rules of a bug pack: the report of one bug, as the reporter observes it.
     - "It is slow." becomes "The customer list takes 25 s to load with 3,000 customers. It took 2 s in version 4.2."
     - "The total is wrong." becomes "The invoice total shows 110.00 EUR. The lines add up to 100.00 EUR, plus 21% VAT: 121.00 EUR."
     - "An error appears." becomes "Saving shows 'Something went wrong.' and the response is a `500` with correlation ID `9f2c1e7a`."
-- When no source gives the exact expected result, e.g. for plain correctness, state what must hold in a way a test can check (a log level, a count, an outcome), not a text nobody defined. How the system handles a similar case MAY serve as a reference, quoted as observed. An expected result that no source settles is an open point for the owner of the behavior: the Product Manager for what a user sees, the developer for technical handling.
+- When no source gives the exact expected result, e.g. for plain correctness, state what must hold in a way a test can check (a log level, a count, an outcome), not a text nobody defined. How the system handles a similar case MAY serve as a reference, quoted as observed. An expected result that no source settles is an open point.
 - Use these sections:
     - **"Observed":** what happens, with exact texts, values and error messages.
     - **"Expected":** what should happen, with exact texts and values, and its source.
@@ -54,14 +54,14 @@ The rules of a bug pack: the report of one bug, as the reporter observes it.
 
 ## Open points
 
-- Every question still open MUST be listed under "Open points", with its owner: the reporter, or the owner who holds the answer, e.g. the Product Manager for an expected behavior no source settles. This includes each proposal the reporter has not confirmed yet: a wording, a value, a step.
+- Every question still open MUST be listed under "Open points". This includes each proposal the reporter has not confirmed yet: a wording, a value, a step.
 - Each answer moves into its section and leaves "Open points".
 
 ```markdown
 ## Open points
 
-- Does the bug also occur on staging? Owner: reporter.
-- The feature pack does not say what a limit of 0 shows. Is it 'No credit'? Owner: Product Manager.
+- Does the bug also occur on staging?
+- The feature pack does not say what a limit of 0 shows. Is it 'No credit'?
 ```
 
 ## A done pack

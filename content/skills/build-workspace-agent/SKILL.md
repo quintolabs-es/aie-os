@@ -106,7 +106,7 @@ node <aie-os>/build.js list-options --json
 }
 ```
 
-The values include those of the knowledge base layers in the folder. Exit code 1 names a content file with an invalid name, or a knowledge base layer the build refuses: show the error and stop. For a layer, the person fixes it in its repo; otherwise suggest reporting it to the AIE OS owner.
+The values include those of the knowledge base layers in the folder. Exit code 1 names a content file with an invalid name, or a knowledge base layer the build refuses: show the error and stop. For a layer, the person fixes it in its repo; otherwise suggest a pull request to AIE OS that fixes it.
 
 ## Step 4: Take or ask for the selection
 
@@ -142,7 +142,7 @@ On a non-zero exit, stop and show the command, the exit code and the error:
 
 - **Exit 3, files already exist:** the error lists each file with `(overwrite)`, and nothing was written. Show the list to the person and ask whether to replace them. On an explicit yes, run the same command again with `--overwrite`. On a no, stop.
 - **Exit 1, refused or failed:** a symlink sits where the build writes, the command runs inside `<aie-os>`, a knowledge base layer is invalid, the folder still holds `.aie-os/project-coding-rules/`, or a write failed. Show the error: it says what to fix. The person fixes it, then the build runs again.
-- **Exit 2, invalid selection or arguments:** check the values against `list-options`. If they match, report it to the AIE OS owner.
+- **Exit 2, invalid selection or arguments:** check the values against `list-options`. If they match, suggest a pull request to AIE OS that fixes it.
 
 ## Step 6: Load the context into the session
 

@@ -25,7 +25,7 @@ Feature state: `FEATURE-STATE.md` in the feature workspace folder, optional, as 
 |---|---|---|
 | `references/conventions.md` | Inputs, IDs, slugs, folders, designs and plans, clone setup, branches, commits, confirmation, Markdown | Before step 1; follow it in every step |
 | `references/collaboration.md` | How to work with the developer: play back, ask, challenge, checkpoints, recording | Before step 3; follow it in both dialogues |
-| `references/planning-dialogue.md` | Play-back format, the two dialogues, impact order, decision areas, options, challenge prompts, readiness, questions for other owners | Before step 3 |
+| `references/planning-dialogue.md` | Play-back format, the two dialogues, impact order, decision areas, options, challenge prompts, readiness, questions for other artifacts | Before step 3 |
 | `references/builder-check.md` | The prompt of the builder check subagent | In steps 4 and 5, for each builder check |
 | `references/plan-format.md` | The plan format: how the plan of one repo is written. Handed by path to the plan subagent | In step 5, for each plan |
 | `assets/feature-design.md` | Template of the feature design | In step 4 |
@@ -73,7 +73,7 @@ Existing design and plan. They are never committed, so they sit in the working t
 
 Read `planning-dialogue.md` and `collaboration.md` first. Then read the feature pack, the architecture, the rules of the agent context, and per repo `DEVELOPMENT.md` and the code the feature touches.
 
-Play back per repo in the format of `planning-dialogue.md`, "Play-back": what lands there, what the code has, the commands, the architecture and rules that apply, the decisions needed, the questions for other owners. Propose nothing before the developer gives a correction or a yes.
+Play back per repo in the format of `planning-dialogue.md`, "Play-back": what lands there, what the code has, the commands, the architecture and rules that apply, the decisions needed, the questions for other artifacts. Propose nothing before the developer gives a correction or a yes.
 
 ### 4. Feature design
 
@@ -108,7 +108,7 @@ Create the feature branch, unless step 2 switched to it:
 git -C <repo> switch -c <feature-branch>
 ```
 
-Show the BC design, the plan, the decisions with their source and the questions passed to other owners. After the explicit yes, set `status: approved` in the BC design and in the plan. Never commit them: they stay in this clone, hidden by the clone setup.
+Show the BC design, the plan, the decisions with their source and the questions passed on. After the explicit yes, set `status: approved` in the BC design and in the plan. Never commit them: they stay in this clone, hidden by the clone setup.
 
 When the provider keeps a hand-written contract file, write the change of the contract into it and commit it alone, staged by path, after the same yes:
 

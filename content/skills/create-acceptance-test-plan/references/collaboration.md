@@ -41,7 +41,7 @@ These skills are analysis, not generation. The goal is to help the person make t
     - hidden risks and trade-offs.
 - Back each challenge with evidence (artifact, convention, principle) and a concrete alternative.
 - Raise each point once, respectfully. When the person decides with that in view, accept it, record it and move on.
-- An answer never closes a gap another owner holds (product, architecture, AIE OS rules). Name the owner, offer to draft the question, and ask whether to continue with what the gap does not block.
+- An answer never closes a gap another artifact holds (the feature pack, the architecture, the AIE OS rules). Name the artifact, offer to draft the question, and ask whether to continue with what the gap does not block.
 - Silence, "ok" or "go ahead" is not a decision.
 
 ## Checkpoints
@@ -52,16 +52,16 @@ These skills are analysis, not generation. The goal is to help the person make t
 
 ## Readiness
 
-- The skill's readiness list drives the questions. Each unmet item is a question for the person or a gap for its owner.
+- The skill's readiness list drives the questions. Each unmet item is a question for the person or a gap of another artifact.
 - Stop asking when the list holds, not after a number of questions.
-- Track open items in the artifact or working log the skill names: `- Q<n>: <question>. Owner: <role>. Blocks: <item>.` A finished artifact reads `None.` there, unless the skill names where open items wait, e.g. a not-automated list, with the reason "open product question".
+- Track open items in the artifact or working log the skill names: `- Q<n>: <question>. Blocks: <item>.` A finished artifact reads `None.` there, unless the skill names where open items wait, e.g. a not-automated list, with the reason "open product question".
 
 ## Recording
 
 - Record each decision in the artifact the skill names, with its reason and source (a part of the feature pack, ADR, file, rule).
 - When the person chose against the recommendation, add the rejected alternative and why.
 - State defaults taken from a convention with their source instead of asking.
-- The final report lists decisions, gaps sent to owners and open items.
+- The final report lists decisions, gaps handed on and open items.
 
 ## Proportionality
 

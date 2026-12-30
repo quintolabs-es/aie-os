@@ -39,7 +39,7 @@ The skill writes no test and runs no test. It never pushes, opens a pull request
 |---|---|---|
 | `references/conventions.md` | IDs, folders, designs and plans, clone setup, the feature branch, the local stack, commits, Markdown | Before step 1. Read "Feature branch" before step 2 |
 | `references/collaboration.md` | How to work with the person: role, explore before asking, ask, challenge, checkpoints, proportionality | Before step 3 |
-| `references/acceptance-test-planning.md` | The process guidance: the key goal, where the rules come from, read the scenarios, play-back, the check of each scenario, decision areas, options, challenge prompts, readiness, questions for other owners | Before step 3 |
+| `references/acceptance-test-planning.md` | The process guidance: the key goal, where the rules come from, read the scenarios, play-back, the check of each scenario, decision areas, options, challenge prompts, readiness, questions for other artifacts | Before step 3 |
 | `assets/test-design.md` | Template of the test design | In step 6 |
 | `references/builder-check.md` | The prompt of the builder check subagent | In step 6 |
 | `references/plan-format.md` | The plan format, with its section "Acceptance test plan". Handed by path to the plan subagent | In step 7 |
@@ -116,7 +116,7 @@ Check each scenario against what its test needs, without assuming the format of 
 
 Check that each not-automated case has its reason.
 
-A scenario that misses what its test needs, or contradicts its interface, is challenged with the evidence and goes to its owner: the developer, who owns the scenarios, or the Product Manager for a product question (`acceptance-test-planning.md`, "Questions for other owners"). It becomes an open question of the design, which blocks only its own scenario; the other scenarios go on. Show the result per scenario: ready, or challenged with its reason.
+A scenario that misses what its test needs, or contradicts its interface, is challenged with the evidence and goes to a change of the scenarios, or to the feature pack for a product question (`acceptance-test-planning.md`, "Questions for other artifacts"). It becomes an open question of the design, which blocks only its own scenario; the other scenarios go on. Show the result per scenario: ready, or challenged with its reason.
 
 ### 5. Make the decisions
 
@@ -128,7 +128,7 @@ In rounds, through the decision areas of `acceptance-test-planning.md`:
 4. **The test data**, through the harness: the people, the records and the values each scenario names. Where `DEVELOPMENT.md` makes a value unique per run, e.g. a name, the test builds it from the value the scenario names, and the decision on the test data says so.
 5. **Waits and locators**, where the harness leaves a choice.
 6. **The run commands and the tags:** the command that runs one test, the one that runs the tests of one batch, the one that runs the feature's tests and the one that checks a change, and the tags a test carries, from `DEVELOPMENT.md`.
-7. **Anything a scenario leaves open** that does not change what it proves. A choice that changes what it proves is a scenario to change, for its owner.
+7. **Anything a scenario leaves open** that does not change what it proves. A choice that changes what it proves is a scenario to change.
 
 A choice that a rule of the agent context, the harness or `DEVELOPMENT.md` settles is stated with its source. Every other choice is a question with options and a recommendation; the developer decides. Challenge the proposals, the developer's included, with the prompts of `acceptance-test-planning.md`. At the end of each round, show Agreed, Open and Next.
 
@@ -156,9 +156,9 @@ The plan does not fill the context of this session.
 
 ### 8. Approve
 
-Show the developer the test design, the plan, the automated scenarios with their tasks, the not-automated cases, the decisions with their source (first those taken against the recommendation) and how each question for another owner was settled. Ask "Approve the test design and the acceptance test plan? (yes/no)".
+Show the developer the test design, the plan, the automated scenarios with their tasks, the not-automated cases, the decisions with their source (first those taken against the recommendation) and how each question for another artifact was settled. Ask "Approve the test design and the acceptance test plan? (yes/no)".
 
-Before the approval, when `<scenarios>` is in `<acceptance-repo>`, check that it holds no uncommitted change: `git -C <acceptance-repo> status --porcelain -- <scenarios-path>` prints nothing, with `<scenarios-path>` the path of `<scenarios>` from the root of `<acceptance-repo>`, e.g. `scenarios/E12-F03.md`. When it prints a line, show it and ask the developer to commit the scenarios first, as their owner: the final check of the plan compares the scenarios with the commit recorded at approval.
+Before the approval, when `<scenarios>` is in `<acceptance-repo>`, check that it holds no uncommitted change: `git -C <acceptance-repo> status --porcelain -- <scenarios-path>` prints nothing, with `<scenarios-path>` the path of `<scenarios>` from the root of `<acceptance-repo>`, e.g. `scenarios/E12-F03.md`. When it prints a line, show it and ask the developer to commit the scenarios first: the final check of the plan compares the scenarios with the commit recorded at approval.
 
 After the explicit yes, set `status: approved` in the design and in the plan, and set `scenarios-commit` in the frontmatter of the plan to the commit of `<acceptance-repo>` now, which `git -C <acceptance-repo> rev-parse --short HEAD` prints. Never commit the design or the plan: they stay in this clone, hidden by the clone setup.
 
@@ -171,7 +171,7 @@ Never push.
 Tell the developer:
 
 - what is done: the branch, and the paths of the test design and the plan, which are not committed and live only in this clone;
-- what is open: the questions passed to their owners and how each was settled, and the not-automated cases that wait on an open product question, for the Product Manager;
+- what is open: the questions passed on and how each was settled, and the not-automated cases that wait on an open product question;
 - the next step, once every code plan is executed and the local stack runs the feature, in a session started in the feature workspace folder: the `execute-implementation-plan` skill, with the path of the plan from the feature workspace folder.
 
 Then write the feature state, as "Feature state" under "Inputs" says.

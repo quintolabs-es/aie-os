@@ -95,7 +95,7 @@ Right after the answer of step 1, and before the range is taken. It asks nothing
 
 - **Persona:** `engineering-manager`, the persona of this session: it holds the principles and the common rules and no rules of a kind of work, since the skill of every step builds its own. Run the `build-workspace-agent` skill with `persona=engineering-manager` in this session, as `conventions.md`, "One skill at a time", says, and answer what it asks as answering-rule.md, "The agent context of the skill", says. The build does nothing when the folder already holds it. A build that does not finish ends the run.
 - Read `FEATURE-STATE.md` when it is there, as feature-state-format.md, "Read", says.
-- **No feature ID** from the request or step 1: create it, `E0-F<nn>`, the number `create-feature-pack` suggests for a feature of no epic, from the requirements repo, cloned when the folder lacks it (answering-rule.md, "Missing repos"). Note it in `FEATURE-DECISIONS.md` under "Worth reviewing", with the owner `product`, as decisions-list.md says.
+- **No feature ID** from the request or step 1: create it, `E0-F<nn>`, the number `create-feature-pack` suggests for a feature of no epic, from the requirements repo, cloned when the folder lacks it (answering-rule.md, "Missing repos"). It is the ID of the work item in `FEATURE-STATE.md`; it is not noted in `FEATURE-DECISIONS.md`.
 
 ## Step 3: Take the range
 
@@ -107,7 +107,7 @@ For each step of the range, in order:
 
 1. **A step that executes plans.** When the skill of the step is `execute-implementation-plan`, run it as `plan-execution.md` says. It builds the agent context of each plan itself. Then go to item 3.
 2. **Any other step: run its skill in this session.**
-    - No person is in this run. Apply answering-rule.md at every point where the skill, or a file the skill reads, has you ask the person, wait for an answer or a yes, or hand a gap to an owner.
+    - No person is in this run. Apply answering-rule.md at every point where the skill, or a file the skill reads, has you ask the person, wait for an answer or a yes, or hand a gap on.
     - Read the `SKILL.md` of the step's skill in full, again at each step, and follow it as written, to its end. It builds its own agent context at its start, as answering-rule.md, "The agent context of the skill", says. Its inputs: the feature ID `<feature-id>` and the ticket key `<ticket>`, and, for a skill that takes `input`, each of `<input>` as `input`; the working directory is the feature workspace folder, `<feature-folder>`. The paths of the skill's own files are relative to the folder of its `SKILL.md`.
     - When the skill has ended, write the report the answering rule describes.
 3. **Record the report.**
@@ -130,9 +130,12 @@ Print, and nothing else:
 Steps:
 - <title> (<skill>): done | stopped: <why> | not run: <why>
 Decisions of this run: <n> conflicts, <n> exceptions, <n> possible errors in the sources, <n> worth reviewing, <n> the rest; <n> product, <n> architecture, <n> implementation (FEATURE-DECISIONS.md)
+Notes:
+- <each line under Notes: of the reports of the steps>
 Next: <what the person does now>
 ```
 
+- `Notes:` is left out when no report has one.
 - A step is named by its title and its skill, never by its number: `Plan the implementation (create-implementation-plan)`, and in `Next:` the skill or the request, e.g. "finish `create-implementation-plan`", not "finish step 4".
 - A step that executed an acceptance test plan whose hand-over lists failing tests reads `done, <n> failing tests`.
 - A step whose hand-over has a `Result:` line reads `done: <the result>`, e.g. `done: 12 pass, 2 fixed in 1 round, 0 still failing, 0 not run`.
@@ -140,7 +143,7 @@ Next: <what the person does now>
 - A run that ended to validate the architecture reads `Update the architecture (update-architecture): done, to validate: <the architectural changes, as the report names them>`, and each step after it `not run: the architecture is validated first`. `Next:` names the branch and the files of the change, the ADRs and the pages, from the hand-over of the step; says that the person validates it and changes it by hand or with the `update-architecture` skill for `<feature-id>`; and gives the request that takes the rest: `build-feature-autonomously <feature-id> from create-implementation-plan`.
 - A request of this skill that `Next:` gives carries `ticket <ticket>` after the feature ID, e.g. `build-feature-autonomously E12-F03 ticket PROJ-123 from create-acceptance-test-scenarios`, so the next run does not ask for it again.
 - The counts are of this run, not of the file.
-- A repo the run created, under `Repos created:` of a report, is named in `Next:`: it is local, with no remote, and the person creates its repo on the remote and names its owner.
+- A repo the run created, under `Repos created:` of a report, is named in `Next:`: it is local, with no remote, and the person creates its repo on the remote.
 - `Next:` comes from the hand-over of the last step that ran, e.g. the branches to push and the pull requests to open, the failing tests to analyse, and from the stop, when there is one. When the range ended before the last step of the run, it also prints the request of the next step. When the run started the local stack, it says that the local stack still runs, with its name.
 - `Next:` names the persona the agent context of the folder now holds, the one of the last step that ran, so the person knows what a skill run by hand finds there.
 - On the decisions it says only, as the last sentence of `Next:`, "To see what was implemented in a page and comment on it, say explain." A run that ended to validate the feature pack says instead "To see the feature pack in a page and comment on it, say explain.", and a run that ended to validate the architecture "To see the feature pack and the architecture change in a page and comment on it, say explain." The person reads the list and decides.
@@ -175,6 +178,6 @@ Each of these ends the run before its first step. A step that cannot run, or tha
 - The steps of "The steps" only, the optional and conditional steps of the flow left out. The person runs those, and the steps before and after the range.
 - The run ends after its last step, with the failing acceptance tests listed when there are any. Their analysis, a conditional step of the flow, stays with the person.
 - One agent context and one skill at a time (`conventions.md`, "One skill at a time"): the skill of each step builds its own agent context from AIE OS, and the folder keeps the persona of the last step. The feature pack rules and templates come with `create-feature-pack`, whatever the persona.
-- The repos of the feature are cloned when the folder lacks them, and a new component gets an empty local repo. Its repo on the remote, its owner and every push stay with the person.
+- The repos of the feature are cloned when the folder lacks them, and a new component gets an empty local repo. Its repo on the remote and every push stay with the person.
 - The skills it runs are reading material: it changes none of them.
 - Run it in a session of its own.

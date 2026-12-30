@@ -41,7 +41,7 @@ Then return to that skill with the report of step 6.
 
 **Persona:** `architect`. Run the `build-workspace-agent` skill with `persona=architect` in this session. It builds nothing when the folder already holds it. A build that does not finish stops the skill.
 
-Read `.aie-os/context.json`, as conventions.md, "Agent context", says. Stop and say why, suggesting the AIE OS owners be told, when:
+Read `.aie-os/context.json`, as conventions.md, "Agent context", says. Stop and say why, suggesting a pull request to AIE OS that fixes it, when:
 
 - the architecture standard of the agent context has no "Solution Architecture" section;
 - the `files` of `.aie-os/context.json` miss the C4 level 2 template, `.aie-os/templates/architecture/c4-l2.drawio`, and the diagram is a C4 level 2 page.
@@ -68,17 +68,17 @@ Play back the diagram as a list, before any XML:
 
 ```text
 <file>, page "<page>"
-  boundary  Subscriptions bounded context   Owner: Team A   Entities: Order, Subscription
+  boundary  Subscriptions bounded context   Entities: Order, Subscription
   add       Subscription API                interface   [TypeScript]   names its contract: OpenAPI
   add       Order Worker                    internal    [TypeScript]
   add       Orders DB                       data store  [SQL database]
   add       Customer API                    outside     [REST]   Owned by Customers
   add       arrow Subscription API -> Customer API   calls [HTTPS]
   remove    sample elements of the template the context does not have
-Open: Q1 does Order Worker publish events? (owner: Team A)
+Open: Q1 does Order Worker publish events?
 ```
 
-Each line the sources do not settle is a question, with the person who can answer it. Ask a few at a time, each with a suggestion. An open question the person wants on the diagram becomes a red note with its owner, as the standard says.
+Each line the sources do not settle is a question. Ask a few at a time, each with a suggestion. An open question the person wants on the diagram becomes a red note, as the standard says.
 
 A page in an older notation, e.g. arrows labelled `http`, `PUB` or `SUB`, a `BD Interface` and `BD Dependency` legend, or another context drawn as a plain rectangle: name what differs from the standard, and let the person decide whether this change brings the whole page to the standard. On a no, only the new and changed cells follow the standard. Never convert a page, or a part of it, without that decision.
 
@@ -112,7 +112,7 @@ Tell the person:
 
 - what is done: the branch and the changed files, not committed;
 - what is next: commit and push them, and open the PR for the architect's review; the `review-architecture` skill, with `<folder>` and the files, reviews them against the standard first;
-- what is open: the open questions with their owners.
+- what is open: the open questions.
 
 ## Scope of the skill
 

@@ -61,6 +61,6 @@ None.
 
 ## Open questions
 
-<!-- Format: - Q<n>: <question>. Owner: <role>. Blocks: <item>. Reads None. when approved. -->
+<!-- Format: - Q<n>: <question>. Blocks: <item>. Reads None. when approved. -->
 
 None.

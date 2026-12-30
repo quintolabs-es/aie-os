@@ -97,7 +97,7 @@ At the end of each round, show Agreed, Open and Next. A product question holds o
 
 Show which scenarios cover each mockup state and each `R-<n>`, as the coverage table below shows. A state or a requirement with no scenario is a gap: add a scenario, list the case as not automated with its reason, or raise a product question. The table is shown in the session only; the scenarios file holds the scenarios and the not-automated list.
 
-The coverage check is the skill's readiness list (collaboration.md, "Readiness"): every mockup state and `R-<n>` has a scenario, a not-automated item with its reason, or a product question. Open product questions are tracked in the session as `- Q<n>: <question>. Owner: Product Manager. Blocks: <scenarios>.`, and in the scenarios file as not-automated items with the reason "open product question".
+The coverage check is the skill's readiness list (collaboration.md, "Readiness"): every mockup state and `R-<n>` has a scenario, a not-automated item with its reason, or a product question. Open product questions are tracked in the session as `- Q<n>: <question>. Blocks: <scenarios>.`, and in the scenarios file as not-automated items with the reason "open product question".
 
 Play back the agreed scenarios, the not-automated list and the coverage, with what they replace on a revisit, and go on after the developer's explicit yes.
 
@@ -154,11 +154,11 @@ Running the skill again when `scenarios/<feature-id>.md` exists in `<acceptance-
 
 ## Product questions
 
-A gap in the feature pack that decides a scenario belongs to the Product Manager. The skill reads the pack and writes only the scenarios file, so it drafts the question for the developer to pass on:
+A gap in the feature pack that decides a scenario is a product question. The skill reads the pack and writes only the scenarios file, so it drafts the question for the developer to pass on:
 
 ```text
 Product question for the E12-F03 feature pack:
-- Is a credit limit of exactly 0 "no credit" or "no limit"? Owner: Product Manager.
+- Is a credit limit of exactly 0 "no credit" or "no limit"?
 Why it matters: the answer decides what the credit limit card shows for a limit of 0.
 Options: a) "No credit", b) "No limit".
 ```

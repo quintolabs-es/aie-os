@@ -14,7 +14,7 @@ In this order:
 - **Paths:** as `review-report.md` says.
 - **Agent context:** persona `<the persona of the agent context>`; languages <names, or none>; frameworks <names, or none>; application types <names, or none>; technologies <names, or none>.
 - **Technologies found:** each language, framework, application type and technology of the code, named as SKILL.md, step 3 says, with its evidence, one per line.
-- **Technologies without rules:** each technology of the code that the agent context holds no rules for, with its evidence: a gap of AIE OS, for its owners; its code is checked against the universal coding rules only. `None.` when there is none.
+- **Technologies without rules:** each technology of the code that the agent context holds no rules for, with its evidence: a gap of AIE OS; its code is checked against the universal coding rules only. `None.` when there is none.
 - **Read:** what was read, by part. Left out: installed dependencies, build output, generated files, parts not read.
 - **Not read**, for a PR: the PR description, its comments, commit messages and build status. A rule broken with a reason given only in the description still shows as MUST broken or SHOULD broken: the person checks the description before raising one.
 

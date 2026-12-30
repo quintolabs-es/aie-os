@@ -44,11 +44,30 @@ Depth fits the change ("Proportionality" in collaboration.md): a wording change 
 | Two outcomes: "set a limit and alert on breaches" | "Setting the limit and alerting are separate outcomes; each adds value alone. Proposal: this feature sets the limit, alerts become a later feature. Agree?" |
 | Nothing visible: "store the credit limit" | "A stored limit changes nothing the user sees. Proposal: show the limit on the customer page. Agree?" |
 | Vague word: "fast", "all customers", "usually" | "'All customers': does that include suspended and test accounts?" |
-| Contradiction with the epic or a related feature | "The epic says only sales managers set limits; the answer says account managers too. Which holds? If both, the epic owner updates the epic." |
+| Contradiction with the epic or a related feature | "The epic says only sales managers set limits; the answer says account managers too. Which holds? If both, the epic is updated." |
 | A missing path | "What does a support agent without the edit permission see: nothing, read-only, or a message?" |
 | Existing data | "On release day, existing customers have no limit. Proposal: no limit means unlimited credit, as today. Agree?" |
 | It already exists | "Feature 01 already shows credit on the customer page. Extend that screen?" |
 | Scope grows during review | "Export is a new outcome. Proposal: a later feature, and this one stays on the limit. Agree?" |
+
+## A technical feature
+
+For a technical feature, the impact order, the question areas and the challenges above apply where they fit; screens, states and wording usually do not. Discover it with the person who defines it, e.g. the tech lead, in this order:
+
+1. Source and outcome: why the feature exists, and what changes for whom.
+2. Observers: the users, systems, developers or operators that see the change, and how.
+3. Slice size and scope: what is in, what is out of scope, and why.
+4. Contracts the source fixes: headers, fields, endpoints, messages, settings, files.
+5. Behavior to keep: what works today and must not change.
+6. Errors and edge cases: missing or invalid input, a dependency that fails, at the limit, existing data and consumers on release day.
+7. Qualities: volume, response time, security, audit.
+8. Done when: the checks that show it is done.
+
+| Signal | Challenge |
+|---|---|
+| A solution without a source: "add a cache" | "What does an observer notice without it? If nothing, what is the source: an ADR, a rule, a measured problem?" |
+| A contract the source does not fix | "Does a source fix this field name, or is it an implementation choice? If it is a choice, it stays out of the pack." |
+| No check: "logging works" | "Which check shows it is done? Proposal: a test that sends a request without the header and finds a new request ID in the response. Agree?" |
 
 ## Proposals
 

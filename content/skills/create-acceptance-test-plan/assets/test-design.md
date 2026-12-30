@@ -65,6 +65,6 @@ Paths are relative to the feature workspace folder, the parent folder of this re
 
 ## Open questions
 
-<!-- Format: - Q<n>: <question>. Owner: <role>. Blocks: <the scenario or the decision>. Reads None. when approved. -->
+<!-- Format: - Q<n>: <question>. Blocks: <the scenario or the decision>. Reads None. when approved. -->
 
 None.

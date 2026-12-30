@@ -214,7 +214,7 @@ To suggest and prepare the branch in `<repo>`, follow the procedure of "Feature 
 | Write or commit a feature pack, bug pack, acceptance test scenarios, diagram or ADR, or approve a design or a plan (analysis skills) | Explicit yes on the result shown (`collaboration.md`) |
 | Plan execution commits: the start, task, fix and work in progress commits of a plan | No confirmation; the plan was approved |
 | A ruling during the execution of a plan | No confirmation; recorded in the ledger and in the plan's `## Rulings` |
-| A stop during the execution of a plan | The developer decides, or the owner the stop names. The session writes the decision under the stop, in the plan's `## Rulings`, in the developer's words |
+| A stop during the execution of a plan | The developer decides. The session writes the decision under the stop, in the plan's `## Rulings`, in the developer's words |
 | Clone setup: the ignore file of `docs/plans/` ("Clone setup") | No confirmation; local to the clone, never committed |
 | Write `FEATURE-STATE.md` ("Feature state") | No confirmation; local to the feature workspace folder, never committed |
 | Bug failing test commit | Explicit yes on the test and its failure shown |

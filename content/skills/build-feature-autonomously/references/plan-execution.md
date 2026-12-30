@@ -71,10 +71,10 @@ Then write the feature state of each plan, as the skill's "Feature state" line s
 An executor decides the gaps of its plan by itself, with or without a person, and records each one as a `Ruling:` line. Each ruling a hand-over lists goes into `FEATURE-DECISIONS.md`, one line, under its group:
 
 ```text
-- [<owner>] decision: <the ruling, with its repo> why: <its reason, and its cost if wrong>
+- [<part>] decision: <the ruling, with its repo> why: <its reason, and its cost if wrong>
 ```
 
-The owner, as `answering-rule.md`, "The note", says: `implementation`, unless the ruling decides what the product does, `product`, or which component owns something, `architecture`.
+The part, as `answering-rule.md`, "The note", says: `implementation`, unless the ruling decides what the product does, `product`, or which component owns something, `architecture`.
 
 The group, the first that fits:
 
@@ -90,7 +90,7 @@ Deferred minors and failing tests are not decisions of the list.
 
 The skill runs its standards checks as it says, in this session: sending a report to an executor is part of the skill, not an answer in the developer's place. The architecture repo, when the skill asks for it, is found as `answering-rule.md` says for an input; `none` when the folder holds none.
 
-- **The conflicts and the exceptions** of the last report of each check go into `FEATURE-DECISIONS.md`, each under its group, `Conflicts` or `Exceptions`, with the owner `implementation`, or `architecture` for a finding of `review-architecture`: `- [<owner>] decision: <the finding, with its repo> why: <the rule and the reason, as the report gives them>`. A `Standards: Ruling:` line of the hand-over is already an exception of the report: it is noted once.
+- **The conflicts and the exceptions** of the last report of each check go into `FEATURE-DECISIONS.md`, each under its group, `Conflicts` or `Exceptions`, with the part `implementation`, or `architecture` for a finding of `review-architecture`: `- [<part>] decision: <the finding, with its repo> why: <the rule and the reason, as the report gives them>`. A `Standards: Ruling:` line of the hand-over is already an exception of the report: it is noted once.
 - **Rules still broken after 2 rounds** are listed in the report of the step, under `Open:`, and do not stop the run.
 - **A stop of a standards fix,** e.g. `Standards: Stop: architecture`, is a stop like any other: the step is `stopped`.
 

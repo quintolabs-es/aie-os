@@ -169,21 +169,21 @@ Then check the BC design as a whole, and the plan after it is written:
 1. Each part of the feature pack that lands in the repo is implemented by a task, or a decision says why it needs no work.
 2. Each task serves the feature pack.
 3. Each decision has its reason and source, and the rejected alternative when real alternatives were weighed.
-4. Each question for another owner is answered in its artifact, and `## Open questions` reads `None.`.
+4. Each question for another artifact is answered in that artifact, and `## Open questions` reads `None.`.
 5. The developer agrees.
 
-## Questions for other owners
+## Questions for other artifacts
 
-The skill reads the feature pack and the architecture. It writes only the feature design in the feature workspace folder and the designs and plans in the code repos. A question they hold goes to their owner, drafted for the developer to pass on:
+The skill reads the feature pack and the architecture. It writes only the feature design in the feature workspace folder and the designs and plans in the code repos. A question one of them holds is answered there, drafted for the developer to pass on:
 
-- Product behavior, and the open points the pack lists: the Product Manager. Record the open point in the feature design's `## Product questions`, and draft it for the developer to pass on.
-- A decision the current architecture does not support: the architect.
+- Product behavior, and the open points the pack lists: the feature pack. Record the open point in the feature design's `## Product questions`, and draft it for the developer to pass on.
+- A decision the current architecture does not support: the architecture.
 
 ```text
 Open point for the E12-F03 feature pack:
-- Is a credit limit of exactly 0 "no credit" or "no limit"? Owner: Product Manager.
+- Is a credit limit of exactly 0 "no credit" or "no limit"?
 Why it matters: it decides what is stored for 0 and what the customer screen shows.
 Options: a) 0 means no credit, b) 0 means no limit.
 ```
 
-The BC design tracks it under `## Open questions` with its owner and what it blocks. Once the answer is in the owner's artifact, it becomes a decision and the line goes.
+The BC design tracks it under `## Open questions` with what it blocks. Once the answer is in its artifact, it becomes a decision and the line goes.

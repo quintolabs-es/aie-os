@@ -53,7 +53,7 @@ A framework is what the application is built on, e.g. `vue`, not each library it
 
 With paths, the technologies are those of the listed files, with the project files that govern them.
 
-Compare them with the technologies of the agent context. A technology the agent context holds no rules for goes under "Technologies without rules" of "Context", with its evidence: AIE OS has no rules for it, a gap for its owners. It is not a finding. Their code is still checked against the universal coding rules. The rules of a technology the agent context holds and the code does not use are not relevant.
+Compare them with the technologies of the agent context. A technology the agent context holds no rules for goes under "Technologies without rules" of "Context", with its evidence: AIE OS has no rules for it, a gap to fix there by pull request. It is not a finding. Their code is still checked against the universal coding rules. The rules of a technology the agent context holds and the code does not use are not relevant.
 
 ### 4. Read the code
 
